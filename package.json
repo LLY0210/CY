@@ -1,0 +1,11 @@
+{
+  "name": "qizai-station",
+  "version": "1.0.0",
+  "private": true,
+  "description": "陈瑶 · 七仔小站",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "extract": "node tools/extract.mjs",
+    "check:data": "node tests/data.mjs"
+  }
+}

@@ -1,0 +1,8 @@
+/template/
+/.claude/state/
+/.autoskills/
+/output/
+/.playwright-cli/
+node_modules/
+*.log
+/七仔小站.html
