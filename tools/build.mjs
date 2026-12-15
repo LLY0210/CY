@@ -39,7 +39,7 @@ function unpack(data,properties) {
 function cssFile(path) {
   const css=text(path).replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
     const resolved=posix.normalize(posix.join(posix.dirname(path),src));
-    if (['.woff2','.png'].includes(extname(resolved))) return 'url("'+dataUri(resolved)+'")';
+    if (extname(resolved)==='.woff2' || resolved==='assets/room/living.webp') return 'url("'+dataUri(resolved)+'")';
     assert(payload[resolved],'Not in manifest: '+resolved);
     if (!refs.has(resolved)) refs.set(resolved,'--local-'+refs.size);
     return 'var('+refs.get(resolved)+')';
@@ -51,7 +51,7 @@ function cssFile(path) {
 const scripts=[];
 let output=text('index.html')
   .replace(/<link rel="icon" href="([^"]+)">/,(_,path)=>'<link rel="icon" href="'+dataUri(path)+'">')
-  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,path)=>cssFile(path))
+  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,path)=>cssFile(path.split('?')[0]))
   .replace(/<script defer src="([^"]+)"><\/script>/g,(_,path)=>{
     const source=text(path);
     assert(!/<\/script\b/i.test(source), 'Unexpected end tag in '+path);

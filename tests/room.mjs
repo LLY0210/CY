@@ -3,6 +3,46 @@ import {pathToFileURL} from 'node:url';
 import {launch, inspect, helpers, shots} from './browser.mjs';
 
 const ids=['about','works','stage','brands','calendar','letters'];
+// A missing CSS image doesn't interrupt movement or navigation. Check the
+// actual painted floor, including when the high-resolution request fails.
+async function checkBackdrop(browser,file,blockImage){
+  const context=await browser.newContext({viewport:{width:2560,height:1271},reducedMotion:'reduce',offline:true});
+  try{
+    const page=await context.newPage();
+    let blocked=0;
+    if(blockImage)await page.route('**/assets/room/living.webp',route=>{
+      blocked++;
+      return route.abort();
+    });
+    await page.goto(pathToFileURL(file).href);
+    await page.click('#start-room');
+    await page.waitForLoadState('load');
+    if(blockImage)assert(blocked>0,'Missing image case was not exercised');
+    const layer=blockImage?1:0;
+    const width=await page.locator('#apartment').evaluate(async (room,i)=>{
+      const layers=[...getComputedStyle(room).backgroundImage.matchAll(/url\("([^"]+)"\)/g)];
+      const image=new Image();
+      image.src=layers[i][1];
+      await image.decode();
+      return image.naturalWidth;
+    },layer);
+    assert.equal(width,blockImage?768:1536);
+    for (const [w,h] of [[2560,1271],[390,844]]){
+      await page.setViewportSize({width:w,height:h});
+      const floor=await page.screenshot({clip:{x:Math.floor(w*.6),y:Math.floor(h*.72),width:28,height:24}});
+      const red=await page.evaluate(async data=>{
+        const img=new Image();
+        img.src='data:image/png;base64,'+data;
+        await img.decode();
+        const c=document.createElement('canvas').getContext('2d');
+        c.drawImage(img,0,0,1,1);
+        return c.getImageData(0,0,1,1).data[0];
+      },floor.toString('base64'));
+      assert(red>155,'Dark empty room at '+w+'px, red channel '+red);
+    }
+    console.log('PASS painted living room at desktop and mobile widths, '+(blockImage?'main image blocked':file));
+  }finally{await context.close();}
+}
 async function audit(page) {
   // axe follows linked CSS by XHR, which cannot read file:// URLs.
   // Audit the same styles inlined in the standalone build.
@@ -96,6 +136,8 @@ async function touch(page) {
   await page.waitForURL('**#home');
 }
 export async function checkRoom(browser,file){
+  await checkBackdrop(browser,file,false);
+  if(file==='index.html')await checkBackdrop(browser,file,true);
   await inspect(browser,file,{name:'room-walk',width:1440,height:900,room:true,reducedMotion:'no-preference'},desktop);
   await inspect(browser,file,{name:'room-touch',width:390,height:844,room:true,mobile:true},touch);
 }
