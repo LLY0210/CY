@@ -5,6 +5,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   const voice=$('#dream-voice'),art=$('#souvenir'),letter=$('#dream-letter'),actions=$('#dream-actions');
   const book=$('#memory-book'),next=$('#next-clue'),audio=$('#audio'),menuButton=$('#story-menu'),starKey=$('#piano-key');
   const cheerProp=$('#cheer-prop');
+  const albumPage=$('#album-page'),print=$('#album-print');
   const chapters=[['first','初见'],['music','心动'],['film','快乐'],['dinner','生活'],['identity','自己']];
   const key='dream.v1';
   const saved=storage.read(key,null);
@@ -89,8 +90,9 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     $('span',voice).textContent=who||'104光年';
     $('#dream-text').textContent=words;
     letter.hidden=!letterText;letter.textContent=letterText||'';
-    $('#prop-frame').hidden=!prop;
-    if(prop)paintMemento(art,prop);
+    albumPage.hidden=prop!=='portrait';
+    $('#prop-frame').hidden=!prop||!albumPage.hidden;
+    if(!$('#prop-frame').hidden)paintMemento(art,prop);
     if(who==='录音')read(words);
     const keyLabel=options[0][0];
     starKey.hidden=prop!=='piano'||!keyLabel.startsWith('弹第');
@@ -100,7 +102,15 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       starKey.onclick=()=>actions.firstElementChild.click();
     }
     actions.replaceChildren();
-    for(const [label,action] of options){
+    const choices=[...options];
+    if(!albumPage.hidden){
+      const label=view.poster?'看证件照':'看完整海报';
+      print.classList.toggle('poster',!!view.poster);
+      print.setAttribute('aria-label','《九门》霍仙姑 · '+label);
+      print.onclick=()=>show({...view,poster:!view.poster});
+      choices.push([label,print.onclick]);
+    }
+    for(const [label,action] of choices){
       const button=document.createElement('button');
       button.type='button';button.className='room-pill';
       button.textContent=label;button.onclick=action;actions.append(button);
@@ -220,18 +230,26 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function rabbit(){
     tell('第二章 · 被抱扁的兔子','rabbit',[
       ['我','兔子怀里好像夹着什么……','抱起白兔'],
-      ['旧书签','害怕就把兔子举高一点。记得给眼睛留条缝。'],
-      ['我','我以前胆子这么小吗？','翻过书签'],
+      ['旧书签','坐在第一排的那位小朋友，麻烦把耳朵放低一点。'],
+      ['我','第一排？……兔子，这张纸条是写给你的呀？','翻过书签'],
       ['书签背面','画着一个书架。第二层有个红圈，里面是一本红相册。']
     ],()=>{state.rabbit=true;save();explore();},'去找红相册');
   }
   function album(){
-    tell('第二章 · 被抱扁的兔子','album',[
-      ['红相册','翻开第一页。一袭红衣，齐刘海。剧照底下写着《无心法师》· 岳绮罗。'],
-      ['我','啊！是她。我的手怎么又把兔子举起来了？'],
-      ['回忆里的我','她走了没？……等等，倒回去！她刚才那个眼神我还想再看一遍。'],
-      ['我','难怪你的耳朵都被我攥扁了。']
-    ],()=>award('first','那年抱着兔子看剧的晚上，想起来了。相册最后一页，夹着一张画了钢琴的节目单。'));
+    const title='第二章 · 被抱扁的兔子';
+    function turnOver(){
+      show({title,who:'照片背面',letterText:'《九门》 · 霍仙姑\n\n今天第一次见到她。\n本来只想看一眼，结果抱着兔子，坐了整整一个下午。\n\n照片洗了两张。兔子也有一张。',
+        words:'这行小字旁边，画了一只耳朵被压扁的白兔。',
+        options:[['把照片放回第一页',()=>award('first','想起来了。那天下午，我一遍遍看她的眼睛。\n相册最后一页，夹着一张画了钢琴的节目单。')],['再看正面',look]]});
+    }
+    function look(){
+      tell(title,'portrait',[
+        ['我','霍仙姑。……咦？还没看清右边那三个字，我怎么就叫出了她的名字？'],
+        ['回忆里的我','兔子，耳朵低一点！你挡着她看我啦。'],
+        ['我','原来坐第一排的是你啊。难怪你的耳朵都被我抱扁了。']
+      ],turnOver,'翻到背面');
+    }
+    tell(title,'album',[['红相册','只有第一页的纸角被摸得发白。里面夹着一张花边的旧照片。']],look,'抽出证件照');
   }
   function piano(){
     tell('第三章 · 先想起来的名字','piano',[

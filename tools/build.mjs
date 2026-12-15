@@ -62,7 +62,7 @@ let output=text('index.html')
     return '';
   })
   .replace(/(<img\b[^>]*?)\bsrc="(assets\/[^"]+)"/g,(_,prefix,path)=>{
-    if (extname(path)==='.svg') return prefix+'src="'+dataUri(path)+'"';
+    if (extname(path)==='.svg'||path.startsWith('assets/room/')) return prefix+'src="'+dataUri(path)+'"';
     assert(Object.hasOwn(payload,path),path);
     return prefix+'data-packed="'+path+'"';
   });

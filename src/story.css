@@ -87,6 +87,33 @@
   pointer-events:auto; border:3px solid #ffeb7e; box-shadow:0 0 16px 3px #ffd050; border-radius:9px;
 }
 #piano-key:hover { background:#ffc94245 }
+#album-page {
+  position:absolute; inset:0 0 15px; display:grid; place-items:center; container-type:size;
+}
+#album-print {
+  display:block; position:relative; pointer-events:auto; background:#fff3d7; padding:0;
+  width:min(84vw,30dvh); width:min(90cqw,60cqh,380px); aspect-ratio:2/3;
+  border:0; border-radius:2px; cursor:zoom-in; transform:rotate(-2.2deg);
+  box-shadow:0 0 0 1px #e1b583,0 6px 16px #30101f91,0 16px 38px #21101d63;
+}
+#album-print span { position:absolute; inset:2.5% 3.85%; overflow:hidden; background:#342923 }
+/* The supplied poster is one intact file. Align the photograph within
+   its paper frame and let readers switch back to the entire poster. */
+#album-print img {
+  display:block; position:absolute; width:152.08%; max-width:none; height:auto;
+  left:-36.68%; top:-30.73%; transform-origin:57% 45.94%; transform:rotate(-5.9deg);
+}
+#album-print:not(.poster)::after {
+  content:""; position:absolute; top:-2.3%; left:31%; width:38%; height:5.2%; transform:rotate(5deg);
+  background:#eac18dcf; box-shadow:0 1px 2px #5035234d; border-inline:1px dashed #aa8555;
+}
+#album-print.poster {
+  width:min(85vw,27dvh); width:min(96cqw,55.8cqh,402px); aspect-ratio:1279/2276;
+  transform:none; cursor:zoom-out;
+}
+#album-print.poster span { inset:0 }
+#album-print.poster img { inset:0; width:100%; transform:none }
+#dream #album-print:focus-visible { outline:3px solid #fff5c3; outline-offset:6px }
 #cheer-prop {
   width:min(91vw,67dvh,580px); height:100%; min-height:0; border:0; padding:0;
   pointer-events:auto; background:none; cursor:pointer; touch-action:manipulation;
