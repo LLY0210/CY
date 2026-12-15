@@ -24,6 +24,9 @@ export async function checkStory(browser,file){
       assert.deepEqual(issues,[]);
     }
     const name='星星<b>七仔';
+    const faces=await get('#faces canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
+    assert.equal(new Set(faces).size,4);
+    assert.deepEqual(await get('#faces button').evaluateAll(nodes=>nodes.map(b=>b.title)),['弯弯笑眼','星星眼','爱心眼','淡定脸']);
     await get('#visitor-name').fill(name);
     await get('#faces button').nth(2).click();
     await press('#start-story');
@@ -51,7 +54,34 @@ export async function checkStory(browser,file){
     await clue();await shot('piano');await audit();
     await press('#piano-key');await press('#piano-key');
     await text('#dream-text','瑶瑶');
+    for(let n=0;n<5;n++)await next();
+    const cheer='#cheer-prop';
+    // Compare the visible poses. A browser can change how it antialiases
+    // edges after reading a canvas, even when the pose stays the same.
+    const frame=()=>get(cheer+' canvas').evaluate(c=>{
+      const sample=document.createElement('canvas');
+      sample.width=90;sample.height=65;
+      const ctx=sample.getContext('2d');
+      ctx.drawImage(c,0,0,90,65);
+      const pixels=ctx.getImageData(0,0,90,65).data;
+      return Array.from({length:90*65},(_,i)=>pixels[4*i+1]*pixels[4*i+3]/255);
+    });
+    const difference=(a,b)=>a.reduce((total,x,i)=>total+Math.abs(x-b[i]),0)/(255*a.length);
+    await text('#dream-text','给坐在我旁边的你');
+    const unlit=await frame();
+    await press(cheer);await text('#dream-actions','挥一挥');
+    const lit=await frame();assert(difference(lit,unlit)>.025);
+    await press('#dream-exit');assert(!await get(cheer).isVisible());
+    await next();await text('#dream-actions','挥一挥');
+    assert(difference(await frame(),lit)<.005);
+    await next();await text('#dream-actions','收好应援棒');
+    const waving=await frame();assert(difference(waving,lit)>.025);
+    await shot('cheer');await audit();
+    await press(cheer);assert(difference(await frame(),waving)>.0005);
     await finish();await text('#memory-book','2 / 5');
+    await press('[data-place=stage]');
+    await text('#dream-actions','重温这段记忆');
+    await next();await finish();await text('#memory-book','2 / 5');
     async function film(){
       await press('[data-place=brands]');
       await text('#dream-text','0104');
@@ -85,6 +115,9 @@ export async function checkStory(browser,file){
     const lines=[];
     for(let n=0;n<30;n++){
       if((await get('#dream-heading').textContent()).includes('· 完'))break;
+      if(await get(cheer).isVisible() && (await get('#dream-text').textContent()).includes('小纸条')){
+        await text('#dream-actions','递出应援棒');
+      }
       lines.push(await get('#dream-text').textContent());
       await next();
     }
@@ -92,10 +125,15 @@ export async function checkStory(browser,file){
     await text('#dream-text','敲门来答了');
     await shot('end');
     await get('#dream-actions button').last().click();
-    for(let n=0;n<6;n++){
-      assert(lines.includes(await get('#dream-text').textContent()));
+    const greeting=lines.findIndex(line=>line.includes('这里是104光年吗'));
+    for(let n=0;n<9;n++){
+      assert.equal(lines[greeting+n],await get('#dream-text').textContent());
+      if(n===6)await text('#dream-actions','接过应援棒');
+      if(n===7)await text('#dream-actions','一起挥一挥');
+      if(n===8){await shot('together');await audit();}
       await next();
     }
+    assert(!await get(panel).isVisible());
     await page.waitForURL('**#room');
     await text('#room-guide','0 / 6');
     await text('#edit-visitor',name);

@@ -60,6 +60,9 @@
 #dream[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; align-items:center; justify-items:center; gap:14px; animation:none }
 #dream::backdrop { background:linear-gradient(#29102f61,transparent 24%,transparent 55%,#2d102aaa); backdrop-filter:none }
 #dream:is([data-scene=letter],[data-scene=prop])::backdrop { background:#321c2e9e; backdrop-filter:blur(4px) }
+#dream[data-scene=cheer]::backdrop {
+  background:radial-gradient(ellipse at 50% 40%,#933f5a85,#421528bb 72%); backdrop-filter:blur(4px);
+}
 #dream header { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px }
 #dream-heading {
   font:bold clamp(14px,1.35vw,20px)/1.5 var(--sans); color:#fff6d5; letter-spacing:.06em;
@@ -72,7 +75,7 @@
   animation:appear .38s ease-out both;
 }
 #meeting canvas {
-  width:min(27vw,16dvh,154px); image-rendering:pixelated;
+  width:min(27vw,16dvh,154px);
   background:radial-gradient(ellipse 42% 6% at 50% 95%,#622c3f75 35%,transparent 100%);
   filter:drop-shadow(0 3px #59303c44);
 }
@@ -84,6 +87,15 @@
   pointer-events:auto; border:3px solid #ffeb7e; box-shadow:0 0 16px 3px #ffd050; border-radius:9px;
 }
 #piano-key:hover { background:#ffc94245 }
+#cheer-prop {
+  width:min(91vw,67dvh,580px); height:100%; min-height:0; border:0; padding:0;
+  pointer-events:auto; background:none; cursor:pointer; touch-action:manipulation;
+}
+#cheer-prop canvas { display:block; width:100%; height:100%; object-fit:contain }
+#dream #cheer-prop:focus-visible { outline:2px dashed #ffe0aa; border-radius:14px }
+#dream[data-scene=cheer] #dream-actions button:first-child {
+  background:#a43055; box-shadow:inset 0 3px #eb8094,inset 0 -4px #79203d,0 3px #543124;
+}
 #dream-letter {
   display:flex; flex-direction:column; justify-content:safe center;
   font:600 clamp(17px,2.4dvh,24px)/1.9 var(--serif); color:#5b3126; white-space:pre-line; overflow-wrap:anywhere; pointer-events:auto;
@@ -99,7 +111,7 @@
   background:#954337; border:3px solid #4b2824; border-radius:10px; height:40px; padding:0 18px;
   box-shadow:inset 0 3px #d18761,0 3px #582e25; color:#fff6d6; font-size:16px; font-weight:bold;
 }
-#dream-voice canvas { width:43px; image-rendering:pixelated; margin-left:-10px; align-self:end }
+#dream-voice canvas { width:43px; margin-left:-10px; align-self:end }
 #dream-text { white-space:pre-line; overflow-wrap:anywhere; font-size:clamp(17px,2.25dvh,22px); line-height:1.75; font-weight:600; padding-top:5px }
 #dream-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; flex-wrap:wrap }
 #dream .room-pill { font-weight:700; font-size:15px; padding:0 17px; height:41px; border-radius:10px }
@@ -143,7 +155,7 @@
   #dream-actions { margin-top:8px; gap:8px }
   #dream-letter { width:100%; font-size:13px; padding:12px 14px; line-height:1.45 }
   #dream-letter::before { font-size:15px }
-  #prop-frame { width:100% }
+  #prop-frame,#cheer-prop { width:100% }
 }
 @media (max-width:355px) {
   #roles button { font-size:14px }

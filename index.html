@@ -12,11 +12,11 @@
   <link rel="stylesheet" href="src/archive.css">
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
-  <link rel="stylesheet" href="src/room.css?v=3">
-  <link rel="stylesheet" href="src/leisure.css?v=2">
+  <link rel="stylesheet" href="src/room.css?v=4">
+  <link rel="stylesheet" href="src/leisure.css?v=3">
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css">
-  <link rel="stylesheet" href="src/story.css">
+  <link rel="stylesheet" href="src/story.css?v=2">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js"></script>
   <script defer src="src/cover.js"></script>
@@ -26,11 +26,12 @@
   <script defer src="src/calendar.js"></script>
   <script defer src="src/letters.js"></script>
   <script defer src="src/search.js"></script>
-  <script defer src="src/visitor.js?v=3"></script>
-  <script defer src="src/poses.js?v=3"></script>
+  <script defer src="src/visitor.js?v=4"></script>
+  <script defer src="src/poses.js?v=4"></script>
   <script defer src="src/leisure.js?v=3"></script>
-  <script defer src="src/mementos.js"></script>
-  <script defer src="src/story.js"></script>
+  <script defer src="src/mementos.js?v=2"></script>
+  <script defer src="src/cheer.js"></script>
+  <script defer src="src/story.js?v=2"></script>
   <script defer src="src/room.js?v=4"></script>
   <script defer src="src/arcade.js"></script>
 </head>
@@ -387,8 +388,8 @@
     </div>
     <form id="visitor-form" class="wood">
       <h3><svg viewBox="0 0 15 13" aria-hidden="true"><path fill="#a84638" d="M2 0h4v1h3V0h4v2h2v5h-2v2h-2v2H9v2H6v-2H4V9H2V7H0V2h2z"/><path fill="#ff8370" d="M2 2h4v1h3V2h4v5h-2v2H9v2H6V9H4V7H2z"/><path fill="#fff1cd" d="M3 3h2v2H3z"/></svg>今天，你是谁？</h3>
-      <div class="visitor-label">选择头像</div>
-      <div id="faces" role="group" aria-label="选择头像"></div>
+      <div class="visitor-label">选择表情</div>
+      <div id="faces" role="group" aria-label="选择表情"></div>
       <label class="visitor-label" for="visitor-name">你的昵称</label>
       <div class="name-field">
         <input id="visitor-name" maxlength="12" placeholder="小七仔" autocomplete="off" enterkeyhint="done">
@@ -467,6 +468,7 @@
         <canvas id="souvenir" width="104" height="72" aria-hidden="true"></canvas>
         <button id="piano-key" hidden></button>
       </div>
+      <button id="cheer-prop" type="button" hidden><canvas width="720" height="520" aria-hidden="true"></canvas></button>
       <div id="dream-letter" hidden></div>
     </div>
     <div id="dream-panel" class="wood">

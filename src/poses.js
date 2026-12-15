@@ -1,11 +1,12 @@
 'use strict';
 // Integer-grid artwork shared by the table, menu and visitor poses.
 const Poses=(()=>{
-  function pen(canvas,w,h){
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  function pen(canvas,w,h,res=1){
+    if(canvas.width!==w*res||canvas.height!==h*res){canvas.width=w*res;canvas.height=h*res;}
     const c=canvas.getContext('2d');
+    c.setTransform(res,0,0,res,0,0);
     c.clearRect(0,0,w,h);
-    c.imageSmoothingEnabled=false;
+    c.imageSmoothingEnabled=res>1;
     const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
     function oval(x,y,rx,ry,color){
       for(let j=-ry;j<=ry;j++){
@@ -97,35 +98,45 @@ const Poses=(()=>{
   }
   function thumbnail(canvas,dish){food(pen(canvas,40,26),20,13,dish,3);}
   const face=document.createElement('canvas');
+  function mascot(c,id){
+    const [rim,,,,cream]=Visitor.styles[id].palette;
+    function body(x,y,rx,ry,angle=0){
+      c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+      c.fillStyle=cream;c.fill();c.strokeStyle=rim;c.lineWidth=.9;c.stroke();
+    }
+    function arm(x,y,mx,my,hx,hy){
+      c.lineCap='round';c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(mx,my,hx,hy);
+      c.strokeStyle=rim;c.lineWidth=5.8;c.stroke();
+      c.strokeStyle=cream;c.lineWidth=4;c.stroke();
+    }
+    return {body,arm};
+  }
   function recline(canvas,id,t,tap,sleeping=false){
-    const {c,oval,rect,line,heart}=pen(canvas,76,60);
-    const [rim,ink,low,mid,white]=Visitor.styles[id].palette;
+    const {c,oval,rect,line,heart}=pen(canvas,76,60,5);
+    const {body,arm}=mascot(c,id);
     const sway=Math.floor(t/520)%2, lift=tap?1:0;
     oval(36,41,23,9,'#4825314a');
     // A tilted head on a cushion, bent knees and two foreshortened feet.
     oval(43,27,17,12,'#532c3f');oval(43,26,16,11,'#cc8767');oval(43,25,15,10,'#ffc890');
     for(let i=-1;i<=1;i++)line(33,22+4*i,15,5,'#fff3ca',2);
-    oval(35,35,12,8,rim);oval(35,35,11,7,low);oval(35,34,11,6,white);
+    body(35,35,12,8,-.4);
     for(const i of [0,1]){
       const x=22+6*i,y=38+5*i-(i?sway:0);
-      oval(x+2,y,7,4,rim);oval(x+2,y,6,3,mid);oval(x+2,y-1,5,2,white);
-      oval(x-2,y,3,4,rim);oval(x-2,y,2,3,white);rect(x-3,y-1,2,3,low);
+      body(x+2,y,7,4,-.23);body(x-2,y,2.9,3.8,.12);
     }
     c.save();c.translate(43,22+sway);c.rotate(.36);
     Visitor.draw(face,id,'down',0,sleeping||t%3200>3020,'phone');
-    c.drawImage(face,-18,-20);c.restore();
+    c.drawImage(face,-18,-20,36,32);c.restore();
     // On waking up the visitor lifts the phone away from their face.
     const px=sleeping?39:28,py=sleeping?27+sway:30-lift;
-    line(37,34,px-36,py-34,ink,4);line(37,34,px-36,py-34,white,3);
-    oval(34,36,4,3,rim);oval(34,36,3,2,white);
+    arm(39,34,39,39,px+5,py+3);
     c.save();c.translate(px,py);c.rotate(sleeping ? .32 : -.30);
-    rect(-5,-7,11,16,'#30243e');rect(-6,-6,13,14,'#30243e');
-    rect(-5,-6,11,13,'#8861a3');rect(-5,-6,10,12,'#d7adf0');
-    rect(-4,-5,4,4,'#60456c');rect(-3,-4,2,2,'#b8e4ed');heart(0,1,'#ff6e90');
+    rect(-5,-7,11,16,'#692939');rect(-6,-6,13,14,'#692939');
+    rect(-5,-6,11,13,'#da4774');rect(-5,-6,10,12,'#ff9bbd');
+    rect(-4,-6,8,1,'#ffe0e9');rect(-5,-5,1,9,'#ffd1e1');
+    rect(-4,-5,4,4,'#853048');rect(-3,-4,2,2,'#b8e4ed');heart(0,1,'#e9275e');
     c.restore();
-    for(const i of [-1,1]){
-      oval(px+i*6,py+3,2,3,rim);oval(px+i*6,py+3,1,2,white);
-    }
+    for(const i of [-1,1])body(px+i*6,py+3,2.1,2.8,i*.12);
     if(sleeping){
       for(const [x,y,w] of [[56,12,4],[62,5,6]]){
         rect(x,y,w,1,cream);line(x+w-1,y,1-w,w-1,cream);rect(x,y+w-1,w,1,cream);
@@ -134,17 +145,18 @@ const Poses=(()=>{
     else{rect(17,21,5,1,cream);rect(19,19,1,5,cream);}
   }
   function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false){
-    const p=pen(canvas,96,76),{c,rect,oval,line,heart}=p;
-    const [rim,ink,low,mid,white]=Visitor.styles[id].palette;
+    const p=pen(canvas,96,76,5),{c,rect,oval,line,heart}=p;
+    const {body,arm}=mascot(c,id);
+    const white=Visitor.styles[id].palette[4];
     const eating=bite>0,finished=left===0, sway=Math.floor(t/660)%2;
     const reach=eating?Math.round(Math.sin(Math.PI*bite)*14):0;
     // The upper body ends at the far edge of the tabletop.
     oval(48,50,12,4,'#9d532e36');
-    oval(48,45,9,10,rim);oval(48,45,8,9,mid);oval(48,44,7,8,white);
+    body(48,45,8.5,10);
     rect(37,51,23,6,'#ffd3a8');rect(37,51,23,1,'#df8b60');
     Visitor.draw(face,id,'down',0,finished||t%3700>3540,reach>10?'bite':'sit');
-    c.drawImage(face,30,13+sway+(reach>8?2:0));
-    oval(55,51,4,3,rim);oval(55,51,3,2,white);
+    c.drawImage(face,30,13+sway+(reach>8?2:0),36,32);
+    body(55,51,3.3,2.65);
     if(dish)food(p,48,59,dish,left);
     if(extraSetting)for(const x of [18,67]){
       for(const d of [0,3]){
@@ -153,7 +165,7 @@ const Poses=(()=>{
       }
     }
     const hx=37+Math.round(reach*.36),hy=50-Math.round(reach*.65);
-    line(40,45,hx-40,hy-45,ink,4);line(40,45,hx-40,hy-45,white,3);
+    arm(40,45,38,47,hx,hy);
     if(dish&&!finished){
       line(hx-3,hy-1,9,5,'#573341',2);line(hx-3,hy-1,9,5,cream);
       oval(hx+6,hy+4,3,2,'#71566c');oval(hx+6,hy+3,3,1,'#c7e1ee');
@@ -162,7 +174,7 @@ const Poses=(()=>{
         rect(hx+6,hy+1,2,1,dish==='wontons'?green:red);
       }
     }
-    oval(hx,hy,3,3,rim);oval(hx,hy,2,2,white);
+    body(hx,hy,2.8,2.8);
     oval(73,58,8,2,'#9351265e');
     if(drink==='coffee'){
       oval(77,53,4,4,dark);oval(77,53,3,3,cream);oval(77,53,2,2,'#d29965');

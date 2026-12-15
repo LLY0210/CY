@@ -34,6 +34,7 @@
 #lounge[open] { display:grid; align-items:center; justify-items:end }
 #lounge::backdrop { background:#463028; backdrop-filter:none }
 #lounge canvas { display:block; image-rendering:pixelated }
+#lounge :is(#visitor canvas,canvas.face-only,#activity-actor),#dream canvas.face-only { image-rendering:auto }
 #lounge button, #guide button { font-weight:700; transition:transform .15s,filter .15s }
 #lounge button:hover, #guide button:hover { filter:brightness(1.06) }
 #lounge :focus-visible, #guide :focus-visible { outline:3px solid #0e6249; outline-offset:3px }
@@ -79,17 +80,14 @@
 #faces { display:grid; grid-template-columns:repeat(4,1fr); gap:10px }
 #faces button {
   position:relative; width:100%; aspect-ratio:1/1; display:grid; place-items:center;
-  border-radius:11px; border:2px solid #bf8958; background:#ffe3d9; box-shadow:inset 0 -4px #8f493522,0 3px #ffe3af;
+  border-radius:11px; border:2px solid #d9919f; background:#ffe5ec; box-shadow:inset 0 -4px #cc708f29,0 3px #ffe3af;
 }
-#faces button:nth-child(2) { background:#d7efcf }
-#faces button:nth-child(3) { background:#ede1fc }
-#faces button:nth-child(4) { background:#ffe4a3 }
-#faces button canvas { width:90% }
+#faces button canvas { width:96% }
 #faces button[aria-pressed=true] {
-  border-color:#205e43; box-shadow:0 0 0 2px #448563,inset 0 0 0 3px #fffbed,0 5px #b8b075;
+  background:#ffc9dc; border-color:#a3395e; box-shadow:0 0 0 2px #cc627e,inset 0 0 0 3px #fffaf6,0 5px #dca090;
 }
 #faces button[aria-pressed=true]::after {
-  content:"✓"; position:absolute; bottom:-6px; right:-6px; color:white; background:#276043;
+  content:"✓"; position:absolute; bottom:-6px; right:-6px; color:white; background:#a3395e;
   width:22px; height:22px; border-radius:50%; font:bold 15px/21px var(--sans); box-shadow:0 0 0 2px #fff3cc;
 }
 #faces button:hover { transform:translateY(-3px) }

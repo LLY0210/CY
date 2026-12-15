@@ -4,11 +4,12 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   const room=$('#lounge'),dialog=$('#dream'),heading=$('#dream-heading'),exit=$('#dream-exit');
   const voice=$('#dream-voice'),art=$('#souvenir'),letter=$('#dream-letter'),actions=$('#dream-actions');
   const book=$('#memory-book'),next=$('#next-clue'),audio=$('#audio'),menuButton=$('#story-menu'),starKey=$('#piano-key');
+  const cheerProp=$('#cheer-prop');
   const chapters=[['first','初见'],['music','心动'],['film','快乐'],['dinner','生活'],['identity','自己']];
   const key='dream.v1';
   const saved=storage.read(key,null);
   let state=saved?.awake===true?saved:{};
-  let area='',current=null,played=false,guest=false;
+  let area='',current=null,played=false,guest=false,stopCheer;
   const original=places.map(p=>p.button.innerHTML);
   const completed=()=>chapters.filter(([id])=>state[id]).length;
   // Only let a device-local Mandarin voice read fixed lines. Never send
@@ -39,6 +40,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   }
   function close(){
     stopReading();
+    stopCheer?.();stopCheer=null;
     current=null;
     dialog.close();
     room.classList.remove('telling','meeting');
@@ -58,17 +60,26 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   }
   function show(view){
     stopReading();
+    stopCheer?.();stopCheer=null;
     current=view;
-    const {title,who,words,prop,options,letterText,menu,ending}=view;
+    const {title,who,words,prop,options,letterText,menu,ending,cheer}=view;
     const meet=!menu&&!prop&&(guest||room.classList.contains('dream-open'));
-    $('#meeting').hidden=!meet;
-    room.classList.toggle('meeting',meet);
-    if(meet){
-      Visitor.draw($('#meeting canvas:first-child'),avatar(),'right');
-      Visitor.draw($('#meeting canvas:last-child'),(avatar()+1)%Visitor.styles.length,'left');
+    $('#meeting').hidden=!meet||!!cheer;
+    room.classList.toggle('meeting',meet||!!cheer);
+    if(meet&&!cheer){
+      const friend=(avatar()+1)%Visitor.styles.length;
+      Visitor.draw($('#meeting canvas:first-child'),guest?friend:avatar(),'right');
+      Visitor.draw($('#meeting canvas:last-child'),guest?avatar():friend,'left');
+    }
+    cheerProp.hidden=!cheer;
+    if(cheer){
+      const [label,action]=options[cheer.wave?1:0];
+      cheerProp.setAttribute('aria-label',label);
+      cheerProp.onclick=action;
+      stopCheer=playCheer($('canvas',cheerProp),avatar(),{...cheer,guest});
     }
     heading.textContent=title;
-    dialog.dataset.scene=letterText?'letter':prop?'prop':'room';
+    dialog.dataset.scene=cheer?'cheer':letterText?'letter':prop?'prop':'room';
     dialog.dataset.speaker=who||'';
     exit.textContent=menu?'返回':guest?'直接进屋':ending?'回客厅':'暂离';
     const portrait=$('canvas',voice);
@@ -234,7 +245,25 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       ['节目单背面','陈瑶　《爱你》'],
       ['我','陈瑶……瑶瑶。'],
       ['我','我连自己叫什么都想不起来，倒先叫出了你的名字。']
-    ],()=>award('music','今年，你还喜欢陈瑶吗？\n相机里有一段收藏的录像，餐厅的灯也亮了。先去哪儿呢？'));
+    ],()=>lightsticks(false,()=>award('music','今年，你还喜欢陈瑶吗？\n相机里有一段收藏的录像，餐厅的灯也亮了。先去哪儿呢？')),'看看琴凳下');
+  }
+  function lightsticks(pair,done){
+    const inside=guest?'门里的人':'我',outside=guest?'我':'来客';
+    const title=pair?'104光年 · 留给你的光':'第三章 · 两支应援棒';
+    function wave(n){
+      show({title,cheer:{pair,lit:true,wave:n},who:pair?inside:'我',
+        words:pair?'当然啦！这个位置，我给你留了一年。':'瑶瑶！……咦？喊完这一声，我怎么下意识往旁边看了？',
+        options:[[pair?(guest?'进屋玩耍':'请进'):'收好应援棒',done],['再挥一次',()=>wave(n===1?2:1)]]});
+    }
+    function light(){
+      pianoNote(784);
+      show({title,cheer:{pair,lit:true},who:pair?outside:'我',
+        words:pair?'「给坐在我旁边的你」。那……我能坐你旁边吗？':'咔哒。两支都亮了。我还没想好怎么挥，手就自己举起来了。',
+        options:[[pair?'一起挥一挥':'跟着音乐挥一挥',()=>wave(1)]]});
+    }
+    show({title,cheer:{pair},who:pair?inside:'琴凳下',
+      words:pair?'对了，这支粉色应援棒给你。看看手柄上贴的小纸条。':'两支粉色应援棒滚了出来。一支贴着「我的」，另一支贴着「给坐在我旁边的你」。',
+      options:[[pair?(guest?'接过应援棒':'递出应援棒'):'点亮应援棒',light]]});
   }
   function camera(){
     function replay(){
@@ -286,7 +315,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       '第四遍，我忍不住往旁边转了个头。\n\n我想跟人说，「快看，她刚才冲这边笑了一下！」',
       '旁边坐着那只兔子。\n\n我跟它说完了。\n\n它没理我。',
       '所以，今天对着小蛋糕说完「瑶瑶，生日快乐」，我偷偷给自己也许了个愿。',
-      '希望明年再看到这里，身边能有个人，跟我一起把进度条往回拖十秒。',
+      '希望明年再看到这里，身边能有个人，跟我一起把进度条往回拖十秒。\n\n连应援棒我都多买了一支。等那个人来，正好一人一支。',
       '我把这间屋子收拾好了，取名叫「104光年」。添了一把椅子，又买了一双拖鞋。\n\n你要是听见敲门声，记得去开门呀。'
     ];
     function unfold(){
@@ -326,7 +355,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       [inside,'刚刚好。我正想找个人，陪我倒回去看十秒。'],
       [outside,'你说的是她笑的那里吗？'],
       [inside,'……你也看到了？！']
-    ],()=>{
+    ],()=>lightsticks(true,()=>{
       if(guest){close();guest=false;return;}
       tell('终章 · 门的另一边','slippers',[
         ['玄关','夕阳照到玄关。两双拖鞋并排放在一起。'],
@@ -334,7 +363,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
         ['我','没事没事，这里也好看。'],
         ['两个人','要不……从头看吧？']
       ],endCard,'一起笑起来');
-    },guest?'进屋玩耍':'请进');
+    }),'拿出应援棒');
   }
   function wakeAgain(){
     knockSound();

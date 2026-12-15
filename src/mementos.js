@@ -82,8 +82,8 @@ function paintMemento(canvas,prop){
     oval(52,34,19,19,'#f5ac51');heart(52,34,'#b5354a');
     star(39,21);star(65,48);
   }else{
-    edge(32,2,40,68,pink);edge(35,5,34,60,'#ffeddd');
-    box(46,6,12,3,ink);heart(52,21,pink);
+    edge(32,2,40,68,'#ff9bbd');edge(35,5,34,60,'#ffebf0');
+    box(46,6,12,3,ink);heart(52,21,'#e9275e');
     for(let i=0;i<9;i++){
       const h=[4,8,15,8,18,10,14,8,5][i];
       box(39+i*3,40-Math.floor(h/2),2,h,'#ae4261');

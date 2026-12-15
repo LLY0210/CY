@@ -29,19 +29,19 @@
 #pocket {
   --unit:min(1dvh,1.05vw,11px);
   position:absolute; width:calc(38 * var(--unit)); min-width:248px; top:51%; left:70%; transform:translate(-50%,-50%);
-  padding:calc(1.45 * var(--unit)); border:5px solid #38253b; border-radius:calc(4.5 * var(--unit));
-  background:linear-gradient(140deg,#ffe6db 0%,#ffe8ec 30%,#e3dbfc 85%); color:#4f3553;
-  box-shadow:0 0 0 4px #dca4cb,0 0 0 7px #422838,0 7px 0 7px #7f4656,0 10px 0 7px #402131,0 25px 48px #54223577;
+  padding:calc(1.45 * var(--unit)); border:5px solid #692939; border-radius:calc(4.5 * var(--unit));
+  background:linear-gradient(140deg,#fff1f4 0%,#ffdae6 35%,#ffb3cb 100%); color:#602437;
+  box-shadow:0 0 0 4px #ff9bbd,0 0 0 7px #692939,0 7px 0 7px #da4774,0 10px 0 7px #692939,0 25px 48px #54223577;
   text-align:center; font-size:clamp(14px,calc(1.86 * var(--unit)),19px);
 }
-#pocket::after { content:""; display:block; height:4px; background:#593654; border-radius:9px; width:33%; margin:6px auto 0 }
+#pocket::after { content:""; display:block; height:4px; background:#853048; border-radius:9px; width:33%; margin:6px auto 0 }
 .phone-bar { display:flex; align-items:center; justify-content:space-between; padding:0 5% 5%; font-weight:bold; font-size:.8em }
-.phone-bar i { width:29%; margin-right:5%; height:1.32em; border-radius:30px; background:#412940; box-shadow:inset 1px 2px 2px #321f30 }
+.phone-bar i { width:29%; margin-right:5%; height:1.32em; border-radius:30px; background:#612438; box-shadow:inset 1px 2px 2px #481729 }
 .phone-bar b { position:relative; height:11px; width:21px; border:2px solid currentColor; border-radius:3px; background:#548060; box-shadow:inset 0 0 0 1px #fce8da }
 .phone-bar b::after { content:""; position:absolute; width:2px; height:5px; background:currentColor; right:-5px; top:1px }
-.phone-tabs { display:flex; border:2px solid #875274; border-radius:14px; background:#fff8ee; gap:4px; padding:3px }
+.phone-tabs { display:flex; border:2px solid #ac4363; border-radius:14px; background:#fff6f8; gap:4px; padding:3px }
 .phone-tabs button { flex:1; height:calc(4.8 * var(--unit)); min-height:33px; border-radius:9px }
-.phone-tabs button[aria-pressed=true] { color:#fff5e3; background:#77486c; box-shadow:inset 0 -3px #563553 }
+.phone-tabs button[aria-pressed=true] { color:#fff; background:#af3159; box-shadow:inset 0 -3px #85223f }
 #pair-status { font-weight:700; padding:4% 0; font-size:.92em }
 #tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:calc(.92 * var(--unit)) }
 #tiles button {
@@ -58,9 +58,10 @@
 #tiles button.paired::after { content:"✓"; position:absolute; right:4px; bottom:0; color:#286143; font-size:12px }
 #tiles canvas { width:86% }
 #deal { padding:0 16px; height:calc(5.3 * var(--unit)); min-height:36px; margin-top:5%; background:#fff5e6; border:2px solid #724861; border-radius:13px; font-size:.93em }
-#album-photo { margin-top:5%; aspect-ratio:1.1; background:#3c2337 center / contain no-repeat; border:2px solid #663a54; border-radius:10px; touch-action:pan-y }
+#pocket #deal { background:#fff6f8; border-color:#ac4363 }
+#album-photo { margin-top:5%; aspect-ratio:1.1; background:#531f30 center / contain no-repeat; border:2px solid #853048; border-radius:10px; touch-action:pan-y }
 .photo-tools { display:flex; align-items:center; justify-content:space-between; gap:4px; margin:4% 0 0; height:calc(5.6 * var(--unit)); min-height:36px }
-.photo-tools button { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; color:#fffde7; background:#78496a }
+.photo-tools button { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; color:#fff; background:#af3159 }
 .photo-tools span { flex:1; overflow:hidden; font-size:.8em; font-weight:700; line-height:1.3 }
 #table-menu { position:absolute; left:50%; transform:translateX(-50%); bottom:8%; padding:20px 30px 24px; width:min(568px,88vw); text-align:center }
 #table-title { font-size:clamp(16px,2.4dvh,23px); font-weight:800; letter-spacing:.08em }
@@ -88,7 +89,7 @@
   .room-controls:has(#interact:not([hidden])) #interact { order:4 }
 }
 @media (max-height:610px) {
-  #pocket { padding:7px; border:3px solid #3b293e; font-size:12px; width:min(44vw,55dvh,248px); min-width:0; border-radius:20px }
+  #pocket { padding:7px; border:3px solid #692939; font-size:12px; width:min(44vw,55dvh,248px); min-width:0; border-radius:20px }
   .phone-bar { padding-bottom:3px; font-size:10px }
   .phone-tabs { padding:1px }
   .phone-tabs button { min-height:24px; height:5dvh }
