@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>七仔小站 · 陈瑶 Sebrina Chen</title>
+  <meta name="description" content="七仔们的陈瑶影像小站。看看她演过的角色、乘风舞台和品牌写真，翻开 2026 瑶七日历，写一封给她的信。">
+  <meta name="theme-color" content="#193a34">
+  <link rel="icon" href="assets/design/star.svg">
+  <link rel="stylesheet" href="src/base.css">
+  <link rel="stylesheet" href="src/cover.css">
+  <link rel="stylesheet" href="src/archive.css">
+  <link rel="stylesheet" href="src/calendar.css">
+  <link rel="stylesheet" href="src/letters.css">
+  <script defer src="data/archive.js"></script>
+  <script defer src="src/common.js"></script>
+  <script defer src="src/cover.js"></script>
+  <script defer src="src/dew.js"></script>
+  <script defer src="src/panorama.js"></script>
+  <script defer src="src/archive.js"></script>
+  <script defer src="src/calendar.js"></script>
+  <script defer src="src/letters.js"></script>
+  <script defer src="src/search.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
+    <symbol id="star" viewBox="0 0 32 32"><path d="M16 0C15 12 13 15 0 16C13 17 15 20 16 32C17 20 19 17 32 16C19 15 17 12 16 0Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="logo" viewBox="0 0 58 54">
+      <path d="M28 0C26 20 22 25 4 28C23 28 27 33 28 53C30 33 34 29 52 26C34 26 30 20 28 0Z" fill="currentColor" stroke="none"/>
+      <path d="M47 4Q46 12 39 13Q46 13 47 20Q48 13 55 12Q48 12 47 4Z" fill="currentColor" stroke="none"/>
+      <path d="M43 14C51 11 56 12 56 15C56 22 38 35 21 41C2 48 -9 40 17 24" fill="none" stroke="currentColor" stroke-width="1.35"/>
+      <circle cx="10" cy="17" r="1.6" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="left" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+    <symbol id="right" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19m-7-7 7 7 7-7"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 22V3M5 10l7-7 7 7"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4.7A1.1 1.1 0 0 1 8.7 4l12 7a1.2 1.2 0 0 1 0 2l-12 7a1.1 1.1 0 0 1-1.7-.7Z" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5M3 15v5a1 1 0 0 0 1 1h5m6 0h5a1 1 0 0 0 1-1v-5"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.6"/><path d="m16.2 16.2 5 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21.5 13.4A9.6 9.6 0 0 1 10.6 2.5a9.6 9.6 0 1 0 10.9 10.9Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.3"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+    <symbol id="calendar-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3 10h18M7.5 14h2m4 0h2m-8 3.5h2"/></symbol>
+    <symbol id="menu" viewBox="0 0 24 24"><path d="M2 8h20M6 16h16"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 10v4m4.5-9v14M12 2v20m4.5-15v10m4.5-8v6" stroke-width="1.8"/></symbol>
+    <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 13v-1a9 9 0 0 1 18 0v1M3 13c0-2 5-3 5-1v8c0 2-5 1-5-1Zm18 0c0-2-5-3-5-1v8c0 2 5 1 5-1Z"/></symbol>
+    <symbol id="pen" viewBox="0 0 24 24"><path d="M4 16 17 3Q18 2 19 3l2 2q1 1 0 2L8 20l-5 1 1-5ZM15 5l4 4M4 16l4 4M13 21h8"/></symbol>
+    <symbol id="letter" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
+    <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.6"/><path d="m16.2 16.2 5 5M7 10.6h7.2M10.6 7v7.2"/></symbol>
+  </svg>
+
+  <a class="skip" href="#about">跳至人物介绍</a>
+  <header id="header">
+    <a class="brand" href="#home" aria-label="七仔小站首页">
+      <svg class="icon"><use href="#logo"/></svg>七仔小站
+    </a>
+    <nav id="nav" aria-label="主导航">
+      <a href="#home" aria-current="location">首页</a>
+      <a href="#about">关于陈瑶</a>
+      <a href="#works">影视作品</a>
+      <a href="#stage">综艺舞台</a>
+      <a href="#brands">品牌代言</a>
+      <a href="#calendar">瑶七日历</a>
+      <a href="#letters">七仔来信</a>
+    </nav>
+    <div class="top-tools">
+      <button class="tool dock" data-music aria-label="播放《爱你》" hidden><svg class="icon"><use href="#sound"/></svg></button>
+      <button class="tool" id="search-button" title="站内搜索" aria-label="站内搜索"><svg class="icon"><use href="#search"/></svg></button>
+      <button class="tool" id="theme" title="切换深浅色" aria-label="切换深浅色"><svg class="icon"><use href="#moon"/></svg></button>
+      <span class="tool-line"></span>
+      <a class="today-link" href="#calendar" data-today><svg class="icon"><use href="#calendar-icon"/></svg><span>今日行程</span></a>
+      <button class="tool" id="menu-button" aria-label="展开导航" aria-expanded="false" aria-controls="nav"><svg class="icon"><use href="#menu"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="cover" aria-label="陈瑶写真">
+      <div class="cover-scene" data-scene="0">
+        <img id="forest" class="cover-photo" src="assets/photos/forest.jpg" width="2400" height="1600" fetchpriority="high" alt="绿叶间，陈瑶戴着白色耳机回眸">
+      </div>
+      <div class="cover-scene" data-scene="1" hidden></div>
+      <div class="cover-scene" data-scene="2" hidden></div>
+      <div class="cover-shade"></div>
+      <div id="dew" aria-label="水滴互动"></div>
+      <button id="ear" data-music aria-label="点击耳机播放《爱你》" hidden>
+        <span class="badge"><svg class="icon"><use href="#sound"/></svg></span>
+        <span class="ear-tip">听一听</span>
+      </button>
+      <div class="cover-copy">
+        <div class="cover-name">
+          <h1>陈瑶</h1>
+          <img class="signature" src="assets/design/sebrina.svg" alt="Sebrina Chen" width="640" height="164">
+          <svg class="icon name-spark"><use href="#star"/></svg>
+        </div>
+        <p id="cover-quote">“白开水”就是我的特点。</p>
+        <a class="discover" href="#about">走近陈瑶 <svg class="icon"><use href="#right"/></svg></a>
+      </div>
+      <div class="cover-bottom">
+        <div class="player">
+          <button class="record" data-music aria-label="播放《爱你》"><span class="vinyl"></span><svg class="icon"><use href="#play"/></svg></button>
+          <div class="soundtrack">
+            <div class="tune"><strong>爱你</strong><time id="elapsed">00:00</time></div>
+            <div class="wave">
+              <svg id="waveform" viewBox="0 0 140 24" preserveAspectRatio="none" aria-hidden="true"></svg>
+              <input id="seek" type="range" min="0" max="1000" value="0" aria-label="音乐进度">
+            </div>
+          </div>
+        </div>
+        <a class="scroll-guide" href="#reel" aria-label="SCROLL 向下看角色长卷">SCROLL<span></span></a>
+        <div class="slide-tools" role="group" aria-label="切换写真">
+          <button id="expand-cover" title="查看写真大图" aria-label="查看写真大图" class="tool"><svg class="icon"><use href="#expand"/></svg></button>
+          <div class="slide-position" aria-live="polite"><span id="slide-index">01</span><i></i><span>03</span></div>
+          <button class="circle" id="slide-prev" aria-label="上一张写真"><svg class="icon"><use href="#left"/></svg></button>
+          <button class="circle" id="slide-next" aria-label="下一张写真"><svg class="icon"><use href="#right"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="reel" aria-label="陈瑶历年角色长卷" class="panorama film">
+      <div class="strip" tabindex="0" aria-label="角色长卷，左右滑动或按方向键浏览"></div>
+      <div class="strip-tools"></div>
+    </section>
+
+    <section id="about" class="chapter profile">
+      <div class="page profile-grid">
+        <figure class="portrait">
+          <button id="enlarge-portrait" aria-label="放大陈瑶写真">
+            <img src="assets/photos/portrait.jpg" width="900" height="1350" loading="lazy" decoding="async" alt="陈瑶在午后阳光里托腮，桌上摆着一盘小番茄">
+            <span class="over-icon"><svg class="icon"><use href="#expand"/></svg></span>
+          </button>
+          <figcaption><span>SEBRINA CHEN</span><svg class="icon"><use href="#star"/></svg><span>OCT. 31</span></figcaption>
+        </figure>
+        <div class="profile-text">
+          <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Profile</div>
+          <div class="chapter-head">
+            <h2>关于陈瑶</h2>
+            <button id="awards-button" class="text-link">奖项与提名 <svg class="icon"><use href="#out"/></svg></button>
+          </div>
+          <dl class="facts">
+            <div><dt>生日</dt><dd>1994.10.31</dd></div>
+            <div><dt>出生地</dt><dd>四川攀枝花</dd></div>
+            <div><dt>毕业院校</dt><dd>北京电影学院</dd></div>
+            <div><dt>粉丝名</dt><dd>七仔</dd></div>
+          </dl>
+          <p id="bio"></p>
+          <div class="personal-quote">
+            <div class="quote-head">
+              <h3>瑶言瑶语</h3>
+              <div class="controls">
+                <button class="tool" aria-label="上一条语录" id="prev-quote"><svg class="icon"><use href="#left"/></svg></button>
+                <span id="quote-position"></span>
+                <button class="tool" aria-label="下一条语录" id="next-quote"><svg class="icon"><use href="#right"/></svg></button>
+              </div>
+            </div>
+            <blockquote aria-live="polite">
+              <p id="quote"></p>
+              <cite id="citation"></cite>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="works" class="chapter">
+      <div class="page">
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Filmography</div>
+        <div class="chapter-head">
+          <h2>影视作品</h2>
+          <div class="filters" id="status-filter" role="group" aria-label="按播出状态筛选"></div>
+        </div>
+        <div class="films">
+          <div id="features" class="features"></div>
+          <div class="film-index">
+            <div class="work-list" id="work-list"></div>
+            <div class="pagination">
+              <span id="work-total"></span>
+              <div class="controls">
+                <button id="work-prev" class="circle" aria-label="上一页影视作品"><svg class="icon"><use href="#left"/></svg></button>
+                <span aria-live="polite" id="page-num"></span>
+                <button id="work-next" class="circle" aria-label="下一页影视作品"><svg class="icon"><use href="#right"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stage" class="chapter night">
+      <div class="page">
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>On Stage</div>
+        <div class="chapter-head">
+          <h2>综艺舞台</h2>
+          <div class="filters" role="group" aria-label="选择舞台类型" id="stage-filter"></div>
+        </div>
+      </div>
+      <div id="performances">
+        <div id="stages" class="panorama">
+          <div class="strip" tabindex="0" aria-label="乘风舞台长卷，左右滑动或按方向键浏览"></div>
+          <div class="strip-tools"></div>
+        </div>
+        <div class="page tracklist" id="tracklist"></div>
+      </div>
+      <div class="page" hidden id="show-list"></div>
+    </section>
+
+    <section id="brands" class="chapter">
+      <div class="page">
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Campaigns</div>
+        <div class="chapter-head">
+          <h2>品牌代言</h2>
+          <div class="controls">
+            <span class="range-num" id="poster-index"></span>
+            <button id="poster-prev" class="circle" aria-label="上一组海报"><svg class="icon"><use href="#left"/></svg></button>
+            <button id="poster-next" class="circle" aria-label="下一组海报"><svg class="icon"><use href="#right"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="posters" tabindex="0" aria-label="2026 年品牌海报，可左右滑动"></div>
+    </section>
+    <section class="chapter" id="calendar">
+      <div class="page">
+        <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Calendar <span>2026</span></div>
+        <div class="chapter-head">
+          <h2>瑶七日历</h2>
+          <button class="text-link" id="today" data-today><svg class="icon"><use href="#calendar-icon"/></svg>今日行程</button>
+        </div>
+        <div class="month-nav" role="group" aria-label="月份" id="month-nav"></div>
+        <div class="calendar-layout">
+          <div class="month-page">
+            <div class="calendar-art">
+              <img id="month-image" src="assets/calendar/10.jpg" alt="2026 年 10 月瑶七日历" loading="lazy" decoding="async" width="1350" height="1800">
+              <div id="simple-header" hidden><strong id="simple-month"></strong><p aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></p></div>
+              <div id="dates" role="group" aria-label="日期"></div>
+            </div>
+            <div class="month-caption">
+              <span id="month-summary"></span>
+              <button id="switch-month-view" aria-pressed="false">大字日期</button>
+              <button id="enlarge-month">查看原图 <svg class="icon"><use href="#expand"/></svg></button>
+            </div>
+            <p class="month-legend" id="month-legend" hidden>圆点表示有行程，星号标出特别日。</p>
+          </div>
+          <div class="agenda">
+            <div class="selected-day">
+              <div class="day-display" aria-live="polite">
+                <h3 id="date-label"></h3>
+                <p id="date-meta"></p>
+              </div>
+              <div class="controls">
+                <button class="circle" id="prev-day" aria-label="前一天"><svg class="icon"><use href="#left"/></svg></button>
+                <button class="circle" id="next-day" aria-label="后一天"><svg class="icon"><use href="#right"/></svg></button>
+              </div>
+            </div>
+            <section class="schedule">
+              <h4>当日行程</h4>
+              <div id="events"></div>
+            </section>
+            <section class="schedule">
+              <h4>社交平台动态</h4>
+              <div id="updates"></div>
+            </section>
+            <div class="schedule dates-to-remember">
+              <h4>特别的日子</h4>
+              <div id="bookmarks">
+                <button data-day="4-3">乘风初舞台</button>
+                <button data-day="7-6">出道纪念日</button>
+                <button data-day="7-30">九门开播</button>
+                <button data-day="10-31">陈瑶生日</button>
+                <button data-day="11-21">星河回响</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="letters">
+      <div class="page">
+        <div class="invitation">
+          <div class="invite-text">
+            <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Letters to Sebrina</div>
+            <h2>七仔来信</h2>
+            <p>是哪一个瞬间，让你记住了陈瑶？<br>写给她，也留给那一刻的自己。</p>
+            <button id="compose" class="primary"><svg class="icon"><use href="#pen"/></svg>写一封信</button>
+            <small>来信仅保存在当前浏览器里，不会寄出或公开。</small>
+          </div>
+          <button class="mail-scene" aria-label="亲爱的陈瑶，打开信封写信">
+            <span class="envelope" aria-hidden="true">
+              <span class="flap"></span>
+              <span class="stationery">
+                <span class="address">亲爱的陈瑶，</span>
+                <span class="stamp"><span></span></span>
+                <svg class="postmark" viewBox="0 0 165 82">
+                  <circle cx="42" cy="41" r="37"/><circle cx="42" cy="41" r="31"/>
+                  <path d="M75 26Q91 18 105 26T135 26T165 25M76 37Q91 29 105 37T135 37T165 36M77 48Q91 40 105 48T135 48T165 47M75 59Q91 51 105 59T135 59T165 58"/>
+                  <text x="42" y="33">QIZAI</text><text x="42" y="52">10.31</text>
+                </svg>
+              </span>
+              <span class="folds"></span>
+              <span class="seal"><svg class="icon"><use href="#logo"/></svg></span>
+            </span>
+          </button>
+        </div>
+        <div id="inbox" hidden>
+          <h3>我的信笺</h3>
+          <div id="saved-letters"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page">
+      <a class="brand" href="#home"><svg class="icon"><use href="#logo"/></svg>七仔小站</a>
+      <p>陈瑶粉丝自制站　·　资料由七仔整理，非官方<br><span>2026.12.15</span></p>
+      <a class="circle" href="#home" aria-label="回到顶部"><svg class="icon"><use href="#up"/></svg></a>
+    </div>
+  </footer>
+
+  <dialog id="letter-dialog" class="detail" aria-labelledby="letter-title">
+    <button class="tool close" aria-label="关闭" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="eyebrow"><svg class="icon"><use href="#letter"/></svg>Dear Sebrina</div>
+    <h2 id="letter-title">写给陈瑶</h2>
+    <form id="letter-form">
+      <label class="sr" for="letter-text">信的内容</label>
+      <textarea id="letter-text" maxlength="1600" rows="8" placeholder="亲爱的陈瑶，" required autofocus></textarea>
+      <div class="form-line">
+        <label for="author">署名</label>
+        <input id="author" maxlength="24" placeholder="七仔" autocomplete="off">
+        <span id="count"></span>
+      </div>
+      <p class="privacy">只存入本机信笺，可随时回来读。</p>
+      <p id="letter-warning" role="alert"></p>
+      <button class="primary" type="submit">保存到信笺 <svg class="icon"><use href="#right"/></svg></button>
+    </form>
+  </dialog>
+  <dialog id="read-dialog" class="detail" aria-labelledby="read-title"></dialog>
+  <dialog id="search-dialog" class="detail" aria-labelledby="search-title">
+    <button class="tool close" aria-label="关闭" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="search-title">站内搜索</h2>
+    <div class="search-input">
+      <svg class="icon"><use href="#search"/></svg>
+      <input id="query" aria-label="搜索作品、角色、舞台、行程" aria-controls="results" placeholder="搜索作品、角色、舞台、行程…" type="search" autocomplete="off" autofocus>
+    </div>
+    <div id="suggestions"></div>
+    <p id="result-count" role="status"></p>
+    <div id="results"></div>
+  </dialog>
+
+  <audio id="audio" preload="none" loop></audio>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="viewer" class="viewer" aria-label="图片浏览"></dialog>
+  <dialog id="archive-detail" class="detail" aria-labelledby="detail-title"></dialog>
+  <dialog id="stage-detail" class="night" aria-labelledby="performance-title"></dialog>
+</body>
+</html>

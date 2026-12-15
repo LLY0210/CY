@@ -1,0 +1,207 @@
+'use strict';
+(() => {
+  const { $, $$, asset, media, reduced, category, escape:esc, icon, pad, slice, gallery, modal, panorama, swipe } = Site;
+  const closeButton = '<button class="tool close" autofocus data-close aria-label="关闭">'+icon('close')+'</button>';
+  const works = category('works');
+  const posters = category('endorse');
+  const awards = category('award');
+  const quotes = category('quote');
+  const stages = category('stage').reverse();
+  const names = {works:'影视作品',variety:'综艺',gala:'晚会与盛典',concert:'演唱会与直播',stage:'乘风 2026'};
+  const detail = $('#archive-detail');
+  const titleOf = it => it.title.replace(/^《|》$/g,'');
+
+  function openDetail(html, type) {
+    detail.className = 'detail '+type;
+    detail.innerHTML = closeButton+html;
+    modal(detail);
+  }
+  function showAwards() {
+    openDetail('<p class="eyebrow">'+icon('star')+'Honors</p><h2 id="detail-title">奖项与提名</h2><ol class="honors">'+
+      awards.map(it=>'<li><time>'+it.date+'</time><span>'+esc(it.title)+(it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span></li>').join('')+
+      '</ol>','award-detail');
+  }
+
+  panorama($('#reel'),'roles');
+  $('#awards-button').onclick=showAwards;
+  $('#enlarge-portrait').onclick=()=>gallery([{src:media.portrait,title:'午后暖阳',note:'陈瑶写真'}]);
+  $('#bio').textContent=category('bio')[0].title.split('毕业于北京电影学院。').pop();
+  let quoteIndex=0;
+  function showQuote(i) {
+    quoteIndex=(i+quotes.length)%quotes.length;
+    const it=quotes[quoteIndex];
+    $('#quote-position').textContent=pad(quoteIndex+1)+' / '+pad(quotes.length);
+    $('#quote').textContent=it.title;
+    $('#citation').textContent=it.sub.split('（')[0]+'　·　'+it.date;
+  }
+  $('#prev-quote').onclick=()=>showQuote(quoteIndex-1);
+  $('#next-quote').onclick=()=>showQuote(quoteIndex+1);
+  showQuote(0);
+
+  const currentDate = new Date();
+  const dayKey = [currentDate.getFullYear(),pad(currentDate.getMonth()+1),pad(currentDate.getDate())].join('.');
+  function status(it) {
+    // The exported database labels the 20 December start as filming even before it happens.
+    return it.status==='拍摄中' && it.date>dayKey ? '待开机' : it.status;
+  }
+  function showItem(it) {
+    const when = /^2026\.\d{2}\.\d{2}$/.test(it.date);
+    const date=it.date==='待定'?'日期待定':it.date;
+    const caption = [date,status(it)].filter(Boolean).join('　·　');
+    const note = it.sub ? (it.sec==='works'?'饰 ':'')+it.sub : '';
+    const photo=featured.find(r=>r.work.title===it.title);
+    const image=photo?'<div class="detail-role">'+slice('roles',...photo.range,photo.name)+'</div>':'';
+    const title = titleOf(it);
+    openDetail('<p class="eyebrow">'+icon('star')+names[it.sec]+'</p>'+image+
+      '<h2 id="detail-title">'+esc(title)+'</h2>'+
+      '<p class="item-date">'+esc(caption)+'</p>'+
+      (note?'<p class="item-role">'+esc(note)+'</p>':'')+
+      (it.note?'<p class="item-note">'+esc(it.note)+'</p>':'')+
+      (when?'<a class="text-link related-date" href="#calendar">查看当天行程 '+icon('right')+'</a>':''),
+      'item-detail');
+    const jump = $('.related-date',detail);
+    if (jump) jump.onclick=()=>{detail.close(); Site.openDate(...it.date.split('.').slice(1).map(Number));};
+  }
+  const featured=[
+    {name:'岳绮罗',range:[6.03,10.36],work:works.find(x=>x.title==='《无心法师》')},
+    {name:'小丁猫',range:[42.45,46.55],work:works.find(x=>x.title==='《无心法师2》')}
+  ];
+  $('#features').innerHTML=featured.map(f=>
+    '<button class="role-card"><span class="role-image">'+slice('roles',...f.range,f.name)+
+    '<span class="role-sign">'+icon('star')+' '+f.work.date.slice(0,4)+'</span></span>'+
+    '<span class="role-title">'+f.name+icon('out')+'</span><span class="role-show">'+esc(f.work.title)+'</span></button>').join('');
+  $$('.role-card').forEach((el,i)=>el.onclick=()=>showItem(featured[i].work));
+
+  const pageSize=6;
+  let page=0, filter='全部';
+  const options = ['全部','已播','待播','拍摄中'];
+  function drawFilters(el, entries, activate) {
+    el.innerHTML=entries.map(([key,label])=>'<button data-group="'+key+'" aria-pressed="false">'+label+'</button>').join('');
+    for (const btn of $$('button',el)) btn.onclick=()=>activate(btn.dataset.group);
+  }
+  function markFilter(el, value) {
+    for (const btn of $$('button',el)) btn.setAttribute('aria-pressed',String(btn.dataset.group===value));
+  }
+  drawFilters($('#status-filter'),options.map(label=>[label,label==='拍摄中'?'拍摄动态':label]),value=>{
+    filter=value; page=0; renderWorks();
+  });
+  function renderWorks() {
+    markFilter($('#status-filter'),filter);
+    const rows = works.filter(it=>filter==='全部' || it.status===filter);
+    const subset=rows.slice(page*pageSize,page*pageSize+pageSize);
+    const max=Math.ceil(rows.length/pageSize);
+    const list=$('#work-list');
+    list.innerHTML=subset.map(it=>'<button class="work-row">'+
+      '<time>'+it.date.slice(0,4)+'</time><b>'+esc(titleOf(it))+'</b>'+
+      '<small>'+(it.sub?'饰 '+esc(it.sub):'')+'</small>'+
+      '<span class="status '+(it.status==='已播'?'past':'')+'">'+status(it)+'</span>'+icon('out')+'</button>').join('');
+    $$('button',list).forEach((el,i)=>el.onclick=()=>showItem(subset[i]));
+    $('#page-num').textContent=pad(page+1)+' / '+pad(max);
+    $('#work-total').textContent='共 '+rows.length+' 部作品';
+    $('#work-prev').disabled=!page;
+    $('#work-next').disabled=page===max-1;
+  }
+  function turnPage(amount) {
+    page+=amount;
+    renderWorks();
+    const list = $('.film-index');
+    if(list.getBoundingClientRect().top<$('#header').offsetHeight) list.scrollIntoView({block:'start'});
+  }
+  $('#work-prev').onclick=()=>turnPage(-1);
+  $('#work-next').onclick=()=>turnPage(1);
+  renderWorks();
+  const stageDialog=$('#stage-detail');
+  let activeStage=0;
+  function showStage(index) {
+    activeStage=(index+stages.length)%stages.length;
+    const it=stages[activeStage];
+    const [x,,w]=it.spot.split(',').map(Number);
+    const still='<div class="performance-still" style="--ratio:'+w/100*16369/976+'">'+slice('stage',x,x+w,it.title)+'</div>';
+    const controls='<div class="controls"><button class="circle prev" aria-label="上一个舞台">'+icon('left')+'</button>'+
+      '<button class="circle next" aria-label="下一个舞台">'+icon('right')+'</button></div>';
+    stageDialog.innerHTML=closeButton+'<div class="performance-media"></div>'+
+      '<div class="performance-caption"><div><p>'+esc(it.sub)+'　/　'+pad(activeStage+1)+'</p><h2 id="performance-title">'+esc(it.title)+'</h2></div>'+controls+'</div>';
+    const box=$('.performance-media',stageDialog);
+    const fill = play => {
+      box.innerHTML= play ? '<div class="clips">'+it.gifs.map((g,i)=>'<img src="'+asset(g)+'" alt="'+esc(it.title)+'，高光动图 '+(i+1)+'">').join('')+'</div>' : still;
+      if (!it.gifs) return;
+      const button=document.createElement('button');
+      button.className='clip-toggle';
+      button.innerHTML=icon(play?'pause':'play')+(play?'切回写真':'播放动图');
+      button.onclick=()=>fill(!play);
+      box.append(button);
+    };
+    fill(it.gifs && !reduced.matches);
+    $('.prev',stageDialog).onclick=()=>showStage(activeStage-1);
+    $('.next',stageDialog).onclick=()=>showStage(activeStage+1);
+    modal(stageDialog);
+  }
+  stageDialog.onclose=()=>stageDialog.replaceChildren();
+  stageDialog.onkeydown=e=>{
+    if (e.key==='ArrowRight') showStage(activeStage+1);
+    if (e.key==='ArrowLeft') showStage(activeStage-1);
+  };
+  swipe(stageDialog,dir=>{
+    if (!$('.clips',stageDialog)) showStage(activeStage+dir);
+  });
+  panorama($('#stages'),'stage',stages,showStage);
+  $('#tracklist').innerHTML=stages.map((it,i)=>'<button data-track="'+i+'"><small>'+pad(i+1)+'</small><span>'+esc(it.title)+'</span>'+
+    (it.gifs?icon('play'):icon('out'))+'</button>').join('');
+  $$('#tracklist button').forEach((btn,i)=>btn.onclick=()=>showStage(i));
+  const groups = [['stage','乘风 2026'],['variety','综艺'],['gala','晚会盛典'],['concert','演唱会']];
+  drawFilters($('#stage-filter'),groups,value=>{
+    markFilter($('#stage-filter'),value);
+    $('#performances').hidden=value!=='stage';
+    const list=$('#show-list');
+    list.hidden=value==='stage';
+    if (list.hidden) return;
+    const shows=category(value);
+    list.innerHTML=shows.map(it=>
+      '<button><time>'+it.date+'</time><span><b>'+esc(titleOf(it))+'</b>'+
+      (it.sub?'<small>'+esc(it.sub)+'</small>':'')+'</span>'+icon('out')+'</button>').join('');
+    $$('button',list).forEach((el,i)=>el.onclick=()=>showItem(shows[i]));
+  });
+  markFilter($('#stage-filter'),'stage');
+
+  const wall=$('#posters');
+  const pictures=posters.map(it=>({src:it.img,title:it.title,note:[it.date,it.sub,it.note].filter(Boolean).join('　·　')}));
+  wall.innerHTML=posters.map(it=>'<button class="poster">'+
+    '<span class="poster-photo"><img loading="lazy" decoding="async" src="'+asset(it.img)+'" alt="'+esc(it.title)+'官宣海报">'+
+    '<span class="over-icon">'+icon('expand')+'</span></span>'+
+    '<span class="poster-label"><time>'+it.date+'</time><strong>'+esc(it.title)+'</strong><span>'+esc(it.sub)+'</span></span></button>').join('');
+  const cards=$$('.poster',wall);
+  cards.forEach((card,i)=>card.onclick=()=>gallery(pictures,i));
+  function updatePosters() {
+    const inset=+getComputedStyle(wall).paddingInlineStart.replace('px','');
+    const first=cards.findIndex(card=>card.getBoundingClientRect().right>inset+1);
+    $('#poster-prev').disabled=wall.scrollLeft<=1;
+    $('#poster-next').disabled=wall.scrollLeft>=wall.scrollWidth-wall.clientWidth-1;
+    $('#poster-index').textContent=pad(Math.max(0,first)+1)+' / '+pad(cards.length);
+  }
+  function movePosters(d) {
+    const padding=parseFloat(getComputedStyle(wall).paddingInlineStart);
+    const card=cards[0].getBoundingClientRect();
+    const step=Math.max(card.width,wall.clientWidth-2*padding-card.width*.35);
+    wall.scrollBy({left:step*d,behavior:reduced.matches?'auto':'smooth'});
+  }
+  $('#poster-prev').onclick=()=>movePosters(-1);
+  $('#poster-next').onclick=()=>movePosters(1);
+  wall.addEventListener('keydown',e=>{
+    if (e.key==='ArrowRight' || e.key==='ArrowLeft') { e.preventDefault();movePosters(e.key==='ArrowRight'?1:-1); }
+  });
+  wall.addEventListener('scroll',updatePosters,{passive:true});
+  wall.addEventListener('load',updatePosters,true);
+  new ResizeObserver(updatePosters).observe(wall);
+  updatePosters();
+
+  Site.openRecord=it=>{
+    switch (it.sec) {
+      case 'quote': showQuote(quotes.indexOf(it)); location.hash='about'; break;
+      case 'award': showAwards(); break;
+      case 'stage': showStage(stages.indexOf(it)); break;
+      case 'endorse': gallery(pictures,posters.indexOf(it)); break;
+      case 'bio': location.hash='about'; break;
+      default:showItem(it);
+    }
+  };
+})();
