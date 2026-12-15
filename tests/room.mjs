@@ -27,6 +27,7 @@ async function checkBackdrop(browser,file,blockImage){
     }
     await checkScene('#porch');
     await page.click('#start-room');
+    await page.click('#dream-exit');
     await page.waitForLoadState('load');
     await checkScene('#apartment');
     for (const [w,h] of [[2560,1271],[390,844]]){
@@ -69,6 +70,8 @@ async function desktop(page){
   await click('#knock-door');
   await get('#lounge.knocking').waitFor();
   await get('#lounge[open][data-view=play]').waitFor();
+  await text('#dream-text','104光年');
+  await click('#dream-exit');
   await text('#edit-visitor','露珠七仔');
   await audit(page);
   await page.screenshot({path:shots+'/room-desktop.jpg',quality:94});
@@ -123,6 +126,7 @@ async function touch(page) {
   await get('#room-return').tap();
   await get('#visitor-name').fill('<b>星星</b>');
   await get('#start-room').tap();
+  await get('#dream-exit').tap();
   await text('#edit-visitor','<b>星星</b>');
   assert.equal(await get('#edit-visitor b').count(),0);
   await get('#room-guide').tap();
@@ -150,6 +154,7 @@ async function activities(page){
   const shot=name=>page.screenshot({path:shots+'/'+name+'.jpg',quality:94});
   await text('#header .brand','104光年');
   await tap('#knock-door');
+  await tap('#dream-exit');
   await tap('#room-guide');
   await get('#guide-daily button').filter({hasText:'躺下'}).tap();
   await page.waitForURL('**#sofa');

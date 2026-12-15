@@ -1,0 +1,152 @@
+/* A choice at the door, then a short story in the existing rooms. */
+#roles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:23px }
+#roles button {
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  width:100%; margin:0; height:69px; color:#fff9dc; letter-spacing:0;
+  border:3px solid #483225; border-radius:11px; font-size:17px;
+}
+#roles b { display:flex; align-items:center; gap:6px; line-height:1.55 }
+#roles small { font-size:12px; font-weight:500; line-height:1.6 }
+#roles .icon { width:18px; height:18px }
+#start-story {
+  background:#a43f43; text-shadow:0 2px #722533;
+  box-shadow:inset 0 4px #f18d68,inset 0 -4px #792d38,0 4px #482a20,0 7px #deb480;
+}
+#roles button:active { transform:translateY(3px) }
+#roles button:hover { transform:translateY(-2px) }
+#lounge[data-story] :is(#edit-visitor,#room-guide,.room-hints,#switch-room,.open-games),
+#lounge.telling :is(.room-controls,.room-actions,#furniture,#stand-up,#table-menu,#edit-visitor,#room-note,.visitor-tag,#story-menu),
+#lounge[data-activity] #story-menu { display:none }
+#story-menu { position:absolute; z-index:2; left:var(--side); top:var(--top) }
+#memory-book { color:#6b3920; background:#fff1b7 }
+#next-clue,#dream-actions button:first-child {
+  background:#306447; color:#fffcdd; box-shadow:inset 0 3px #739758,inset 0 -4px #1f4636,0 3px #543124;
+}
+#lounge[data-story] .place.remembered .place-label { background:#e1e9c2; color:#2b5742; box-shadow:inset 0 -3px #b1c99b,0 3px #663524 }
+#lounge[data-story] .place.clue .place-label {
+  background:#a03c32; color:#fffada; box-shadow:inset 0 2px #ea9467,inset 0 -4px #843034,0 0 0 2px #ffed8f,0 4px #642e23,0 0 19px 6px #ffcc5d;
+}
+.place.clue .place-label::after { background:#a03c32 }
+.place.clue .place-label::before {
+  content:'✦'; position:absolute; color:#fffac2; top:-1.6em; left:45%; font-size:18px;
+  text-shadow:0 1px 3px #bd5527,0 0 7px #ffba37; animation:shine 1.5s steps(4) infinite;
+}
+#lounge[data-story] #visitor .visitor-tag { background:#fff1cb }
+#lounge[data-story] #activity-actor { transition:filter .35s }
+#lounge.dream-sleep #activity-actor { filter:sepia(.16) }
+#lounge.dream-sleep #apartment { animation:wake-up 1.5s ease-out }
+@keyframes wake-up { from { filter:brightness(.08) blur(6px) } to { filter:none } }
+#lounge.dream-door #room-viewport::before,#lounge.dream-door #visitor { display:none }
+#lounge.dream-door #apartment {
+  --entry:url("../assets/room/door.webp"),var(--door-preview);
+  position:fixed; inset:0; width:100%; background-image:var(--entry); background-size:cover;
+}
+#lounge.dream-door #porch {
+  display:block; --porch-w:max(100vw,150dvh); --porch-h:max(100dvh,66.667vw);
+  left:min(0px,calc(50vw - var(--porch-w)*.3262)); top:calc((100dvh - var(--porch-h))*.36);
+}
+#lounge.dream-open #knock-door { background-image:var(--scene); background-size:cover; background-position:center }
+#lounge.dream-open #knock-door .door-left { --hinge:89deg; animation:swing .8s both }
+#lounge.dream-open #knock-door .door-right { --hinge:-89deg; animation:swing .8s both }
+@media (prefers-reduced-motion:reduce) {
+  #lounge.dream-open #knock-door span { visibility:hidden }
+}
+#dream {
+  --line-dark:#653626; --paper-light:#fff4d6; color-scheme:light; color:#502a21;
+  position:fixed; inset:0; width:100%; max-width:none; height:100%; max-height:none;
+  box-sizing:border-box; margin:0; background:transparent; padding:max(20px,env(safe-area-inset-top)) 5vw max(6dvh,30px,env(safe-area-inset-bottom));
+  font-family:var(--sans); overflow:auto;
+}
+#dream[open] { display:grid; grid-template-rows:auto minmax(0,1fr) auto; align-items:center; justify-items:center; gap:14px; animation:none }
+#dream::backdrop { background:linear-gradient(#29102f61,transparent 24%,transparent 55%,#2d102aaa); backdrop-filter:none }
+#dream:is([data-scene=letter],[data-scene=prop])::backdrop { background:#321c2e9e; backdrop-filter:blur(4px) }
+#dream header { width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px }
+#dream-heading {
+  font:bold clamp(14px,1.35vw,20px)/1.5 var(--sans); color:#fff6d5; letter-spacing:.06em;
+  text-shadow:0 1px #43261a; padding:7px 15px; border-radius:11px; background:#40242aea; border:2px solid #ffdc98;
+}
+#dream-stage { position:relative; width:100%; height:100%; display:grid; place-items:center; min-height:0; pointer-events:none }
+#lounge.meeting #visitor { display:none }
+#meeting {
+  position:absolute; bottom:7%; display:flex; align-items:flex-start; justify-content:center;
+  animation:appear .38s ease-out both;
+}
+#meeting canvas {
+  width:min(27vw,16dvh,154px); image-rendering:pixelated;
+  background:radial-gradient(ellipse 42% 6% at 50% 95%,#622c3f75 35%,transparent 100%);
+  filter:drop-shadow(0 3px #59303c44);
+}
+#meeting span { color:#ff6470; font:bold min(6dvh,52px)/1 Arial; text-shadow:0 3px #8f3543,0 0 10px #fff3a7; animation:shine 2s steps(6) infinite }
+#prop-frame { position:relative; width:min(66vw,48dvh,420px); max-height:100%; aspect-ratio:104/72; height:auto }
+#souvenir { width:100%; height:100%; display:block; image-rendering:pixelated; filter:drop-shadow(0 8px 0 #37232b66) }
+#piano-key {
+  position:absolute; top:65%; transform:translate(-50%,-50%); width:max(44px,12%); height:max(44px,40%);
+  pointer-events:auto; border:3px solid #ffeb7e; box-shadow:0 0 16px 3px #ffd050; border-radius:9px;
+}
+#piano-key:hover { background:#ffc94245 }
+#dream-letter {
+  display:flex; flex-direction:column; justify-content:safe center;
+  font:600 clamp(17px,2.4dvh,24px)/1.9 var(--serif); color:#5b3126; white-space:pre-line; overflow-wrap:anywhere; pointer-events:auto;
+  padding:clamp(20px,4dvh,48px) clamp(22px,5vw,60px); width:min(88vw,560px); max-height:100%; overflow:auto;
+  border:2px solid #ca8860; outline:2px dashed #d486755c; outline-offset:-12px;
+  background:linear-gradient(125deg,#fff1ce,#fff9e0 54%,#ffe4b9);
+  box-shadow:4px 5px #bf8056,7px 9px #543124,0 15px 40px #2b0d1d99;
+}
+#dream-letter::before { content:'♥'; display:block; text-align:center; font:bold 24px/1.5 Arial; color:#c95355; margin-bottom:8px }
+#dream-panel { width:min(88vw,720px); padding:22px 30px 21px; position:relative }
+#dream-voice {
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; position:absolute; left:5%; top:0; transform:translateY(-64%);
+  background:#954337; border:3px solid #4b2824; border-radius:10px; height:40px; padding:0 18px;
+  box-shadow:inset 0 3px #d18761,0 3px #582e25; color:#fff6d6; font-size:16px; font-weight:bold;
+}
+#dream-voice canvas { width:43px; image-rendering:pixelated; margin-left:-10px; align-self:end }
+#dream-text { white-space:pre-line; overflow-wrap:anywhere; font-size:clamp(17px,2.25dvh,22px); line-height:1.75; font-weight:600; padding-top:5px }
+#dream-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:14px; flex-wrap:wrap }
+#dream .room-pill { font-weight:700; font-size:15px; padding:0 17px; height:41px; border-radius:10px }
+#dream .room-pill:hover { filter:brightness(1.09) }
+#dream :focus-visible { outline:3px solid #0e6249; outline-offset:3px }
+@media (max-aspect-ratio:1/1) {
+  #roles { margin-top:15px; gap:9px }
+  #roles button { height:60px; font-size:16px }
+  #roles small { font-size:12px }
+  #dream[open] { padding-inline:4vw; gap:12px }
+  #dream-heading { padding:7px 10px; font-size:13px }
+  #dream-panel { padding:20px 17px 17px }
+  #dream-voice { height:34px; font-size:14px; padding:0 13px }
+  #dream-voice canvas { width:36px }
+  #dream-text { font-size:16px }
+  #dream-actions { gap:9px 7px; margin-top:12px }
+  #dream .room-pill { padding:0 12px; height:39px; font-size:14px }
+  #dream-letter { font-size:16px; line-height:1.68 }
+  #lounge[data-story] .room-controls { flex-wrap:wrap }
+  #lounge[data-story] #interact { display:none }
+}
+@media (max-height:730px) {
+  #roles { gap:7px; margin-top:13px }
+  #roles button { height:55px; font-size:15px }
+  #roles small { font-size:11px }
+  #dream[open] { padding-top:12px; padding-bottom:30px }
+  #dream-letter::before { margin:0 }
+  #dream-letter { padding:18px 22px; font-size:15px; line-height:1.55 }
+}
+@media (max-height:530px) and (min-aspect-ratio:1/1) {
+  #roles { margin-top:9px }
+  #roles button { height:49px; font-size:14px }
+  #dream[open] { grid-template-columns:36% minmax(0,1fr); grid-template-rows:auto 1fr; gap:8px 20px; padding:10px 4vw 24px }
+  #dream header { grid-column:1/-1 }
+  #dream-panel { width:100%; padding:16px; margin-top:16px }
+  #dream-panel::before,#dream-panel::after { display:none }
+  #dream-text,#dream-heading { font-size:14px }
+  #dream .room-pill { font-size:12px; padding:0 10px; height:32px }
+  #dream-voice { font-size:13px; height:30px }
+  #dream-voice canvas { width:32px }
+  #dream-actions { margin-top:8px; gap:8px }
+  #dream-letter { width:100%; font-size:13px; padding:12px 14px; line-height:1.45 }
+  #dream-letter::before { font-size:15px }
+  #prop-frame { width:100% }
+}
+@media (max-width:355px) {
+  #roles button { font-size:14px }
+  #roles small { font-size:11px }
+  #dream .room-pill { padding:0 8px; font-size:13px }
+}

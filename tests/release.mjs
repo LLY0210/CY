@@ -7,6 +7,7 @@ import { runSite } from './site.mjs';
 import { inspect,launch,helpers,shots } from './browser.mjs';
 import { fullYear,beijingBoundary } from './calendar.mjs';
 import { checkRoom } from './room.mjs';
+import { checkStory } from './story.mjs';
 
 const file='104光年.html';
 const directory=shots+'/standalone-104';
@@ -131,6 +132,8 @@ const browser=await launch();
 try {
   await checkRoom(browser,'index.html');
   await checkRoom(browser,single);
+  await checkStory(browser,'index.html');
+  await checkStory(browser,single);
   const desktop={width:1440,height:900};
   const phone={width:390,height:844,mobile:true};
   await inspect(browser,single,{name:'integrity',...desktop},validateBlobs);

@@ -1,0 +1,384 @@
+'use strict';
+function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,walk,wake}){
+  const {$,storage}=Site;
+  const room=$('#lounge'),dialog=$('#dream'),heading=$('#dream-heading'),exit=$('#dream-exit');
+  const voice=$('#dream-voice'),art=$('#souvenir'),letter=$('#dream-letter'),actions=$('#dream-actions');
+  const book=$('#memory-book'),next=$('#next-clue'),audio=$('#audio'),menuButton=$('#story-menu'),starKey=$('#piano-key');
+  const chapters=[['first','初见'],['music','心动'],['film','快乐'],['dinner','生活'],['identity','自己']];
+  const key='dream.v1';
+  const saved=storage.read(key,null);
+  let state=saved?.awake===true?saved:{};
+  let area='',current=null,played=false,guest=false;
+  const original=places.map(p=>p.button.innerHTML);
+  const completed=()=>chapters.filter(([id])=>state[id]).length;
+  // Only let a device-local Mandarin voice read fixed lines. Never send
+  // a nickname or recorded audio to a service.
+  const synth=window.speechSynthesis;
+  const localVoice=()=>synth?.getVoices().find(v=>v.localService&&/^zh[-_]CN/i.test(v.lang));
+  let reading=false;
+  function stopReading(){
+    if(reading)synth.cancel();
+    reading=false;
+  }
+  function read(words){
+    const voice=localVoice();
+    if(!voice)return;
+    const message=new SpeechSynthesisUtterance(words);
+    message.voice=voice;message.lang=voice.lang;message.rate=.96;
+    reading=true;synth.speak(message);
+  }
+  function updateEntry(){
+    $('#start-story small').textContent=state.finished?'情景模式 · 重温':state.awake?'继续故事 · '+completed()+'/5':'情景模式 · 醒来';
+  }
+  function save(){
+    storage.save(key,state);updateEntry();
+  }
+  function stopSong(){
+    if(played)audio.pause();
+    played=false;
+  }
+  function close(){
+    stopReading();
+    current=null;
+    dialog.close();
+    room.classList.remove('telling','meeting');
+  }
+  function leave(){
+    stopSong();close();guest=false;
+    if(!area)return;
+    area='';
+    room.classList.remove('dream-door','dream-sleep','dream-open');
+    delete room.dataset.story;
+    menuButton.hidden=book.hidden=next.hidden=true;
+    places.forEach((p,i)=>{
+      p.button.innerHTML=original[i];p.button.classList.remove('clue','remembered');
+      p.button.setAttribute('aria-label',p.item+' · '+p.label);
+      delete p.storyLabel;
+    });
+  }
+  function show(view){
+    stopReading();
+    current=view;
+    const {title,who,words,prop,options,letterText,menu,ending}=view;
+    const meet=!menu&&!prop&&(guest||room.classList.contains('dream-open'));
+    $('#meeting').hidden=!meet;
+    room.classList.toggle('meeting',meet);
+    if(meet){
+      Visitor.draw($('#meeting canvas:first-child'),avatar(),'right');
+      Visitor.draw($('#meeting canvas:last-child'),(avatar()+1)%Visitor.styles.length,'left');
+    }
+    heading.textContent=title;
+    dialog.dataset.scene=letterText?'letter':prop?'prop':'room';
+    dialog.dataset.speaker=who||'';
+    exit.textContent=menu?'返回':guest?'直接进屋':ending?'回客厅':'暂离';
+    const portrait=$('canvas',voice);
+    const other=who==='门外的声音'||who==='来客'||who==='门里的人';
+    portrait.hidden=!['我','来客','主人','门外的声音','门里的人','回忆里的我','两个人'].includes(who);
+    if(!portrait.hidden)Visitor.draw(portrait,other?(avatar()+1)%Visitor.styles.length:avatar());
+    $('span',voice).textContent=who||'104光年';
+    $('#dream-text').textContent=words;
+    letter.hidden=!letterText;letter.textContent=letterText||'';
+    $('#prop-frame').hidden=!prop;
+    if(prop)paintMemento(art,prop);
+    if(who==='录音')read(words);
+    const keyLabel=options[0][0];
+    starKey.hidden=prop!=='piano'||!keyLabel.startsWith('弹第');
+    if(!starKey.hidden){
+      starKey.setAttribute('aria-label',keyLabel+'，琴键');
+      starKey.style.left=keyLabel.includes('一')?'36%':'64%';
+      starKey.onclick=()=>actions.firstElementChild.click();
+    }
+    actions.replaceChildren();
+    for(const [label,action] of options){
+      const button=document.createElement('button');
+      button.type='button';button.className='room-pill';
+      button.textContent=label;button.onclick=action;actions.append(button);
+    }
+    room.classList.add('telling');
+    if(!dialog.open)dialog.showModal();
+    actions.firstElementChild.focus({preventScroll:true});
+    dialog.scrollTop=letter.scrollTop=0;
+  }
+  // Each line waits for the reader. A replay returns to its own branch.
+  function tell(title,prop,lines,done,last='继续'){
+    function page(i){
+      const [who,words,label,onNext]=lines[i],final=i===lines.length-1;
+      show({title,prop,who,words,options:[[label||(final?last:'下一句  ›'),()=>{
+        onNext?.();
+        if(final)done();else page(i+1);
+      }]]});
+    }
+    page(0);
+  }
+  function returning(){
+    return state.film&&state.dinner?'letters':state.film?'dining':'brands';
+  }
+  function target(){
+    if(area==='dining')return state.music&&!state.dinner?'meal':'room';
+    if(!state.rabbit)return 'about';
+    if(!state.first)return 'works';
+    if(!state.music)return 'stage';
+    return returning();
+  }
+  const labels={about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
+  function update(){
+    const goal=target(),count=completed();
+    $('.visitor-tag span').textContent=state.identity?nickname():'？？？';
+    menuButton.hidden=book.hidden=next.hidden=false;
+    book.textContent='✦ 记忆 '+count+' / 5';
+    next.textContent=labels[goal]+'  →';
+    next.onclick=()=>walk(goal);
+    const found={about:state.rabbit,works:state.first,stage:state.music,brands:state.film,meal:state.dinner,dining:state.dinner,letters:state.identity};
+    for(const p of places){
+      const label=labels[p.id]||p.label;
+      const ready=p.id===goal||p.id==='dining'&&state.music&&!state.dinner;
+      const known=!!found[p.id];
+      p.storyLabel=label;
+      const badge=$('.place-label',p.button);
+      badge.textContent=(ready?'✦ ':known?'✓ ':'')+label;
+      p.button.setAttribute('aria-label',label+(ready?'，当前线索':known?'，已找回':''));
+      p.button.classList.remove('seen');
+      p.button.classList.toggle('clue',ready);
+      p.button.classList.toggle('remembered',known&&!ready);
+    }
+    $('#visitor').classList.remove('complete');
+  }
+  function explore(){
+    close();stopSong();Leisure.close();
+    room.classList.remove('dream-sleep','dream-door','dream-open');
+    update();room.focus({preventScroll:true});
+  }
+  function hint(words){
+    const goal=target();
+    show({title:'醒在104光年',who:'我',words,options:[
+      [labels[goal]+'  →',()=>{explore();walk(goal);}],['再逛逛',explore]
+    ]});
+  }
+  function award(id,words){
+    state[id]=true;save();update();stopSong();
+    const chapter=chapters.find(([key])=>key===id)[1];
+    show({title:'记忆碎片　'+completed()+' / 5',who:'✦  '+chapter,words,prop:'memory',
+      options:[['收好这份记忆',explore]]});
+  }
+  function pause(){
+    if(current?.menu){current.resume();return;}
+    stop();
+    const prev=current;
+    const resume=()=>prev?show(prev):close();
+    const names=chapters.map(([id,name])=>state[id]?'✦ '+name:'◇ ？').join('　');
+    show({title:'醒在104光年 · 记忆手册',menu:true,resume,who:'记忆碎片　'+completed()+' / 5',
+      words:names+'\n'+(state.identity?'你已经想起了自己的名字。':!state.awake?'从黑色沙发上的一场梦开始。':'下一条线索在「'+labels[target()]+'」。'),
+      options:[['继续故事',resume],['先自由玩',()=>navigate(area)],['回到门口',()=>navigate('welcome')],['浏览网站',()=>navigate('home')]]});
+  }
+  menuButton.onclick=book.onclick=()=>pause();
+  function dismiss(){
+    if(guest||current?.ending)navigate('room');
+    else pause();
+  }
+  exit.onclick=dismiss;
+  dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+  dialog.addEventListener('keydown',e=>{
+    if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();
+  });
+  function begin(nextArea){
+    if(nextArea==='dining'&&!state.music){navigate('story',true);return;}
+    area=nextArea;room.dataset.story='owner';update();
+    if(state.finished){endCard();return;}
+    if(state.identity){answer();return;}
+    if(state.awake)return;
+    room.classList.add('dream-sleep');
+    const rest={rest:true,sleeping:true};
+    Leisure.open('sofa',avatar(),rest);
+    tell('醒在104光年 · 我是谁？',null,[
+      ['午后','黑色沙发上，你睡得正香。扣在脸上的手机忽然震了两下。','睁开眼睛',()=>{rest.sleeping=false;Leisure.paint();room.classList.remove('dream-sleep');}],
+      ['我','唔……谁把手机搁我脸上了？'],
+      ['我','哦，我自己。手指还勾着挂绳呢。']
+    ],()=>tell('10 月 31 日 · 语音备忘录','phone',[
+      ['一年前的提醒','回答去年的问题　　00:08',localVoice()?'▶  播放录音':'查看录音文字'],
+      ['录音','喂，又到十月三十一号啦。老规矩，我问，你答。'],
+      ['录音','今年，你还喜欢她吗？'],
+      ['我','……她是谁？']
+    ],()=>tell('第一章 · 我是谁？',null,[
+      ['我','这是哪儿？我怎么知道灯的开关藏在扶手后面，拖鞋就放在茶几底下……'],
+      ['我','可我……叫什么名字？'],
+      ['沙发旁','一只拖鞋滑了出来。棕色沙发上的白兔玩偶，爪子底下还压着一角纸。']
+    ],()=>{
+      state.awake=true;save();explore();wake();
+    },'起身找回记忆')));
+  }
+  function rabbit(){
+    tell('第二章 · 被抱扁的兔子','rabbit',[
+      ['我','兔子怀里好像夹着什么……','抱起白兔'],
+      ['旧书签','害怕就把兔子举高一点。记得给眼睛留条缝。'],
+      ['我','我以前胆子这么小吗？','翻过书签'],
+      ['书签背面','画着一个书架。第二层有个红圈，里面是一本红相册。']
+    ],()=>{state.rabbit=true;save();explore();},'去找红相册');
+  }
+  function album(){
+    tell('第二章 · 被抱扁的兔子','album',[
+      ['红相册','翻开第一页。一袭红衣，齐刘海。剧照底下写着《无心法师》· 岳绮罗。'],
+      ['我','啊！是她。我的手怎么又把兔子举起来了？'],
+      ['回忆里的我','她走了没？……等等，倒回去！她刚才那个眼神我还想再看一遍。'],
+      ['我','难怪你的耳朵都被我攥扁了。']
+    ],()=>award('first','那年抱着兔子看剧的晚上，想起来了。相册最后一页，夹着一张画了钢琴的节目单。'));
+  }
+  function piano(){
+    tell('第三章 · 先想起来的名字','piano',[
+      ['琴谱','《爱你》。两个琴键上，贴着金色的小星星。','弹第一颗星',()=>pianoNote(392)],
+      ['我','咦，脚尖怎么自己跟着打起拍子了？','弹第二颗星',()=>{
+        pianoNote(523.25);
+        if(audio.paused){played=true;$('#room-music').click();}
+      }],
+      ['我','瑶瑶！！'],
+      ['我','……我刚才喊了谁？','翻过节目单'],
+      ['节目单背面','陈瑶　《爱你》'],
+      ['我','陈瑶……瑶瑶。'],
+      ['我','我连自己叫什么都想不起来，倒先叫出了你的名字。']
+    ],()=>award('music','今年，你还喜欢陈瑶吗？\n相机里有一段收藏的录像，餐厅的灯也亮了。先去哪儿呢？'));
+  }
+  function camera(){
+    function replay(){
+      tell('第四章 · 一段舍不得删的录像','film',[
+        ['录像 0104','电视刚亮起来，镜头突然一歪。画面里只剩半只拖鞋和一条桌腿。'],
+        ['录像里的我','来了来了来了！'],
+        ['录像里的我','完了，光顾着鼓掌了。什么都没拍着！'],
+        ['我','哈哈哈哈……嗝。连笑到打嗝都一模一样。'],
+        ['我','原来给我出题的那个声音……是我自己啊。']
+      ],()=>show({title:'录像 0104 · 00:12',prop:'film',who:'我',words:'这么糊，难怪要特别标一颗红心。',
+        options:[['♥  保留红心',finish],['再看一遍',()=>tell('第四章 · 再看一遍','film',[
+          ['我','这次我就看这只拖鞋。……噗，怎么还是这么好笑！']
+        ],finish)]]}));
+    }
+    function finish(){
+      award('film','拍得挺好的，至少拍到了我有多开心。\n'+(state.dinner?'去拆茶几上的信吧。':'肚子咕噜叫了。去餐厅吃点东西吧。'));
+    }
+    tell('第四章 · 一段舍不得删的录像','film',[
+      ['相机收藏','一整排照片里，有一段黑乎乎的录像被标了红心。\n「0104　千万别删」']
+    ],replay,'▶  播放录像');
+  }
+  const reactions={
+    tofu:['嘶，烫！','上回也是急着回去看她，烫到了舌头。','这回慢慢吃。反正我会倒回去看。'],
+    wontons:['一、二、三……','怎么每次数到最后，都觉得碗里应该还有一只？','啊，藏在勺子底下！'],
+    fish:['这片鱼好嫩。','等等，我是不是把花椒也咬了？','舌头麻了。还能喊她名字吗？瑶、瑶……嗯，能！'],
+    chicken:['第一筷子，辣椒。','第二筷子，还是辣椒。鸡呢？','找到了！这块最大的，留给……']
+  };
+  function dinner(){
+    const chapter='第五章 · 多出来的一双筷子';
+    function onBite(dish,bite){
+      tell(chapter,null,[['我',reactions[dish][bite-1]]],()=>{
+        if(bite<3){close();$('#take-bite').focus({preventScroll:true});return;}
+        tell(chapter,null,[
+          ['餐桌旁','你很自然地把对面的椅子拉了出来。这才看见，桌上有两双筷子。'],
+          ['我','我在等谁来吃饭吗？椅背上还挂着一张纸……','展开纸条'],
+          ['纸条','今年的愿望，写在给明年的信里了。信在客厅茶几上，粉色的那封。']
+        ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看相机里那段最糟糕的录像吧。'));
+      },bite<3?'继续吃饭':'看看对面');
+    }
+    tell(chapter,'meal',[
+      ['冰箱上的便签','记得好好吃饭！不许拿咖啡当晚饭！'],
+      ['我','这人怎么连我打算干什么都知道。']
+    ],()=>{close();Leisure.open('meal',avatar(),{onBite});},'坐下点菜');
+  }
+  function readLetter(){
+    const pages=[
+      '嗨，一年后的我。\n\n今年，你还喜欢陈瑶吗？\n\n今天我把她的舞台看了四遍。',
+      '第一遍顾着尖叫，第二遍笑得眼睛都眯起来了，第三遍终于记得按录像了。\n\n拍得怎么样，你应该已经看过了。',
+      '第四遍，我忍不住往旁边转了个头。\n\n我想跟人说，「快看，她刚才冲这边笑了一下！」',
+      '旁边坐着那只兔子。\n\n我跟它说完了。\n\n它没理我。',
+      '所以，今天对着小蛋糕说完「瑶瑶，生日快乐」，我偷偷给自己也许了个愿。',
+      '希望明年再看到这里，身边能有个人，跟我一起把进度条往回拖十秒。',
+      '我把这间屋子收拾好了，取名叫「104光年」。添了一把椅子，又买了一双拖鞋。\n\n你要是听见敲门声，记得去开门呀。'
+    ];
+    function unfold(){
+      state.identity=true;save();update();
+      show({title:'第五块记忆 · 自己',who:'信的落款',words:'纸上写着一个再熟悉不过的名字。',
+        letterText:'陈瑶的粉丝，一只七仔\n\n'+nickname()+'\n去年，10 月 31 日',
+        options:[['我想起来了',answer]]});
+    }
+    function page(i){
+      const last=i===pages.length-1;
+      const options=[[last?'展开最后一折':'下一页  ›',last?unfold:()=>page(i+1)]];
+      if(i)options.push(['上一页',()=>page(i-1)]);
+      show({title:'第六章 · 写给一年后的自己',who:'粉色信封　'+(i+1)+' / '+pages.length,
+        words:last?'信纸的最后一角被折了起来。':'收信地址　104光年，靠窗的黑色沙发',letterText:pages[i],options});
+    }
+    page(0);
+  }
+  function answer(){
+    tell('记忆碎片　5 / 5 · 自己','memory',[
+      ['我',nickname()+'……'],
+      ['我','想起来了。我叫'+nickname()+'，是陈瑶的粉丝。大家叫我们七仔。']
+    ],()=>tell('第七章 · 我想起来了','phone',[
+      ['录音','今年，你还喜欢她吗？','回答去年的我'],
+      ['我','喜欢啊。'],
+      ['我','你知道吗？今天我把什么都忘了。可音乐一响，我还是一下就喊出了她的名字。'],
+      ['我','所以，去年的我，你放心吧。'],
+      ['我','我会一直喜欢陈瑶的。']
+    ],wakeAgain,'保存回答'));
+  }
+  // Both roles hear the very same conversation from opposite sides of the door.
+  function doorway(){
+    const outside=guest?'我':'门外的声音',inside=guest?'门里的人':'我';
+    tell(guest?'104光年 · 初次来访':'终章 · 门的另一边',null,[
+      [outside,'你好，请问……这里是104光年吗？',guest?'等一等':'开门',()=>{if(!guest)room.classList.add('dream-open');}],
+      [inside,'是呀。你也是七仔吗？'],
+      [outside,'嗯！我第一次来。那个……我是不是来晚了？'],
+      [inside,'刚刚好。我正想找个人，陪我倒回去看十秒。'],
+      [outside,'你说的是她笑的那里吗？'],
+      [inside,'……你也看到了？！']
+    ],()=>{
+      if(guest){close();guest=false;return;}
+      tell('终章 · 门的另一边','slippers',[
+        ['玄关','夕阳照到玄关。两双拖鞋并排放在一起。'],
+        ['来客','哎，倒多了。'],
+        ['我','没事没事，这里也好看。'],
+        ['两个人','要不……从头看吧？']
+      ],endCard,'一起笑起来');
+    },guest?'进屋玩耍':'请进');
+  }
+  function wakeAgain(){
+    knockSound();
+    Leisure.open('sofa',avatar(),{rest:true});
+    tell('终章 · 门的另一边',null,[
+      ['咚、咚。','你猛地从黑色沙发上坐起来。手机还扣在脸上。窗外已经是傍晚。'],
+      ['我','原来刚才……做了个梦啊。']
+    ],()=>{
+      Leisure.close();room.classList.add('dream-door');knockSound();doorway();
+    },'去门口看看');
+  }
+  function endCard(){
+    state.finished=true;save();
+    show({title:'醒在104光年 · 完',ending:true,prop:'slippers',who:'104光年',
+      words:'去年许的愿，今年有人敲门来答了。',
+      options:[['一起回客厅',()=>navigate('room')],['换到门外听一听',()=>{navigate('room');knockSound();greet();}]]});
+  }
+  function greet(){guest=true;doorway();}
+  function visit(id,replay=false){
+    if(id==='dining'||id==='room'){
+      if(!state.music&&id==='dining'){hint('餐厅里传来香味。还是先找找客厅里留下的线索吧。');return;}
+      navigate(id==='dining'?'story-dining':'story',true);return;
+    }
+    if(!replay&&({about:state.rabbit,works:state.first,stage:state.music,brands:state.film})[id]){
+      show({title:'醒在104光年',who:labels[id],words:'这段记忆已经回来了。还想再看一次吗？',
+        options:[['重温这段记忆',()=>visit(id,true)],['打开原栏目',()=>navigate(id)],['继续探索',explore]]});
+      return;
+    }
+    if(id==='about'){rabbit();return;}
+    if(id==='works'&&state.rabbit){album();return;}
+    if(id==='stage'&&state.first){piano();return;}
+    if(id==='brands'&&state.music){camera();return;}
+    if(id==='meal'&&state.music){dinner();return;}
+    if(id==='letters'&&state.dinner&&state.film){readLetter();return;}
+    hint(({
+      letters:'封口贴着一句话，「先想好自己的答案。偷看去年的，算作弊。」',
+      calendar:'十月三十一日。用红笔画了一颗心。和手机提醒是同一天！',
+      sofa:'沙发上还留着一个浅浅的窝。那条录音问我，今年还喜欢她吗？'
+    })[id]||'好像还缺了点什么。先去看看发光的线索吧。');
+  }
+  function start(){
+    if(state.finished)state={};
+    save();navigate('story');
+  }
+  updateEntry();
+  return {start,begin,leave,visit,greet,pause,standUp:explore,get active(){return !!area;}};
+}

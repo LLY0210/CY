@@ -10,6 +10,7 @@ const Leisure=(()=>{
     {name:'辣子鸡',id:'chicken',done:'辣子鸡，只剩辣椒啦！'}
   ];
   let mode='',avatar=0,paintTimer,tapUntil=0,drink='water';
+  let scene=null;
   const phoneTime=()=>{$('.phone-bar time').textContent=new Date().toTimeString().slice(0,5);};
 
   // Keep the seat and the on-screen controls visible together, even after
@@ -22,31 +23,32 @@ const Leisure=(()=>{
     const scale=sofa?(stacked?Math.min(1.7,w/W*5.2):2.02):(stacked?Math.min(1.65,w/W*4.25):1.9);
     const zoom=Math.max(scale,1.05);
     const focusX=sofa?220:768, focusY=sofa?449:368;
-    const destX=sofa&&!stacked ? .28 : .5;
-    const destY=sofa ? (stacked ? .235 : .48) : .34;
+    const compact=!!scene&&!stacked&&h<=530;
+    const destX=compact ? .205 : sofa&&!stacked ? .28 : .5;
+    const destY=sofa ? (scene?.rest ? .36 : stacked ? .235 : .48) : .34;
     const offset=(v,s,origin,center)=>Math.min(0,Math.max(v-s*zoom,v*center-s*zoom*origin))-Math.max(0,(v-s)/2);
-    const x=offset(w,W,focusX/1536,destX),y=offset(h,H,focusY/1024,destY);
+    const x=offset(w,W,focusX/1536,destX),y=offset(h,H,focusY/1024,compact ? .4 : destY);
     viewport.scrollLeft=0;
     world.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
   }
   function paint(){
     if(!mode)return;
     const t=reduced.matches?0:performance.now();
-    if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil);
-    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink);
+    if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil,scene?.sleeping);
+    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene);
   }
-  function open(activity,id){
-    mode=activity;avatar=id;
+  function open(activity,id,options=null){
+    mode=activity;avatar=id;scene=options;
     lounge.dataset.activity=mode;
     viewport.inert=true;
     exit.hidden=actor.hidden=false;
     const sofa=mode==='sofa';
     $('span',exit).textContent=sofa?'放下手机':'离开餐桌';
-    phone.hidden=!sofa;table.hidden=sofa;
-    if(sofa){
+    phone.hidden=!sofa||!!scene?.rest;table.hidden=sofa;
+    if(sofa&&!scene?.rest){
       phoneTime();
       if(!$('#tiles').childElementCount)deal();
-    }else menu();
+    }else if(!sofa)menu();
     frameView();paint();
     exit.focus({preventScroll:true});
     paintTimer=setInterval(()=>{
@@ -58,7 +60,7 @@ const Leisure=(()=>{
   function close(){
     if(!mode)return;
     clearInterval(paintTimer);clearTimeout(chewing);chewing=0;
-    mode='';tapUntil=0;
+    mode='';tapUntil=0;scene=null;
     exit.hidden=actor.hidden=phone.hidden=table.hidden=true;
     delete lounge.dataset.activity;
     viewport.inert=false;
@@ -184,6 +186,7 @@ const Leisure=(()=>{
     function finish(){
       chewing=0;left--;plate();
       (left?biteButton:again).focus({preventScroll:true});
+      scene?.onBite?.(dish.id,3-left);
     }
     if(reduced.matches){finish();return;}
     biteStart=performance.now();
@@ -204,5 +207,5 @@ const Leisure=(()=>{
     app.hidden=!toArcade&&!$('#album-app').hidden;
     (toArcade?$('#memory-round'):phone).append(app);
   }
-  return {open,close,frameView,movePairs,setDrink(value){drink=value;}};
+  return {open,close,frameView,paint,movePairs,setDrink(value){drink=value;}};
 })();

@@ -18,7 +18,7 @@
   let area='room', here=locations.room;
   const switchRoom=$('#switch-room');
   let goal=null, nearby=null, frame, lastTime, started, timer;
-  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open && !lounge.dataset.activity && !$('#arcade').open;
+  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open && !lounge.dataset.activity && !$('#arcade').open && !$('#dream').open;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const position=(el,p)=>{
     el.style.left=p.x/1536*100+'%';
@@ -197,7 +197,7 @@
       interact.hidden=!nearby;
       if(nearby){
         nearby.button.classList.add('near');
-        interact.textContent=nearby.label+'　E ↵';
+        interact.textContent=(nearby.storyLabel||nearby.label)+'　E ↵';
       }
     }
   }
@@ -213,6 +213,7 @@
       note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
       return;
     }
+    if(story.active){story.visit(place.id);return;}
     if(!place.daily){
       visited.add(place.id);
       progress();save();
@@ -342,6 +343,21 @@
       lounge.style.setProperty('--'+key,value+'px');
   }
   let knockTimer,sound;
+  function pianoNote(hz){
+    try{
+      sound??=new AudioContext();
+      if(sound.state==='suspended')sound.resume().catch(()=>{});
+      const start=sound.currentTime;
+      for(const harmonic of [1,2,3]){
+        const note=sound.createOscillator(),gain=sound.createGain();
+        note.frequency.value=hz*harmonic;
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(.14/(harmonic*harmonic),start+.008);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+1.4/harmonic);
+        note.connect(gain).connect(sound.destination);note.start(start);note.stop(start+1.5);
+      }
+    }catch{ /* Keep the piano playable without Web Audio. */ }
+  }
   function knockSound(){
     // Two short, damped wooden knocks, only after an explicit user gesture.
     try {
@@ -364,10 +380,12 @@
   function display(){
     clearTimeout(knockTimer);lounge.classList.remove('knocking');
     form.inert=false;
-    stop();guide.close();note('');Leisure.close();
+    stop();guide.close();note('');story.leave();Leisure.close();
+    rename();progress();
     const id=location.hash==='#games'?'welcome':location.hash.slice(1);
+    const owner=id==='story'||id==='story-dining';
     const activity=id==='sofa'||id==='meal';
-    const inRoom=id==='room'||id==='dining'||activity;
+    const inRoom=id==='room'||id==='dining'||activity||owner;
     if(id && !inRoom && id!=='welcome'){
       if(!lounge.open)return;
       lounge.close();
@@ -385,9 +403,13 @@
     lounge.focus({preventScroll:true});
     dir='down';draw();
     if(inRoom){
-      selectRoom(id==='dining'||id==='meal'?'dining':'room');
+      selectRoom(id==='dining'||id==='meal'||id==='story-dining'?'dining':'room');
+      nearby?.button.classList.remove('near');nearby=null;interact.hidden=true;
       placePlayer();follow(true);
-      if(activity)Leisure.open(id,avatar);
+      if(owner){
+        homeButton.dataset.entered=id;
+        story.begin(area);
+      }else if(activity)Leisure.open(id,avatar);
       else if(area==='room' && found().length===stars.length)note('六颗星集齐啦！戴上你的星光花环吧。');
       else if(!shownHint && area==='room' && viewport.clientWidth<world.clientWidth){
         shownHint=true;
@@ -399,7 +421,7 @@
       viewport.scrollLeft=0;
       sizePorch();
     }
-    const label=homeButton.dataset.entered==='dining'?'回餐厅':homeButton.dataset.entered?'回客厅':'互动客厅';
+    const label=homeButton.dataset.entered?.startsWith('story')?'继续故事':homeButton.dataset.entered==='dining'?'回餐厅':homeButton.dataset.entered?'回客厅':'互动客厅';
     homeButton.querySelector('span').textContent=label;
     homeButton.setAttribute('aria-label',label);
   }
@@ -407,7 +429,7 @@
     e.preventDefault();
     if(lounge.classList.contains('knocking')||lounge.dataset.view!=='welcome')return;
     save();
-    const enterRoom=()=>navigate('room');
+    const enterRoom=()=>{navigate('room');story.greet();};
     knockSound();
     if(reduced.matches){enterRoom();return;}
     dir='up';draw();
@@ -415,18 +437,21 @@
     lounge.classList.add('knocking');
     knockTimer=setTimeout(enterRoom,1190);
   };
+  $('#start-story').onclick=()=>{save();story.start();};
   $('#knock-door').onclick=()=>form.requestSubmit();
   edit.onclick=()=>navigate('welcome');
   $('#skip-room').onclick=$('#leave-room').onclick=()=>navigate('home');
   homeButton.onclick=()=>navigate(homeButton.dataset.entered||'welcome');
   function standUp(){
+    if(story.active){story.standUp();return;}
     if(history.state?.fromRoom===area)history.back();
     else navigate(area,true);
   }
   $('#stand-up').onclick=standUp;
   lounge.addEventListener('cancel',e=>{
     e.preventDefault();
-    if(lounge.dataset.activity)standUp();
+    if(story.active)story.pause();
+    else if(lounge.dataset.activity)standUp();
     else navigate(area==='dining'&&lounge.dataset.view==='play'?'room':'home');
   });
   window.addEventListener('hashchange',display);
@@ -441,6 +466,17 @@
     blink=true;draw();
     setTimeout(()=>{blink=false;draw();},130);
   },3400);
+  const story=createStory({
+    navigate,stop,nickname,knockSound,pianoNote,places:all,avatar:()=>avatar,
+    walk(id){
+      const place=places.find(p=>p.id===id);
+      if(place)walkTo(place,place);
+    },
+    wake(){
+      here.x=391;here.y=580;
+      placePlayer();follow(true);
+    }
+  });
   homeButton.hidden=false;
   paintLogo($('#room-logo'));
   rename();choose(avatar);progress();

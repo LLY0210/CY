@@ -97,7 +97,7 @@ const Poses=(()=>{
   }
   function thumbnail(canvas,dish){food(pen(canvas,40,26),20,13,dish,3);}
   const face=document.createElement('canvas');
-  function recline(canvas,id,t,tap){
+  function recline(canvas,id,t,tap,sleeping=false){
     const {c,oval,rect,line,heart}=pen(canvas,76,60);
     const [rim,ink,low,mid,white]=Visitor.styles[id].palette;
     const sway=Math.floor(t/520)%2, lift=tap?1:0;
@@ -112,23 +112,28 @@ const Poses=(()=>{
       oval(x-2,y,3,4,rim);oval(x-2,y,2,3,white);rect(x-3,y-1,2,3,low);
     }
     c.save();c.translate(43,22+sway);c.rotate(.36);
-    Visitor.draw(face,id,'down',0,t%3200>3020,'phone');
+    Visitor.draw(face,id,'down',0,sleeping||t%3200>3020,'phone');
     c.drawImage(face,-18,-20);c.restore();
-    // The phone is held above the lap, facing the visitor.
-    line(37,34,-8,-4,ink,4);line(37,34,-8,-4,white,3);
+    // On waking up the visitor lifts the phone away from their face.
+    const px=sleeping?39:28,py=sleeping?27+sway:30-lift;
+    line(37,34,px-36,py-34,ink,4);line(37,34,px-36,py-34,white,3);
     oval(34,36,4,3,rim);oval(34,36,3,2,white);
-    c.save();c.translate(28,30-lift);c.rotate(-.30);
+    c.save();c.translate(px,py);c.rotate(sleeping ? .32 : -.30);
     rect(-5,-7,11,16,'#30243e');rect(-6,-6,13,14,'#30243e');
     rect(-5,-6,11,13,'#8861a3');rect(-5,-6,10,12,'#d7adf0');
     rect(-4,-5,4,4,'#60456c');rect(-3,-4,2,2,'#b8e4ed');heart(0,1,'#ff6e90');
     c.restore();
     for(const i of [-1,1]){
-      oval(28+i*6,33-lift,2,3,rim);oval(28+i*6,33-lift,1,2,white);
+      oval(px+i*6,py+3,2,3,rim);oval(px+i*6,py+3,1,2,white);
     }
-    if(tap)heart(26,13,'#f94f72');
+    if(sleeping){
+      for(const [x,y,w] of [[56,12,4],[62,5,6]]){
+        rect(x,y,w,1,cream);line(x+w-1,y,1-w,w-1,cream);rect(x,y+w-1,w,1,cream);
+      }
+    }else if(tap)heart(26,13,'#f94f72');
     else{rect(17,21,5,1,cream);rect(19,19,1,5,cream);}
   }
-  function seated(canvas,id,t,dish,left,bite,drink){
+  function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false){
     const p=pen(canvas,96,76),{c,rect,oval,line,heart}=p;
     const [rim,ink,low,mid,white]=Visitor.styles[id].palette;
     const eating=bite>0,finished=left===0, sway=Math.floor(t/660)%2;
@@ -141,6 +146,12 @@ const Poses=(()=>{
     c.drawImage(face,30,13+sway+(reach>8?2:0));
     oval(55,51,4,3,rim);oval(55,51,3,2,white);
     if(dish)food(p,48,59,dish,left);
+    if(extraSetting)for(const x of [18,67]){
+      for(const d of [0,3]){
+        line(x+d,62,11,9,dark,2);line(x+d,62,11,9,'#d58b45');
+        rect(x+d,62,2,2,red);
+      }
+    }
     const hx=37+Math.round(reach*.36),hy=50-Math.round(reach*.65);
     line(40,45,hx-40,hy-45,ink,4);line(40,45,hx-40,hy-45,white,3);
     if(dish&&!finished){
