@@ -62,9 +62,9 @@
 .photo-tools { display:flex; align-items:center; justify-content:space-between; gap:4px; margin:4% 0 0; height:calc(5.6 * var(--unit)); min-height:36px }
 .photo-tools button { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; color:#fffde7; background:#78496a }
 .photo-tools span { flex:1; overflow:hidden; font-size:.8em; font-weight:700; line-height:1.3 }
-#table-menu { position:absolute; left:50%; transform:translateX(-50%); bottom:8%; padding:20px 30px 24px; width:min(480px,88vw); text-align:center }
+#table-menu { position:absolute; left:50%; transform:translateX(-50%); bottom:8%; padding:20px 30px 24px; width:min(568px,88vw); text-align:center }
 #table-title { font-size:clamp(16px,2.4dvh,23px); font-weight:800; letter-spacing:.08em }
-#dishes { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:12px }
+#dishes { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:12px }
 #dishes button { border-radius:10px; border:2px solid #995534; background:#fffce2; box-shadow:inset 0 -3px #ffd997,0 3px #985c36; padding:7px 2px 9px; font-size:15px }
 #dishes canvas { width:clamp(62px,10dvh,104px); max-width:100%; margin:0 auto 4px }
 #dishes button:hover { transform:translateY(-3px); background:#ffdfaf }
@@ -98,7 +98,7 @@
   #deal { min-height:24px; margin-top:8px }
   #album-photo { aspect-ratio:1.4 }
   .photo-tools button { width:30px; height:30px }
-  #table-menu { bottom:6%; padding:9px 22px 14px; width:min(340px,88vw) }
+  #table-menu { bottom:6%; padding:9px 18px 14px; width:min(402px,88vw) }
   #table-title { font-size:15px }
   #dishes,#eating { margin-top:4px }
   #dishes button { font-size:12px; padding:0 0 5px }
@@ -114,6 +114,12 @@
   .room-hints { display:none }
   #pocket { top:48% }
   #pocket::after { display:none }
+}
+@media (max-width:520px) and (max-aspect-ratio:1/1) {
+  #table-menu { bottom:7%; padding:12px 16px 16px; width:min(366px,88vw) }
+  #dishes { grid-template-columns:repeat(2,1fr); gap:10px; margin-top:8px }
+  #dishes button { font-size:14px; padding:2px 0 6px }
+  #dishes canvas { width:min(24vw,10dvh); margin-bottom:0 }
 }
 @media (max-width:410px) {
   #guide-daily button { font-size:13px }

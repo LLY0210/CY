@@ -3,6 +3,12 @@ const Leisure=(()=>{
   const {$,asset,media,category,swipe,reduced}=Site;
   const lounge=$('#lounge'), viewport=$('#room-viewport'), world=$('#apartment');
   const actor=$('#activity-actor'), exit=$('#stand-up'), phone=$('#pocket'), table=$('#table-menu');
+  const dishes=[
+    {name:'麻婆豆腐',id:'tofu',done:'麻婆豆腐，拌饭刚刚好！'},
+    {name:'抄手',id:'wontons',done:'最后一只抄手也吃完啦！'},
+    {name:'水煮鱼',id:'fish',done:'水煮鱼，鱼片好嫩！'},
+    {name:'辣子鸡',id:'chicken',done:'辣子鸡，只剩辣椒啦！'}
+  ];
   let mode='',avatar=0,paintTimer,tapUntil=0,drink='water';
   const phoneTime=()=>{$('.phone-bar time').textContent=new Date().toTimeString().slice(0,5);};
 
@@ -27,7 +33,7 @@ const Leisure=(()=>{
     if(!mode)return;
     const t=reduced.matches?0:performance.now();
     if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil);
-    else Poses.seated(actor,avatar,t,dish,left,chewing?Math.min(1,(t-biteStart)/650):0,drink);
+    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink);
   }
   function open(activity,id){
     mode=activity;avatar=id;
@@ -62,7 +68,8 @@ const Leisure=(()=>{
   // A round of pairs survives putting the phone away. Re-dealing cancels
   // the previous turn's pending flip so it can't change the new cards.
   const cards=$('#tiles'), score=$('#pair-status');
-  const names=[...Visitor.styles.map(s=>s.name),'蛋包饭','草莓蛋糕'];
+  const cardDishes=dishes.filter(d=>d.id==='wontons'||d.id==='chicken');
+  const names=[...Visitor.styles,...cardDishes].map(item=>item.name);
   let first=null,flipTimer,moves=0,pairs=0;
   function showCard(button,show){
     const type=Number(button.dataset.kind);
@@ -103,8 +110,8 @@ const Leisure=(()=>{
       const button=document.createElement('button'), face=document.createElement('canvas');
       button.dataset.kind=value;button.dataset.slot=i;
       face.setAttribute('aria-hidden','true');
-      if(value<4){face.className='face-only';Visitor.draw(face,value);}
-      else Poses.thumbnail(face,value===4?0:2);
+      if(value<Visitor.styles.length){face.className='face-only';Visitor.draw(face,value);}
+      else Poses.thumbnail(face,cardDishes[value-Visitor.styles.length].id);
       button.append(face);
       showCard(button,false);
       button.onclick=()=>flip(button);cards.append(button);
@@ -144,7 +151,6 @@ const Leisure=(()=>{
     }
   });
 
-  const dishes=['番茄蛋包饭','荷包蛋面','草莓蛋糕'];
   const choice=$('#dishes'),title=$('#table-title'),biteButton=$('#take-bite'),again=$('#new-meal');
   let dish=null,left=3,chewing=0,biteStart=0;
   function menu(){
@@ -155,20 +161,20 @@ const Leisure=(()=>{
   }
   function plate(){
     const count=3-left;
-    title.textContent=left?dishes[dish]+'　'+count+' / 3':['蛋包饭，光盘！','最后一口汤也喝完啦！','草莓尖尖留到最后！'][dish];
+    title.textContent=left?dish.name+'　'+count+' / 3':dish.done;
     $('#bites').textContent='♥'.repeat(count)+'♡'.repeat(left);
     biteButton.hidden=!left;
     biteButton.disabled=!!chewing;
     again.textContent=left?'换一道':'再来一份';
     paint();
   }
-  dishes.forEach((name,id)=>{
+  dishes.forEach(item=>{
     const button=document.createElement('button'),pic=document.createElement('canvas');
-    Poses.thumbnail(pic,id);
+    Poses.thumbnail(pic,item.id);
     pic.setAttribute('aria-hidden','true');
-    button.append(pic,name);choice.append(button);
+    button.append(pic,item.name);choice.append(button);
     button.onclick=()=>{
-      dish=id;left=3;
+      dish=item;left=3;
       choice.hidden=true;$('#eating').hidden=false;
       plate();biteButton.focus({preventScroll:true});
     };

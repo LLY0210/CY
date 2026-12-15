@@ -191,13 +191,22 @@ async function activities(page){
   }
   await tap('[data-place=meal]');
   await audit(page);
-  for(let i=0;i<3;i++){
-    await get('#dishes button').nth(i).tap();
+  const menu=['麻婆豆腐','抄手','水煮鱼','辣子鸡'];
+  assert.deepEqual(await get('#dishes button').allTextContents(),menu);
+  const pictures=await get('#dishes canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
+  assert.equal(new Set(pictures).size,menu.length);
+  await shot('menu');
+  for(const [i,name] of menu.entries()){
+    await page.getByRole('button',{name,exact:true}).tap();
     if(!i){await audit(page);await shot('meal');}
+    const portions=new Set();
     for(let n=0;n<3;n++){
-      await text('#table-title',n+' / 3');
+      await text('#table-title',name+'　'+n+' / 3');
+      portions.add(await get('#activity-actor').evaluate(c=>c.toDataURL()));
       await tap('#take-bite');
     }
+    assert.equal(portions.size,3,name+' should shrink with each bite');
+    await text('#table-title',name);
     await text('#new-meal','再来一份');
     assert(!await get('#take-bite').isVisible());
     await tap('#new-meal');
