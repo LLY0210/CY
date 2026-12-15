@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 const text = path => readFileSync(path,'utf8').replaceAll('\r\n','\n');
-const types = {'.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const types = {'.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
 const refs = new Map(), payload = {};
 const manifest = JSON.parse(text('data/assets.json'));
@@ -39,7 +39,7 @@ function unpack(data,properties) {
 function cssFile(path) {
   const css=text(path).replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
     const resolved=posix.normalize(posix.join(posix.dirname(path),src));
-    if (extname(resolved)==='.woff2') return 'url("'+dataUri(resolved)+'")';
+    if (['.woff2','.png'].includes(extname(resolved))) return 'url("'+dataUri(resolved)+'")';
     assert(payload[resolved],'Not in manifest: '+resolved);
     if (!refs.has(resolved)) refs.set(resolved,'--local-'+refs.size);
     return 'var('+refs.get(resolved)+')';

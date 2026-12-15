@@ -12,6 +12,7 @@
     "extract": "node tools/extract.mjs",
     "check:data": "node tests/data.mjs",
     "check:site": "node tests/site.mjs",
+    "check:room": "node tests/room.mjs",
     "test": "node tests/release.mjs",
     "check:browsers": "node tests/compat.mjs"
   },

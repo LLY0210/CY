@@ -21,7 +21,7 @@ export async function launch(engine='chrome') {
 }
 
 export async function inspect(browser, file, profile, check) {
-  const {name, width, height, mobile=false, reducedMotion='reduce', ...options}=profile;
+  const {name, width, height, mobile=false, reducedMotion='reduce', room=false, ...options}=profile;
   const context=await browser.newContext({
     viewport:{width,height}, hasTouch:mobile, isMobile:mobile && browser.browserType().name()!=='firefox',
     reducedMotion, locale:'zh-CN',timezoneId:'Europe/Berlin',offline:true,...options
@@ -39,6 +39,7 @@ export async function inspect(browser, file, profile, check) {
   });
   try {
     await page.goto(url);
+    if (!room) await page.locator('#skip-room').click();
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForSelector('#dates .day');
     await check(page,context);
