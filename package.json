@@ -8,9 +8,12 @@
   },
   "scripts": {
     "start": "node tools/serve.mjs",
+    "build": "node tools/build.mjs",
     "extract": "node tools/extract.mjs",
     "check:data": "node tests/data.mjs",
-    "check:site": "node tests/site.mjs"
+    "check:site": "node tests/site.mjs",
+    "test": "node tests/release.mjs",
+    "check:browsers": "node tests/compat.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

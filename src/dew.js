@@ -52,7 +52,10 @@
     [60,70,23,.4],[92.4,23.5,86,1],[94,57,29,.7],[85,78,54,.85],[13,21,14,.2],[49,56,16,.4]];
   const compact = [[7,39,42,.8],[18,46,16,.48],[4,73,54,.86],[83,27,33,.52],[88,39,62,.9],
     [91,70,19,.55],[80,82,27,.56],[16,85,11,.3]];
+  const horizontal = [[7,32,49,.86],[18,49,17,.4],[5,65,58,.93],[24,70,25,.66],
+    [53,22,17,.7],[94,32,39,.8],[93,66,21,.58],[47,57,14,.4]];
   const narrow = matchMedia('(max-width:760px), (max-aspect-ratio:4/5)');
+  const short = matchMedia('(max-height:590px) and (min-aspect-ratio:6/5)');
   const textures = [sphere(.1), sphere(1.7)];
   let count=0, visible=true;
   const surprise = document.createElement('dialog');
@@ -87,8 +90,8 @@
   }
   function compose() {
     layer.replaceChildren();
-    const layout=narrow.matches?compact:desktop;
-    const scale=Math.min(1.4,Math.max(.7,cover.clientWidth/(narrow.matches?420:1440)));
+    const layout=short.matches?horizontal:narrow.matches?compact:desktop;
+    const scale=Math.min(1.4,Math.max(.7,cover.clientWidth/(short.matches?820:narrow.matches?420:1440)));
     layout.forEach(([x,y,d,depth],i) => {
       const button=document.createElement('button');
       button.className='droplet';
@@ -122,4 +125,5 @@
     if (width!==cover.clientWidth) { width=cover.clientWidth; compose(); }
   }).observe(cover);
   narrow.addEventListener('change',compose);
+  short.addEventListener('change',compose);
 })();

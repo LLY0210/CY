@@ -24,6 +24,10 @@ export async function runDesktop(page) {
   await text('#slide-index','03');
   await click('#expand-cover');
   await decode('#viewer img');
+  await click('.magnify');
+  assert((await get('#viewer .view-strip').boundingBox()).height>900);
+  await page.keyboard.press('0');
+  assert.equal(await get('.magnify').getAttribute('aria-pressed'),'false');
   await page.keyboard.press('ArrowLeft');
   await text('#viewer','午后暖阳');
   await escape();
@@ -40,6 +44,7 @@ export async function runDesktop(page) {
   await page.waitForSelector('#header.solid');
   await click('#awards-button');
   await count('.honors li',11);
+  await text('.facts','2017');
   await text('.honors','荣曜青年剧集女演员');
   await escape();
   for (const q of ['火锅店','过程','白开水']) {
@@ -124,6 +129,20 @@ export async function runDesktop(page) {
   await click('#enlarge-month');
   await text('#viewer','7 月');
   await decode('#viewer img');
+  await click('#viewer img');
+  const box=get('#viewer .view-content');
+  assert.equal((await get('#viewer img').boundingBox()).width,1350);
+  const view=await box.boundingBox();
+  const top=await box.evaluate(el=>el.scrollTop);
+  await page.mouse.move(view.x+view.width/2,view.y+view.height/2);
+  await page.mouse.down();
+  await page.mouse.move(view.x+view.width/2,view.y+view.height/2+100,{steps:10});
+  await page.mouse.up();
+  assert.equal(await box.evaluate(el=>el.scrollTop),top-100);
+  await page.keyboard.press('ArrowDown');
+  assert.equal(await box.evaluate(el=>el.scrollTop),top-20);
+  await page.keyboard.press('-');
+  assert((await get('#viewer img').boundingBox()).width<1000);
   await escape();
   await click('[data-month="12"]');
   await click('[data-date="31"]');
@@ -144,8 +163,64 @@ export async function runDesktop(page) {
   console.log('15 posters, zoom, calendar boundaries, activity counts, search and keyboard navigation checked.');
 }
 
+// A real Chromium touch sequence exercises both native panning and the page's
+// swipe gestures. A simulated click cannot detect competition between the two.
+async function touchscreenDrag(page,from,to,y,endY=y) {
+  const session=await page.context().newCDPSession(page);
+  const dispatch=(type,x,cy)=>session.send('Input.dispatchTouchEvent',{
+    type,touchPoints:type==='touchEnd'?[]:[{x,y:cy,id:0}],
+  });
+  try {
+    await dispatch('touchStart',from,y);
+    for(let i=1;i<=12;i++) await dispatch('touchMove',from+(to-from)*i/12,y+(endY-y)*i/12);
+    // Let the finger come to rest before releasing. A fling consumes the next tap.
+    await page.waitForTimeout(180);
+    await dispatch('touchEnd',to);
+  } finally { await session.detach(); }
+}
+
 export async function runMobile(page) {
   const {get,click,label,count,text,escape,decode}=helpers(page);
+  await touchscreenDrag(page,290,82,372);
+  await page.waitForSelector('#home[data-slide="1"]');
+  await text('#slide-index','02');
+  await touchscreenDrag(page,72,270,372);
+  await page.waitForSelector('#home[data-slide="0"]');
+  await click('#enlarge-month');
+  await decode('#viewer img');
+  await get('.magnify').tap();
+  await get('.view-content.zoomed').waitFor();
+  const box=get('#viewer .view-content');
+  const left=await box.evaluate(el=>el.scrollLeft);
+  assert(left>730 && await box.evaluate(el=>el.scrollTop)>1000,'focus on selected birthday');
+  await touchscreenDrag(page,100,310,350);
+  await page.waitForFunction(x=>document.querySelector('.zoomed').scrollLeft<x-50,left);
+  const top=await box.evaluate(el=>el.scrollTop);
+  await touchscreenDrag(page,180,180,280,490);
+  await page.waitForFunction(y=>document.querySelector('.zoomed').scrollTop<y-50,top);
+  await text('#viewer','10 月');
+  await get('.magnify').tap();
+  await get('.view-content:not(.zoomed)').waitFor();
+  await touchscreenDrag(page,292,94,350);
+  await text('#viewer','11 月');
+  await decode('#viewer img');
+  await get('#viewer img').tap();
+  await get('.view-content.zoomed').waitFor();
+  await page.touchscreen.tap(188,360);
+  await get('.view-content:not(.zoomed)').waitFor();
+  await get('#viewer .close').tap();
+  await count('dialog[open]',0);
+  await click('#search-button');
+  await get('#query').fill('霍仙姑');
+  await get('#results button').filter({hasText:'影视'}).first().click();
+  await click('.related-date');
+  await text('#date-label','07 / 30');
+  const agenda=await get('.agenda').boundingBox();
+  assert(agenda.y>=60 && agenda.y<200,'mobile date link shows the daily agenda');
+  await get('#menu-button').press('Enter');
+  assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#home');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'menu-button');
   await click('#menu-button');
   await get('#nav').waitFor();
   await click('#nav [href="#stage"]');
@@ -201,11 +276,15 @@ export async function runMobile(page) {
   await count('#saved-letters button',0);
   await click('#compose');
   await escape();
-  console.log('Mobile navigation, stage gallery, search, letter write/read/edit/export/confirmation checked.');
+  console.log('Touch swipes, zoom and pan, mobile navigation, stage gallery, search and letter write/read/edit/export/confirmation checked.');
 }
 
 export async function checkLayouts(page) {
-  for (const [width,height] of [[320,568],[360,740],[414,896],[740,390],[768,1024],[820,1180],[900,792],[1081,720],[1251,800],[1280,720],[1440,900],[1920,1080],[2560,1080]]) {
+  const sizes=[[320,568],[360,740],[390,844],[414,896],[430,335],[540,720],[568,320],[640,360],[680,540],
+    [700,740],[720,595],[740,390],[760,590],[760,600],[768,1024],[820,1180],[844,390],[880,735],[900,792],
+    [900,600],[1024,600],[1080,620],[1081,720],[1150,720],[1199,680],[1200,820],[1250,800],[1251,800],
+    [1260,768],[1280,720],[1440,900],[1920,1080],[2560,1080]];
+  for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     const problems=await page.evaluate(()=>{
@@ -217,9 +296,14 @@ export async function checkLayouts(page) {
       if(brand.right>tools.left) issues.push('brand collision');
       if (rect('.player').right>rect('.slide-tools').left) issues.push('overlapping cover controls');
       if (rect('.cover-copy').bottom>rect('.cover-bottom').top) issues.push('overlapping cover text');
-      if (rect('.cover-bottom').bottom>innerHeight && innerHeight>=540) issues.push('clipped player');
+      if (rect('.cover-bottom').bottom>innerHeight) issues.push('clipped player');
       if (rect('.cover-name').left<0 || rect('.cover-name').right>innerWidth) issues.push('name cropped');
       if (rect('#ear').width<40) issues.push('ear target');
+      for (const el of document.querySelectorAll('.droplet,#ear,.discover,#slide-next,#slide-prev,#expand-cover,.record')) {
+        const b=el.getBoundingClientRect();
+        if(!el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
+          issues.push('blocked '+(el.id || el.ariaLabel || el.className));
+      }
       const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);
       if(new Set(ids).size!==ids.length) issues.push('duplicate id');
       if([...document.links].some(a=>a.hash && !document.getElementById(a.hash.slice(1)))) issues.push('dead anchors');
@@ -227,7 +311,7 @@ export async function checkLayouts(page) {
     });
     assert.deepEqual(problems,[],width+'x'+height+' '+problems.join(', '));
   }
-  console.log('13 viewport sizes from 320 to 2560 CSS pixels checked.');
+  console.log(sizes.length+' viewport sizes from 320 to 2560 CSS pixels checked, including cover hit testing.');
 }
 
 export async function runSite(file) {

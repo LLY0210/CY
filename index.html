@@ -52,6 +52,7 @@
     <symbol id="pen" viewBox="0 0 24 24"><path d="M4 16 17 3Q18 2 19 3l2 2q1 1 0 2L8 20l-5 1 1-5ZM15 5l4 4M4 16l4 4M13 21h8"/></symbol>
     <symbol id="letter" viewBox="0 0 24 24"><rect x="2" y="4.5" width="20" height="15" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
     <symbol id="zoom" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.6"/><path d="m16.2 16.2 5 5M7 10.6h7.2M10.6 7v7.2"/></symbol>
+    <symbol id="unzoom" viewBox="0 0 24 24"><circle cx="10.6" cy="10.6" r="7.6"/><path d="m16.2 16.2 5 5M7 10.6h7.2"/></symbol>
   </svg>
 
   <a class="skip" href="#about">跳至人物介绍</a>
@@ -143,7 +144,7 @@
           <dl class="facts">
             <div><dt>生日</dt><dd>1994.10.31</dd></div>
             <div><dt>出生地</dt><dd>四川攀枝花</dd></div>
-            <div><dt>毕业院校</dt><dd>北京电影学院</dd></div>
+            <div><dt>毕业院校</dt><dd>北京电影学院 <small>2017</small></dd></div>
             <div><dt>粉丝名</dt><dd>七仔</dd></div>
           </dl>
           <p id="bio"></p>
@@ -293,11 +294,7 @@
               <span class="stationery">
                 <span class="address">亲爱的陈瑶，</span>
                 <span class="stamp"><span></span></span>
-                <svg class="postmark" viewBox="0 0 165 82">
-                  <circle cx="42" cy="41" r="37"/><circle cx="42" cy="41" r="31"/>
-                  <path d="M75 26Q91 18 105 26T135 26T165 25M76 37Q91 29 105 37T135 37T165 36M77 48Q91 40 105 48T135 48T165 47M75 59Q91 51 105 59T135 59T165 58"/>
-                  <text x="42" y="33">QIZAI</text><text x="42" y="52">10.31</text>
-                </svg>
+                <img class="postmark" src="assets/design/postmark.svg" alt="" width="165" height="82">
               </span>
               <span class="folds"></span>
               <span class="seal"><svg class="icon"><use href="#logo"/></svg></span>
@@ -351,6 +348,13 @@
   </dialog>
 
   <audio id="audio" preload="none" loop></audio>
+  <dialog id="audio-help" class="detail" aria-labelledby="music-title">
+    <button class="tool close" aria-label="关闭" data-close><svg class="icon"><use href="#close"/></svg></button>
+    <div class="eyebrow"><svg class="icon"><use href="#sound"/></svg>Soundtrack</div>
+    <h2 id="music-title">爱你</h2>
+    <p>这个浏览器暂时无法播放内嵌的音乐。可以把歌曲保存到本机，或用 Chrome、Edge、Firefox 打开小站。</p>
+    <a class="text-link" download="爱你.mp3">保存音乐 <svg class="icon"><use href="#out"/></svg></a>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="viewer" class="viewer" aria-label="图片浏览"></dialog>
   <dialog id="archive-detail" class="detail" aria-labelledby="detail-title"></dialog>

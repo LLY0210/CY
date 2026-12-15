@@ -11,8 +11,7 @@
   let month=0, day=0, simple=false;
   let previousImage=0;
   function today() {
-    const formatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',year:'numeric'});
-    const values=Object.fromEntries(formatter.formatToParts(new Date()).map(p=>[p.type,+p.value]));
+    const values=Site.beijingDate();
     return values.year===2026?[values.month,values.day]:null;
   }
   function renderMonth() {
@@ -111,7 +110,11 @@
       $('.agenda').scrollIntoView({block:'nearest'});
     }
   };
-  $('#enlarge-month').onclick=()=>gallery(pictures,month-1);
+  $('#enlarge-month').onclick=()=>{
+    const [x,y,w,h]=months[month-1].rects[day-1];
+    gallery(pictures.map((photo,i)=>i===month-1 ?
+      {...photo,focus:[(x+w/2)/100,(y+h/2)/100]} : photo),month-1);
+  };
   $('#switch-month-view').onclick=e=>{
     simple=!simple;
     $('.calendar-art').classList.toggle('simple',simple);
@@ -121,11 +124,13 @@
     $('#month-image').hidden=simple;
   };
   for (const link of $$('[data-today]')) {
-    if (!today()) {
+    const current=today();
+    link.setAttribute('aria-label',current?'今日行程（北京时间）':'2026 年历');
+    if (!current) {
       if (link.id==='today') link.hidden=true;
       else $('span',link).textContent='2026 年历';
     }
-    link.title='北京时间';
+    link.title=current?'今日行程（北京时间）':'2026 年历';
     link.onclick=e=>{
       e.preventDefault();
       const date=today();

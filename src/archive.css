@@ -72,6 +72,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .facts>div { display:flex; align-items:baseline; gap:10px }
 .facts dt { font-size:14px; color:var(--subtle); min-width:4.7em }
 .facts dd { font-weight:500; letter-spacing:.045em }
+.facts dd small { color:var(--subtle); letter-spacing:0 }
 #bio { margin:26px 0 27px; font-size:16px; line-height:2.05; letter-spacing:.032em; text-align:justify; color:var(--subtle) }
 .personal-quote { border-top:1px solid var(--line); padding-top:16px; position:relative }
 .quote-head { margin-bottom:10px }

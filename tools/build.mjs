@@ -1,0 +1,78 @@
+// Produce one movable, offline file. Binary data stays out of the application
+// scripts and appears once per asset, including the 16k-wide stage panorama.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { extname, join, posix } from 'node:path';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+
+const text = path => readFileSync(path,'utf8').replaceAll('\r\n','\n');
+const types = {'.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml'};
+const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
+const refs = new Map(), payload = {};
+const manifest = JSON.parse(text('data/assets.json'));
+for (const path of Object.keys(manifest)) {
+  const bytes=readFileSync(path);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest[path],path);
+  payload[path]=[types[extname(path)],bytes.toString('base64')];
+}
+
+function unpack(data,properties) {
+  const urls = new Map();
+  window.offlineAsset = path => {
+    if (urls.has(path)) return urls.get(path);
+    if (!Object.hasOwn(data,path)) throw Error('Missing local asset '+path);
+    const [mime,base64]=data[path];
+    const raw=atob(base64);
+    const bytes=new Uint8Array(raw.length);
+    for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+    const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+    urls.set(path,url);
+    delete data[path];
+    return url;
+  };
+  for (const [path,property] of properties)
+    document.documentElement.style.setProperty(property,'url("'+window.offlineAsset(path)+'")');
+  for (const img of document.querySelectorAll('img[data-packed]'))
+    img.src=window.offlineAsset(img.dataset.packed);
+}
+
+function cssFile(path) {
+  const css=text(path).replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
+    const resolved=posix.normalize(posix.join(posix.dirname(path),src));
+    if (extname(resolved)==='.woff2') return 'url("'+dataUri(resolved)+'")';
+    assert(payload[resolved],'Not in manifest: '+resolved);
+    if (!refs.has(resolved)) refs.set(resolved,'--local-'+refs.size);
+    return 'var('+refs.get(resolved)+')';
+  });
+  assert(!css.includes('../assets/'), 'Unresolved path in '+path);
+  return '<style>\n'+css+'</style>';
+}
+
+const scripts=[];
+let output=text('index.html')
+  .replace(/<link rel="icon" href="([^"]+)">/,(_,path)=>'<link rel="icon" href="'+dataUri(path)+'">')
+  .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,path)=>cssFile(path))
+  .replace(/<script defer src="([^"]+)"><\/script>/g,(_,path)=>{
+    const source=text(path);
+    assert(!/<\/script\b/i.test(source), 'Unexpected end tag in '+path);
+    for (const [,url] of source.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/gi)) {
+      assert.match(url, /^'\+asset\([\w.\[\]]+\)\+'$/, 'Dynamic image must resolve from the manifest in '+path);
+    }
+    scripts.push(source);
+    return '';
+  })
+  .replace(/(<img\b[^>]*?)\bsrc="(assets\/[^"]+)"/g,(_,prefix,path)=>{
+    if (extname(path)==='.svg') return prefix+'src="'+dataUri(path)+'"';
+    assert(Object.hasOwn(payload,path),path);
+    return prefix+'data-packed="'+path+'"';
+  });
+// Check actual HTML attributes separately from the JS expressions that construct images.
+assert(!/<(?:script|img|link|audio|source|video)\b[^>]+(?:src|href)="(?!data:)/i.test(output),'Non-embedded resource');
+const loader='('+unpack.toString()+')('+JSON.stringify(payload)+','+JSON.stringify([...refs])+');';
+const attribution='<!--\n'+text('assets/type/OFL.txt').replaceAll('--','‐‐')+'\n-->';
+output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].map((src,i)=>
+  i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));
+assert(output.includes('window.offlineAsset = path =>') && output.includes('window.QIZAI = {'));
+const path=join('七仔小站.html');
+writeFileSync(path,output);
+console.log('Built '+path+' with '+Object.keys(payload).length+' embedded resources, '+Buffer.byteLength(output)+' bytes.');

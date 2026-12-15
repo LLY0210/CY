@@ -1,7 +1,7 @@
 .cover {
   --white:#fffdf5; --champagne:#fff2c6; --ink:#fffdf5; --paper:#103b33; --line:#fffb;
   position:relative; isolation:isolate; color:var(--white); background:#142f27;
-  height:100vh; height:100svh; min-height:560px; overflow:hidden;
+  height:100vh; height:100svh; min-height:560px; overflow:hidden; touch-action:pan-y pinch-zoom;
 }
 .cover-scene, .cover-shade, #dew { position:absolute; inset:0; pointer-events:none }
 .cover-scene { overflow:hidden }
@@ -85,6 +85,8 @@ h1 { font:400 var(--name-size)/1.16 var(--serif); white-space:nowrap; letter-spa
 #waveform { width:100%; height:100%; overflow:visible }
 #seek { position:absolute; inset:-6px 0; height:34px; margin:0; width:100%; opacity:0; cursor:pointer }
 .wave:focus-within { outline:1px solid; outline-offset:3px }
+#audio-help { max-width:min(460px,92vw) }
+#audio-help p { margin-block:18px 22px; color:var(--subtle) }
 .scroll-guide { display:flex; position:absolute; bottom:0; left:50%; transform:translate(-50%,50%); flex-direction:column; align-items:center; gap:13px; letter-spacing:.32em; font-size:10px; height:80px }
 .scroll-guide span { display:block; width:1px; background:#fff6; flex:1; position:relative; overflow:hidden }
 .scroll-guide span::after { content:""; position:absolute; inset:0; background:#fffe; animation:fall 3s ease-in-out infinite }
@@ -142,15 +144,27 @@ h1 { font:400 var(--name-size)/1.16 var(--serif); white-space:nowrap; letter-spa
   .record { width:42px; height:42px }
 }
 @media (max-height:590px) and (min-aspect-ratio:6/5) {
-  .cover { min-height:468px }
-  .cover-copy { --name-size:min(13vw,20svh); top:50%; left:72%; bottom:auto; transform:translate(-50%,-45%); width:max-content }
+  :root { --bar:clamp(50px,14svh,64px) }
+  .brand { font-size:18px; gap:7px }
+  .brand .icon { width:32px; height:32px }
+  .cover { min-height:320px }
+  .cover-copy { --name-size:min(13vw,20svh); top:49%; left:72%; bottom:auto; transform:translate(-50%,-50%); width:max-content; max-width:52% }
+  #forest { object-position:33% 0 }
   .cover-shade { background:linear-gradient(#112a255e,transparent 24%,transparent 65%,#0a2b2585),linear-gradient(90deg,transparent 27%,#051c186b 64%,#041f1e72) }
-  .discover { height:42px; margin-top:16px }
-  #cover-quote { margin-top:8px; font-size:16px }
+  .discover { height:clamp(36px,10svh,44px); margin-top:3svh; font-size:14px; padding:0 18px 0 22px; gap:16px }
+  #cover-quote { margin-top:2svh; font-size:clamp(13px,3.8svh,17px); letter-spacing:.12em }
   #expand-cover { position:static }
-  .cover-bottom { bottom:16px }
+  .cover-bottom { bottom:max(3.5svh,env(safe-area-inset-bottom)) }
+  .record { width:44px; height:44px }
+  .record .icon { width:17px }
+  .wave { margin-top:0; height:16px }
+  .scroll-guide { display:none }
   .cover-scene[data-scene="1"] .cover-photo { width:65%; height:100%; object-position:25% 35%; mask-image:linear-gradient(90deg,black 55%,transparent) }
   .spotlight { width:65%; height:100%; mask-image:linear-gradient(90deg,black 62%,transparent) }
+  .cover[data-slide="1"] .cover-shade, .cover[data-slide="2"] .cover-shade {
+    background:linear-gradient(180deg,#100d0b72,transparent 26%,transparent 70%,#100d0b99),
+      linear-gradient(90deg,transparent 34%,#21170e5c 65%,#21170e30)
+  }
 }
 
 .droplet {
@@ -185,7 +199,4 @@ h1 { font:400 var(--name-size)/1.16 var(--serif); white-space:nowrap; letter-spa
 .surprise small { color:var(--subtle) }
 @media (prefers-reduced-motion:reduce) {
   .droplet.popped::after { display:none }
-}
-@media (max-height:590px) and (min-aspect-ratio:6/5) {
-  .droplet:nth-child(4),.droplet:nth-child(7),.droplet:nth-child(8){ display:none }
 }

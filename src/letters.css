@@ -35,8 +35,7 @@
        radial-gradient(circle at bottom,transparent .34cqw,#000 .39cqw) bottom/1.3cqw 51% repeat-x;
 }
 .stamp span { display:block; height:100%; background:url("../assets/photos/forest.jpg") 28% top/cover; border:1px solid #fff9; opacity:.83 }
-.postmark { position:absolute; right:8%; top:11%; width:29%; transform:rotate(-16deg); stroke:#294835; fill:none; stroke-width:1.5; opacity:.7 }
-.postmark text { stroke:none; fill:#294835; text-anchor:middle; font:14px Georgia; letter-spacing:.1em }
+.postmark { position:absolute; right:8%; top:11%; width:29%; height:auto; transform:rotate(-16deg); opacity:.7 }
 .folds {
   position:absolute; inset:0; border-radius:3px; transform:translateZ(2px); clip-path:polygon(0 0,50% 54%,100% 0,100% 100%,0 100%);
   background:linear-gradient(135deg,#d9e3ce 0%,#d0dbc4 50%,#c4d2ba 51%,#e0e7dc 100%);

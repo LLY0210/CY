@@ -3,6 +3,11 @@ const Site = (() => {
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const pad = n => String(n).padStart(2, '0');
+  const dateFormatter = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',year:'numeric'});
+  const beijingDate = () => {
+    const parts=dateFormatter.formatToParts(new Date()).filter(p=>p.type!=='literal');
+    return Object.fromEntries(parts.map(p=>[p.type,+p.value]));
+  };
   const icon = name => '<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const { items, media, months } = window.QIZAI;
@@ -48,8 +53,9 @@ const Site = (() => {
   function swipe(el, move) {
     let point;
     el.addEventListener('touchstart', e => {
-      point = e.touches.length===1 && !e.target.closest('button,input,textarea') ? e.touches[0] : null;
+      point = e.touches.length===1 && !e.target.closest('button:not(.droplet),input,textarea') ? e.touches[0] : null;
     }, {passive:true});
+    el.addEventListener('touchcancel',()=>{point=null;},{passive:true});
     el.addEventListener('touchend', e => {
       if (!point || e.touches.length || window.visualViewport?.scale > 1.05) return;
       const dx = e.changedTouches[0].clientX - point.clientX;
@@ -70,10 +76,61 @@ const Site = (() => {
 
   const viewer = $('#viewer');
   let photos = [], photoIndex = 0;
+  function zoomPhoto(on, point) {
+    const box = $('.view-content',viewer);
+    const btn = $('.magnify',viewer);
+    const image = box.firstElementChild;
+    if (on && (!image || box.classList.contains('zoomed'))) return;
+    if (on) {
+      // Keep the part the reader tapped in view, even on a narrow phone.
+      const rect = image.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const [x,y] = point ? [(point.clientX-rect.x)/rect.width,(point.clientY-rect.y)/rect.height]
+        : photos[photoIndex].focus || [.5,.5];
+      const original = image.naturalWidth || parseFloat(image.style.getPropertyValue('--ratio'))*976;
+      box.style.setProperty('--zoom-size',Math.max(original||0,rect.width*1.8)+'px');
+      box.classList.add('zoomed');
+      box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;
+      box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
+    } else {
+      box.classList.remove('zoomed');
+      box.style.removeProperty('--zoom-size');
+      box.scrollTop=box.scrollLeft=0;
+    }
+    btn.innerHTML=icon(on?'unzoom':'zoom');
+    btn.setAttribute('aria-pressed',String(on));
+    btn.title=on?'还原大小':'放大图片';
+    btn.setAttribute('aria-label',btn.title);
+  }
+  function bindZoom(box) {
+    let start=null, dragged=false;
+    const zoomed=()=>box.classList.contains('zoomed');
+    $('.magnify',viewer).onclick=()=>zoomPhoto(!zoomed());
+    box.addEventListener('pointerdown',e=>{
+      dragged=false;
+      if (!zoomed() || e.pointerType!=='mouse' || e.button!==0) return;
+      start={x:e.clientX,y:e.clientY,left:box.scrollLeft,top:box.scrollTop};
+    });
+    box.addEventListener('pointermove',e=>{
+      if (!start || e.pointerType!=='mouse') return;
+      if (!e.buttons) { start=null;return; }
+      const dx=start.x-e.clientX, dy=start.y-e.clientY;
+      if (!dragged && Math.hypot(dx,dy)<4) return;
+      if (!dragged) box.setPointerCapture(e.pointerId);
+      dragged=true;
+      box.scrollTo(start.left+dx,start.top+dy);
+    });
+    for (const type of ['pointerup','pointercancel','lostpointercapture'])
+      box.addEventListener(type,()=>{start=null;});
+    box.addEventListener('click',event=>{
+      if (event.target!==box && !dragged) zoomPhoto(!zoomed(),event);
+    });
+  }
   function renderPhoto() {
     const it = photos[photoIndex];
     const box = $('.view-content', viewer);
     const caption = $('.view-caption', viewer);
+    zoomPhoto(false);
     if (it.crop) {
       const [key, a, b] = it.crop;
       const ratio = (b-a)/100*(key === 'stage' ? 16369/976 : 5152/272);
@@ -82,6 +139,7 @@ const Site = (() => {
       const img = new Image();
       img.src = asset(it.src);
       img.alt = it.title;
+      img.draggable = false;
       box.replaceChildren(img);
     }
     caption.textContent = it.title;
@@ -100,7 +158,9 @@ const Site = (() => {
     photos = list;
     photoIndex = index;
     viewer.innerHTML = '<button class="tool close" data-close aria-label="关闭大图" autofocus>'+icon('close')+'</button>'+
+      '<button class="tool magnify"></button>'+
       '<div class="view-content"></div><p class="view-caption" aria-live="polite"></p>';
+    bindZoom($('.view-content',viewer));
     if (list.length > 1) {
       for (const [dir,name,label] of [[-1,'prev','上一张'],[1,'next','下一张']]) {
         const btn = document.createElement('button');
@@ -117,10 +177,15 @@ const Site = (() => {
   viewer.addEventListener('click', e => { if (e.target===viewer) viewer.close(); });
   viewer.addEventListener('close', () => { viewer.replaceChildren(); photos=[]; });
   viewer.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (['+','=','-','0'].includes(e.key)) { e.preventDefault(); zoomPhoto(e.key==='+' || e.key==='='); return; }
+    const zoomed=$('.zoomed',viewer);
+    const direction={ArrowLeft:[-80,0],ArrowRight:[80,0],ArrowUp:[0,-80],ArrowDown:[0,80]}[e.key];
+    if (zoomed && direction) { e.preventDefault();zoomed.scrollBy(...direction);return; }
     if (e.key==='ArrowLeft') stepPhoto(-1);
     if (e.key==='ArrowRight') stepPhoto(1);
   });
-  swipe(viewer, stepPhoto);
+  swipe(viewer, dir=>{if (!$('.zoomed',viewer)) stepPhoto(dir);});
 
   const header = $('#header');
   const menu = $('#menu-button');
@@ -132,7 +197,12 @@ const Site = (() => {
     menu.setAttribute('aria-label',on ? '收起导航' : '展开导航');
     menu.innerHTML = icon(on ? 'close' : 'menu');
   }
-  menu.addEventListener('click', () => setMenu(!header.classList.contains('open')));
+  menu.addEventListener('click', event => {
+    const opening = !header.classList.contains('open');
+    setMenu(opening);
+    // The links precede the menu button in tab order.
+    if (opening && event.detail===0) $('a',nav).focus();
+  });
   document.addEventListener('click', e => {
     if (header.classList.contains('open') && !menu.contains(e.target) && !e.composedPath().includes(menu)) setMenu(false);
   });
@@ -149,7 +219,8 @@ const Site = (() => {
   let scheduled = false;
   function synchronize() {
     const limit = header.offsetHeight + Math.min(innerHeight*.29,240);
-    const current = chapters.findLastIndex(s => s && s.getBoundingClientRect().top <= limit);
+    const bottom = scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    const current = bottom ? chapters.length-1 : chapters.findLastIndex(s => s && s.getBoundingClientRect().top <= limit);
     const solid = $('#home').getBoundingClientRect().bottom <= header.offsetHeight;
     if (solid !== header.classList.contains('solid')) {
       header.classList.toggle('solid',solid);
@@ -184,5 +255,5 @@ const Site = (() => {
     setTheme(mode);
     storage.save('theme',mode);
   };
-  return { $, $$, pad, icon, reduced, media, months, category, asset, escape, storage, toast, modal, swipe, slice, gallery, requestSync };
+  return { $, $$, pad, beijingDate, icon, reduced, media, months, category, asset, escape, storage, toast, modal, swipe, slice, gallery, requestSync };
 })();

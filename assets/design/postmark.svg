@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165 82" stroke="#294835" fill="none" stroke-width="1.5">
+  <circle cx="42" cy="41" r="37"/>
+  <circle cx="42" cy="41" r="31"/>
+  <path d="M75 26Q91 18 105 26T135 26T165 25M76 37Q91 29 105 37T135 37T165 36M77 48Q91 40 105 48T135 48T165 47M75 59Q91 51 105 59T135 59T165 58"/>
+  <g stroke="none" fill="#294835" text-anchor="middle" font-family="Georgia,serif" font-size="14" letter-spacing="1.4">
+    <text x="42" y="33">QIZAI</text>
+    <text x="42" y="52">10.31</text>
+  </g>
+</svg>

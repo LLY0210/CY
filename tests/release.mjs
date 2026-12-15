@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { readFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import './data.mjs';
+import '../tools/build.mjs';
+import { runSite } from './site.mjs';
+import { inspect,launch,helpers,shots } from './browser.mjs';
+import { fullYear,beijingBoundary } from './calendar.mjs';
+
+const file='七仔小站.html';
+const directory=shots+'/standalone';
+const single=directory+'/'+file;
+mkdirSync(directory,{recursive:true});
+copyFileSync(file,single);
+assert.deepEqual(readdirSync(directory),[file]);
+const html=readFileSync(single);
+console.log('Standalone SHA-256 '+createHash('sha256').update(html).digest('hex'));
+assert(html.equals(readFileSync(file)));
+const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
+
+async function validateBlobs(page) {
+  // Read the same URLs as the images and audio element, after the packer has run.
+  const actual=await page.evaluate(async keys=>{
+    const checked={};
+    for (const path of keys) {
+      const url=window.offlineAsset(path);
+      if (!url.startsWith('blob:') || window.offlineAsset(path)!==url) throw Error(path);
+      const response=await fetch(url);
+      const digest=await crypto.subtle.digest('SHA-256',await response.arrayBuffer());
+      checked[path]=Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('');
+    }
+    return checked;
+  },Object.keys(manifest));
+  assert.deepEqual(actual,manifest);
+  console.log('Re-read and matched the original SHA-256 for all 41 embedded media files.');
+}
+
+async function previews(page,profile) {
+  const {click,decode}=helpers(page);
+  await decode('img');
+  const save=(name,fullPage=false)=>page.screenshot({path:shots+'/'+name+'.jpg',quality:94,fullPage});
+  await save(profile);
+  await save(profile+'-full',true);
+  // Only test helpers and the local axe engine are injected into the offline browser.
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  async function audit(mode) {
+    const violations=await page.evaluate(async()=>{
+      const report=await window.axe.run();
+      return report.violations.map(rule=>[rule.id,rule.impact,
+        rule.nodes.slice(0,4).map(n=>[n.target,n.failureSummary])]);
+    });
+    assert.deepEqual(violations,[],profile+' '+mode+' '+JSON.stringify(violations));
+  }
+  await audit('light');
+  await click('#theme');
+  await audit('dark');
+  await click('#theme');
+  if (profile==='desktop') {
+    for(const id of ['about','works','stage','brands','calendar','letters']) {
+      await page.locator('#'+id).evaluate(el=>el.scrollIntoView({block:'start'}));
+      await page.waitForSelector('#header.solid');
+      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+      await save('chapter-'+id);
+    }
+  }
+  await click('#compose');
+  await audit('letter-dialog');
+  await page.keyboard.press('Escape');
+  console.log('Captured '+profile+' previews and checked light, dark and letter dialog with axe-core.');
+}
+
+async function movement(page) {
+  const {click,get,count,decode,escape}=helpers(page);
+  await page.mouse.move(2,2);
+  assert(await get('.droplet').first().evaluate(el=>el.getAnimations().length>0));
+  const reel=get('#reel .strip');
+  await reel.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('#reel .strip').scrollLeft>12);
+  await reel.hover();
+  const left=()=>reel.evaluate(el=>el.scrollLeft);
+  const old=await left();
+  await page.waitForTimeout(140);
+  assert.equal(await left(),old);
+  const b=await reel.boundingBox();
+  await page.mouse.down();
+  await page.mouse.move(b.x+b.width/2-160,b.y+b.height/2,{steps:10});
+  await page.mouse.up();
+  assert((await left())-old>130);
+  await click('#reel .toggle');
+  assert.equal(await get('#reel .toggle').getAttribute('aria-pressed'),'false');
+  // The old reel button sits over the next strip after scrolling. Leaving the
+  // pointer there deliberately pauses that strip via pointerenter.
+  await page.mouse.move(2,2);
+  await get('#stages').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.waitForFunction(()=>document.querySelector('#stages .strip').scrollLeft>8);
+  await get('#stages .strip').hover();
+  await get('.stage-spot[data-stage="1"]').first().hover();
+  await count('.stage-hover img',3);
+  await decode('.stage-hover img');
+  await get('.stage-spot[data-stage="1"]').first().click();
+  await decode('.clips img');
+  await escape();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('#stages .toggle').getAttribute('aria-pressed')==='false');
+  assert.equal(await get('.droplet').first().evaluate(el=>el.getAnimations().length),0);
+  console.log('Verified normal motion, both scrolling strips, mouse drag, hover highlights and live reduced-motion change.');
+}
+
+async function noStorage(page) {
+  // Model the user explicitly disabling browser storage in this disposable tab.
+  await page.evaluate(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Denied','SecurityError');}}));
+  const {click,get,text,escape}=helpers(page);
+  const content='星光与六月\n编辑中的信';
+  await click('#compose');
+  await get('#letter-text').fill(content);
+  await click('#letter-form .primary');
+  await text('#letter-warning','未能保存');
+  assert.equal(await get('#letter-text').inputValue(),content);
+  const saving=page.waitForEvent('download');
+  await click('#letter-warning button');
+  const download=await saving;
+  assert.match(download.suggestedFilename(),/七仔来信.*\.txt/);
+  assert(readFileSync(await download.path(),'utf8').includes(content));
+  await escape();
+}
+
+await runSite('index.html');
+await runSite(single);
+const browser=await launch();
+try {
+  const desktop={width:1440,height:900};
+  const phone={width:390,height:844,mobile:true};
+  await inspect(browser,single,{name:'integrity',...desktop},validateBlobs);
+  await inspect(browser,single,{name:'year',width:1440,height:1000},fullYear);
+  await inspect(browser,single,{name:'timezone',...desktop},beijingBoundary);
+  await inspect(browser,single,{name:'motion',...desktop,reducedMotion:'no-preference'},movement);
+  await inspect(browser,single,{name:'no-storage',...phone},noStorage);
+  for(const [name,size,deviceScaleFactor] of [['desktop',desktop,1.25],['mobile',phone,2]]) {
+    await inspect(browser,single,{name:'audit-'+name,...size,deviceScaleFactor},page=>previews(page,name));
+  }
+} finally { await browser.close(); }
+console.log('Finished release checks. Preview images are in '+shots+'/');

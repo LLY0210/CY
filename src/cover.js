@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const { $, $$, asset, media, icon, pad, swipe, gallery, slice, toast } = Site;
+  const { $, $$, asset, media, icon, pad, swipe, gallery, slice, modal, toast } = Site;
   const cover = $('#home');
   const ear = $('#ear');
   const forest = $('#forest');
@@ -12,7 +12,7 @@
     {src:media.portrait, title:'午后暖阳', note:'陈瑶写真', phrase:'在自己的节奏里，温柔又坚定。'},
     {crop:['stage',92.16,96.2], title:'想见你想见你想见你', note:'乘风 2026', phrase:'伴你陈长，扶瑶而上。'}
   ];
-  let slide = 0;
+  let slide = 0, requestedSlide = 0;
 
   // Position the music target on the photographed earpiece after object-fit cropping.
   function positionEar() {
@@ -32,14 +32,15 @@
   let ticket=0;
   async function changeSlide(direction) {
     const request = ++ticket;
-    slide = (slide + direction + galleryItems.length)%galleryItems.length;
-    const item = galleryItems[slide];
-    if (slide) {
+    requestedSlide = (requestedSlide + direction + galleryItems.length)%galleryItems.length;
+    const item = galleryItems[requestedSlide];
+    if (requestedSlide) {
       const source = new Image();
       source.src = asset(item.src || media.stage);
       try { await source.decode(); } catch { /* The browser still has the image element as fallback. */ }
     }
     if (request!==ticket) return;
+    slide = requestedSlide;
     cover.dataset.slide = slide;
     $$('.cover-scene',cover).forEach((el,i) => {
       el.hidden = i!==slide;
@@ -95,7 +96,18 @@
   }
   function ensureTrack() {
     if (!audio.getAttribute('src')) audio.src = asset(media.music);
+    else if (audio.error) audio.load();
   }
+  function unavailable() {
+    audio.pause();
+    desired = null;
+    updateTime();
+    updateMusic();
+    const help = $('#audio-help');
+    $('a',help).href = asset(media.music);
+    if (!help.open) modal(help);
+  }
+  audio.addEventListener('error',unavailable);
   audio.addEventListener('loadedmetadata', () => {
     if (desired !== null) {
       audio.currentTime = Math.min(desired,duration()-.1);
@@ -114,12 +126,13 @@
     updateTime();
   };
   musicButtons.forEach(btn => btn.addEventListener('click', async () => {
-    if (!audio.paused) { audio.pause(); return; }
+    if (!audio.paused) { audio.pause(); updateMusic(); return; }
     ensureTrack();
     try { await audio.play(); }
     catch (e) {
       updateMusic();
-      if (e.name!=='AbortError') toast('音乐暂时无法播放，请重新打开页面再试。');
+      if (e.name==='NotSupportedError') unavailable();
+      else if (e.name!=='AbortError') toast('请再按一次播放，或检查浏览器的声音权限。');
     }
   }));
   audio.addEventListener('play',updateMusic);

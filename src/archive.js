@@ -38,11 +38,11 @@
   $('#next-quote').onclick=()=>showQuote(quoteIndex+1);
   showQuote(0);
 
-  const currentDate = new Date();
-  const dayKey = [currentDate.getFullYear(),pad(currentDate.getMonth()+1),pad(currentDate.getDate())].join('.');
   function status(it) {
     // The exported database labels the 20 December start as filming even before it happens.
-    return it.status==='拍摄中' && it.date>dayKey ? '待开机' : it.status;
+    if (it.status!=='拍摄中') return it.status;
+    const {year,month,day}=Site.beijingDate();
+    return it.date>[year,pad(month),pad(day)].join('.') ? '待开机' : it.status;
   }
   function showItem(it) {
     const when = /^2026\.\d{2}\.\d{2}$/.test(it.date);
@@ -60,7 +60,11 @@
       (when?'<a class="text-link related-date" href="#calendar">查看当天行程 '+icon('right')+'</a>':''),
       'item-detail');
     const jump = $('.related-date',detail);
-    if (jump) jump.onclick=()=>{detail.close(); Site.openDate(...it.date.split('.').slice(1).map(Number));};
+    if (jump) jump.onclick=event=>{
+      event.preventDefault();
+      detail.close();
+      Site.openDate(...it.date.split('.').slice(1).map(Number));
+    };
   }
   const featured=[
     {name:'岳绮罗',range:[6.03,10.36],work:works.find(x=>x.title==='《无心法师》')},
