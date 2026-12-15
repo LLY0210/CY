@@ -4,7 +4,7 @@ import { launch, inspect, helpers } from './browser.mjs';
 
 export async function runDesktop(page) {
   const {get,click,label,count,text,escape,decode}=helpers(page);
-  assert.match(await page.title(),/七仔小站.*陈瑶/);
+  assert.match(await page.title(),/104光年.*陈瑶/);
   await text('h1','陈瑶');
   await decode('#home img');
   assert(await page.evaluate(()=>document.fonts.check('400 120px "Qizai Serif"', '陈瑶')));

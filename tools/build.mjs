@@ -39,7 +39,7 @@ function unpack(data,properties) {
 function cssFile(path) {
   const css=text(path).replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
     const resolved=posix.normalize(posix.join(posix.dirname(path),src));
-    if (extname(resolved)==='.woff2' || resolved==='assets/room/living.webp') return 'url("'+dataUri(resolved)+'")';
+    if (extname(resolved)==='.woff2' || resolved.startsWith('assets/room/')) return 'url("'+dataUri(resolved)+'")';
     assert(payload[resolved],'Not in manifest: '+resolved);
     if (!refs.has(resolved)) refs.set(resolved,'--local-'+refs.size);
     return 'var('+refs.get(resolved)+')';
@@ -53,7 +53,7 @@ let output=text('index.html')
   .replace(/<link rel="icon" href="([^"]+)">/,(_,path)=>'<link rel="icon" href="'+dataUri(path)+'">')
   .replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,path)=>cssFile(path.split('?')[0]))
   .replace(/<script defer src="([^"]+)"><\/script>/g,(_,path)=>{
-    const source=text(path);
+    const source=text(path.split('?')[0]);
     assert(!/<\/script\b/i.test(source), 'Unexpected end tag in '+path);
     for (const [,url] of source.matchAll(/<img\b[^>]*\bsrc="([^"]*)"/gi)) {
       assert.match(url, /^'\+asset\([\w.\[\]]+\)\+'$/, 'Dynamic image must resolve from the manifest in '+path);
@@ -73,6 +73,6 @@ const attribution='<!--\n'+text('assets/type/OFL.txt').replaceAll('--','‐‐')
 output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].map((src,i)=>
   i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));
 assert(output.includes('window.offlineAsset = path =>') && output.includes('window.QIZAI = {'));
-const path=join('七仔小站.html');
+const path=join('104光年.html');
 writeFileSync(path,output);
 console.log('Built '+path+' with '+Object.keys(payload).length+' embedded resources, '+Buffer.byteLength(output)+' bytes.');

@@ -8,8 +8,8 @@ import { inspect,launch,helpers,shots } from './browser.mjs';
 import { fullYear,beijingBoundary } from './calendar.mjs';
 import { checkRoom } from './room.mjs';
 
-const file='七仔小站.html';
-const directory=shots+'/standalone';
+const file='104光年.html';
+const directory=shots+'/standalone-104';
 const single=directory+'/'+file;
 mkdirSync(directory,{recursive:true});
 copyFileSync(file,single);

@@ -8,9 +8,9 @@ const Visitor = (() => {
     {name:'紫芋蝴蝶结', palette:['#684675','#a26caf','#d7a4da','#f4ddf8','#fff9ff']},
     {name:'奶油小花', palette:['#8f4b35','#d87c37','#f5b760','#ffe7aa','#fffcea']},
   ];
-  function draw(canvas,id,dir='down',step=0,blink=false){
+  function draw(canvas,id,dir='down',step=0,blink=false,pose=''){
     const c=canvas.getContext('2d');
-    canvas.width=36;canvas.height=canvas.classList.contains('face-only')?34:48;
+    canvas.width=36;canvas.height=pose?32:canvas.classList.contains('face-only')?34:48;
     const [rim,ink,low,mid,white]=styles[id].palette;
     const side=dir==='right'||dir==='left', back=dir==='up';
     const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
@@ -29,16 +29,18 @@ const Visitor = (() => {
     }
     if(dir==='left'){c.translate(36,0);c.scale(-1,1);}
     // The feet pass under the body. The trailing foot lifts as the other lands.
-    for(const i of [-1,1]){
+    if(!pose)for(const i of [-1,1]){
       const x=18+i*(side?(step?5:1):3),y=44-(step===i?2:0);
       oval(x,y,3,2,rim);box(x-3,y-3,7,3,rim);box(x-2,y-3,5,5,low);
       box(x-2,y-2,4,3,white);box(x-2,y-3,5,2,white);
     }
     c.translate(0,step?-1:0);
-    oval(18,36,side?6:7,9,rim);oval(18,36,side?5:6,8,low);
-    oval(18,36,5,7,mid);oval(19,36,4,6,white);
-    box(16,42,5,2,mid);
-    if(!back){
+    if(!pose){
+      oval(18,36,side?6:7,9,rim);oval(18,36,side?5:6,8,low);
+      oval(18,36,5,7,mid);oval(19,36,4,6,white);
+      box(16,42,5,2,mid);
+    }
+    if(!back&&!pose){
       if(side){
         const x=17+step*3;
         oval(x,36,3,4,ink);oval(x,36,2,3,white);
@@ -88,12 +90,16 @@ const Visitor = (() => {
         const x=side?24:18+i*5;
         box(x-3,24,6,2,'#ffb8b2');box(x-2,24,1,1,'#ff9286');box(x,24,1,1,'#ff9286');
         if(blink)box(x-2,22,5,1,rim);
+        else if(pose==='phone'){
+          box(x-3,21,5,1,rim);box(x-3,22,3,2,rim);box(x-3,22,1,1,white);
+        }
         else {
           line(ink,x-3,22,x-2,20,x-1,19,x+1,19,x+2,20,x+2,22);
           box(x-2,20,5,1,rim);box(x-2,21,1,2,ink);box(x,21,1,2,ink);box(x+2,21,1,2,ink);
         }
       }
-      if(side)line(ink,26,26,27,27,28,26);
+      if(pose==='bite'){oval(18,27,2,2,rim);box(17,28,3,1,'#ff9b94');}
+      else if(side)line(ink,26,26,27,27,28,26);
       else {
         line(ink,15,25,16,27,17,28,19,28,21,26);
         box(17,27,3,1,ink);

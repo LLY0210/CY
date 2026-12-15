@@ -1,0 +1,92 @@
+#arcade {
+  --line-dark:#653626; --paper-light:#fff4d6; --unit:min(1dvh,2.1vw,10px);
+  color-scheme:light; color:#502a21; font-family:var(--sans); text-align:center;
+  width:min(430px,91vw); max-height:calc(100dvh - 54px); padding:19px 24px 23px;
+  margin:auto; overflow:auto;
+}
+#arcade::backdrop { background:#3015259e; backdrop-filter:blur(4px) }
+#arcade.wood::before, #arcade.wood::after { display:none }
+#arcade header { display:grid; grid-template-columns:42px 1fr 42px; align-items:center }
+#arcade-title { font-size:clamp(17px,5vw,23px); font-weight:800; letter-spacing:.04em; text-shadow:0 2px #ffd591; grid-column:2 }
+#arcade header button { width:36px; height:36px; border:2px solid #783e29; border-radius:11px; background:#ffdf98; box-shadow:inset 0 2px #fff5cd,0 2px #9e4e33 }
+#arcade header [data-close] { justify-self:end }
+#arcade button { font-weight:700 }
+#arcade :focus-visible { outline:3px solid #18624b; outline-offset:2px }
+#arcade canvas { display:block; image-rendering:pixelated }
+#game-list { display:grid; gap:13px; margin-top:20px }
+#game-list button {
+  display:flex; text-align:left; align-items:center; gap:14px; padding:11px 12px;
+  border:2px solid #8e5734; border-radius:13px; background:#fffcdf;
+  box-shadow:inset 0 -4px #f7ce8c,0 3px #653526; line-height:1.55; font-size:19px;
+}
+#game-list canvas { width:22%; border:2px solid #773e2e; border-radius:10px }
+#game-list small { display:block; font-size:14px; font-weight:500; color:#704431 }
+#game-list .icon { margin-left:auto; width:17px }
+#game-list button:hover,#arcade header button:hover { transform:translateY(-2px); background:#ffe9ac }
+#game-list button:active { transform:translateY(2px) }
+#game-stats { display:flex; align-items:center; justify-content:space-between; margin:9px auto; font-size:14px; font-weight:700 }
+#game-stats b { font-size:18px; font-variant-numeric:tabular-nums; color:#9f372f }
+#game-pause { padding:3px 14px; border:2px solid #763d26; border-radius:9px; background:#ffeaad }
+#game-display {
+  position:relative; border:3px solid #663a26; border-radius:10px; background:#f7d094;
+  margin:auto; width:min(100%, max(202px,calc((100dvh - 249px) / 1.2)));
+}
+#game-board { width:100%; touch-action:none; user-select:none; cursor:crosshair; border-radius:7px }
+#game-cover {
+  position:absolute; inset:0; background:#39182755; border-radius:7px; color:#572e23;
+  display:flex; flex-direction:column; justify-content:center; align-items:center;
+}
+#game-cover strong,#game-cover p { background:#fff6d8; width:86%; box-shadow:0 4px #8f5930 }
+#game-cover strong { padding:9px 5px 0; border-radius:12px 12px 0 0; font-size:20px; font-weight:800 }
+#game-cover p { padding:2px 10px 12px; font-size:14px; border-radius:0 0 12px 12px }
+#game-start { margin-top:15px; padding:0 26px; background:#2d6547; color:#fffae3; box-shadow:inset 0 -4px #1e462f,0 3px #43261c }
+#game-help { font-size:13px; line-height:1.5; margin-top:9px }
+#memory-round { width:min(100%,50dvh); margin:auto }
+@media (max-width:420px) {
+  #arcade { padding:15px 14px 18px }
+  #game-list button { gap:9px; font-size:17px; padding:10px 7px }
+  #game-list small { font-size:12px }
+  #game-list .icon { width:13px }
+  #arcade-title { letter-spacing:0 }
+  #game-stats { font-size:13px }
+  #arcade header button { width:32px; height:32px }
+}
+@media (max-height:530px) and (min-aspect-ratio:1/1) {
+  #arcade { padding:12px 16px 16px; max-height:calc(100dvh - 42px) }
+  #arcade-title { font-size:17px }
+  #game-list { gap:8px; margin-top:10px }
+  #game-list button { font-size:15px; padding:5px 14px }
+  #game-list canvas { width:12dvh }
+  #game-list small { font-size:12px }
+  #arcade:has(#game-round:not([hidden])) { width:min(91vw,570px) }
+  #game-round { display:grid; grid-template-columns:1fr 1fr; gap:5px; align-items:center; margin-top:6px }
+  #game-display { grid-column:1; grid-row:1/3; width:min(100%,calc((100dvh - 130px)/1.2)) }
+  #game-stats { flex-wrap:wrap; gap:10px; justify-content:center; align-self:end }
+  #game-help { align-self:start; margin:0 10px }
+  #game-cover strong { font-size:16px; padding-top:4px }
+  #game-cover p { font-size:12px; padding:0 5px 4px }
+  #game-start { height:32px; margin-top:8px }
+  #memory-round { width:min(100%,max(155px,calc(100dvh - 154px))) }
+}
+@media (min-width:1081px) and (max-width:1390px) {
+  #room-return span { display:none }
+  #room-return { border:0; margin:0; padding:0 7px }
+  #header .top-tools { gap:0 }
+  #header .tool { width:36px }
+}
+@media (max-width:400px) {
+  #header .brand { letter-spacing:.04em; gap:4px }
+  #header .brand .icon { width:26px }
+  #header .tool { width:32px }
+  #header #room-return { padding-inline:5px }
+  #header .top-tools { gap:0 }
+  #lounge .room-controls .room-pill { padding-inline:8px }
+}
+@media (max-width:360px) {
+  #header { padding-inline:10px }
+  #header .brand .icon { display:none }
+  #lounge .room-controls .open-games { font-size:0; gap:0 }
+}
+@media (max-width:780px) {
+  .room-hints { display:none }
+}

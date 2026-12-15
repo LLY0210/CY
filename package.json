@@ -1,8 +1,8 @@
 {
-  "name": "qizai-station",
+  "name": "104-light-years",
   "version": "1.0.0",
   "private": true,
-  "description": "陈瑶 · 七仔小站",
+  "description": "陈瑶 · 104光年",
   "engines": {
     "node": ">=20"
   },

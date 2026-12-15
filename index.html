@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>七仔小站 · 陈瑶 Sebrina Chen</title>
-  <meta name="description" content="七仔们的陈瑶影像小站。看看她演过的角色、乘风舞台和品牌写真，翻开 2026 瑶七日历，写一封给她的信。">
+  <title>104光年 · 陈瑶 Sebrina Chen</title>
+  <meta name="description" content="104光年，七仔们的陈瑶影像站。看看她演过的角色、乘风舞台和品牌写真，翻开 2026 瑶七日历，写一封给她的信。">
   <meta name="theme-color" content="#193a34">
   <link rel="icon" href="assets/design/star.svg">
   <link rel="stylesheet" href="src/base.css">
@@ -12,7 +12,10 @@
   <link rel="stylesheet" href="src/archive.css">
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
-  <link rel="stylesheet" href="src/room.css?v=2">
+  <link rel="stylesheet" href="src/room.css?v=3">
+  <link rel="stylesheet" href="src/leisure.css">
+  <link rel="stylesheet" href="src/door.css">
+  <link rel="stylesheet" href="src/arcade.css">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js"></script>
   <script defer src="src/cover.js"></script>
@@ -22,14 +25,18 @@
   <script defer src="src/calendar.js"></script>
   <script defer src="src/letters.js"></script>
   <script defer src="src/search.js"></script>
-  <script defer src="src/visitor.js"></script>
-  <script defer src="src/room.js"></script>
+  <script defer src="src/visitor.js?v=3"></script>
+  <script defer src="src/poses.js"></script>
+  <script defer src="src/leisure.js"></script>
+  <script defer src="src/room.js?v=3"></script>
+  <script defer src="src/arcade.js"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
     <symbol id="star" viewBox="0 0 32 32"><path d="M16 0C15 12 13 15 0 16C13 17 15 20 16 32C17 20 19 17 32 16C19 15 17 12 16 0Z" fill="currentColor" stroke="none"/></symbol>
     <symbol id="house" viewBox="0 0 24 24"><path d="M2 11 12 2l10 9M5 9v12h5v-6h4v6h5V9"/></symbol>
     <symbol id="room-star" viewBox="0 0 17 16"><path fill="#ffc549" stroke="none" d="M7 0h3v3h2v2h5v3h-2v2h-2v3h1v3h-3v-1H9v-1H8v1H6v1H3v-3h1v-3H2V8H0V5h5V3h2z"/><path fill="#fff7ac" stroke="none" d="M7 4h2v2H7zm-4 2h4v1H3z"/></symbol>
+    <symbol id="pad" viewBox="0 0 24 24"><path d="M8 6h8c3 0 4 2 5 7l1 5q-1 4-5 0l-2-2H9l-2 2q-4 4-5 0l1-5q1-7 5-7zM6 11h4m-2-2v4m7-1h.2M18 10h.2" stroke-width="2"/></symbol>
     <symbol id="logo" viewBox="0 0 58 54">
       <path d="M28 0C26 20 22 25 4 28C23 28 27 33 28 53C30 33 34 29 52 26C34 26 30 20 28 0Z" fill="currentColor" stroke="none"/>
       <path d="M47 4Q46 12 39 13Q46 13 47 20Q48 13 55 12Q48 12 47 4Z" fill="currentColor" stroke="none"/>
@@ -62,8 +69,8 @@
 
   <a class="skip" href="#about">跳至人物介绍</a>
   <header id="header">
-    <a class="brand" href="#home" aria-label="七仔小站首页">
-      <svg class="icon"><use href="#logo"/></svg>七仔小站
+    <a class="brand" href="#home" aria-label="104光年首页">
+      <svg class="icon"><use href="#logo"/></svg>104光年
     </a>
     <nav id="nav" aria-label="主导航">
       <a href="#home" aria-current="location">首页</a>
@@ -75,6 +82,7 @@
       <a href="#letters">七仔来信</a>
     </nav>
     <div class="top-tools">
+      <button class="tool open-games" aria-label="小游戏" title="小游戏"><svg class="icon"><use href="#pad"/></svg></button>
       <button id="room-return" hidden><svg class="icon"><use href="#house"/></svg><span>互动客厅</span></button>
       <button class="tool dock" data-music aria-label="播放《爱你》" hidden><svg class="icon"><use href="#sound"/></svg></button>
       <button class="tool" id="search-button" title="站内搜索" aria-label="站内搜索"><svg class="icon"><use href="#search"/></svg></button>
@@ -317,7 +325,7 @@
 
   <footer>
     <div class="page">
-      <a class="brand" href="#home"><svg class="icon"><use href="#logo"/></svg>七仔小站</a>
+      <a class="brand" href="#home"><svg class="icon"><use href="#logo"/></svg>104光年</a>
       <p>陈瑶粉丝自制站　·　资料由七仔整理，非官方<br><span>2026.12.15</span></p>
       <a class="circle" href="#home" aria-label="回到顶部"><svg class="icon"><use href="#up"/></svg></a>
     </div>
@@ -353,10 +361,17 @@
     <div id="results"></div>
   </dialog>
 
-  <dialog id="lounge" data-view="welcome" aria-label="七仔小站 · 瑶瑶的客厅">
+  <dialog id="lounge" data-view="welcome" aria-label="104光年 · 瑶瑶的客厅">
     <div id="room-viewport">
       <div id="apartment">
+        <div id="porch">
+          <button type="button" id="knock-door" aria-label="敲门进入客厅" title="敲敲门">
+            <span class="door-left"></span><span class="door-right"></span>
+            <span class="knocks" aria-hidden="true">咚！</span>
+          </button>
+        </div>
         <div id="furniture"></div>
+        <canvas id="activity-actor" aria-hidden="true" hidden></canvas>
         <div id="destination" hidden></div>
         <div id="visitor" aria-hidden="true">
           <div class="visitor-tag"><span></span></div>
@@ -365,8 +380,7 @@
       </div>
     </div>
     <div class="room-title">
-      <canvas id="room-logo" width="100" height="28" role="img" aria-label="七仔小站"></canvas>
-      <h2>瑶瑶的客厅</h2>
+      <canvas id="room-logo" width="100" height="28" role="img" aria-label="104光年"></canvas>
     </div>
     <form id="visitor-form" class="wood">
       <h3><svg viewBox="0 0 15 13" aria-hidden="true"><path fill="#a84638" d="M2 0h4v1h3V0h4v2h2v5h-2v2h-2v2H9v2H6v-2H4V9H2V7H0V2h2z"/><path fill="#ff8370" d="M2 2h4v1h3V2h4v5h-2v2H9v2H6V9H4V7H2z"/><path fill="#fff1cd" d="M3 3h2v2H3z"/></svg>欢迎来做客</h3>
@@ -377,18 +391,52 @@
         <input id="visitor-name" maxlength="12" placeholder="小七仔" autocomplete="off" enterkeyhint="done">
         <button id="roll-name" type="button" aria-label="随机取名" title="随机取名"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M5 5h3v3H5zm9 0h3v3h-3zm-4.5 4.5h3v3h-3zM5 14h3v3H5zm9 0h3v3h-3z"/></svg></button>
       </div>
-      <button id="start-room" type="submit"><svg class="icon"><use href="#house"/></svg>进入互动客厅</button>
+      <button id="start-room" type="submit"><svg class="icon"><use href="#house"/></svg>敲门进入客厅</button>
       <button id="skip-room" type="button">直接浏览网站 <svg class="icon"><use href="#right"/></svg></button>
     </form>
     <button id="edit-visitor" class="room-pill" aria-label="修改头像和昵称"><canvas class="face-only"></canvas><span></span><svg class="icon"><use href="#pen"/></svg></button>
     <div class="room-actions">
+      <button class="room-pill open-games"><svg class="icon"><use href="#pad"/></svg>小游戏</button>
       <button id="room-music" class="room-pill" data-music aria-label="播放《爱你》" aria-pressed="false">
         <svg class="icon" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2"/><ellipse cx="6" cy="17" rx="3" ry="2.5" fill="currentColor"/><ellipse cx="17" cy="15" rx="3" ry="2.5" fill="currentColor"/><path class="silent" d="M3 2 22 21"/></svg>
       </button>
       <button id="leave-room" class="room-pill">浏览网站 <svg class="icon"><use href="#right"/></svg></button>
     </div>
+    <button id="stand-up" class="room-pill" hidden><svg class="icon"><use href="#back"/></svg><span></span></button>
+    <section id="pocket" aria-label="小七仔的手机" hidden>
+      <div class="phone-bar" aria-hidden="true"><time></time><i></i><b></b></div>
+      <div class="phone-tabs">
+        <button id="open-pairs" aria-pressed="true">翻翻乐</button>
+        <button class="open-games">小游戏</button>
+        <button id="open-album" aria-pressed="false">相册</button>
+      </div>
+      <div id="pairs-app">
+        <p id="pair-status" role="status"></p>
+        <div id="tiles"></div>
+        <button id="deal">重新洗牌</button>
+      </div>
+      <div id="album-app" hidden>
+        <div id="album-photo" role="img"></div>
+        <div class="photo-tools">
+          <button id="photo-back" aria-label="上一张照片"><svg class="icon"><use href="#back"/></svg></button>
+          <span role="status"></span>
+          <button id="photo-next" aria-label="下一张照片"><svg class="icon"><use href="#next"/></svg></button>
+        </div>
+      </div>
+    </section>
+    <section id="table-menu" class="wood" aria-label="用餐" hidden>
+      <h3 id="table-title" aria-live="polite"></h3>
+      <div id="dishes"></div>
+      <div id="eating" hidden>
+        <div id="bites" aria-hidden="true"></div>
+        <button class="room-pill" id="take-bite">吃一口</button>
+        <button class="room-pill" id="new-meal">换一道</button>
+      </div>
+    </section>
     <div class="room-controls">
       <button id="room-guide" class="room-pill" aria-haspopup="dialog"><svg class="icon"><use href="#room-star"/></svg>探索手册 <span></span></button>
+      <button id="switch-room" class="room-pill"></button>
+      <button class="room-pill open-games"><svg class="icon"><use href="#pad"/></svg>小游戏</button>
       <div class="room-hints">
         <span class="desktop-hint">点击家具互动　·　方向键或 WASD 移动</span>
         <span class="touch-hint">左右滑动看房间 · 点家具互动</span>
@@ -400,14 +448,39 @@
   <dialog id="guide" class="wood" aria-labelledby="guide-title">
     <button class="tool close" aria-label="关闭探索手册" data-close><svg class="icon"><use href="#close"/></svg></button>
     <h2 id="guide-title">客厅探索手册</h2>
-    <p></p><div id="guide-list"></div>
+    <p></p><div id="guide-daily"></div><div id="guide-list"></div>
+  </dialog>
+  <dialog id="arcade" class="wood" aria-labelledby="arcade-title">
+    <header>
+      <button id="to-games" class="tool" aria-label="返回游戏列表" hidden><svg class="icon"><use href="#back"/></svg></button>
+      <h2 id="arcade-title">104光年游戏厅</h2>
+      <button class="tool" data-close aria-label="退出游戏厅"><svg class="icon"><use href="#close"/></svg></button>
+    </header>
+    <div id="game-list">
+      <button data-game="fruit"><canvas aria-hidden="true"></canvas><span>西瓜果篮<small>把相同水果合成大西瓜</small></span><svg class="icon"><use href="#next"/></svg></button>
+      <button data-game="mole"><canvas aria-hidden="true"></canvas><span>打地鼠<small>30 秒内抓住探头的小地鼠</small></span><svg class="icon"><use href="#next"/></svg></button>
+      <button data-game="pairs"><canvas aria-hidden="true"></canvas><span>翻翻乐<small>记住位置，找齐六对图案</small></span><svg class="icon"><use href="#next"/></svg></button>
+    </div>
+    <div id="game-round" hidden>
+      <div id="game-stats"><span>得分 <b id="game-score">0</b></span><span>最高 <b id="game-best">0</b></span>
+        <button id="game-pause">暂停</button>
+      </div>
+      <div id="game-display">
+        <canvas id="game-board" width="360" height="432" tabindex="0" aria-describedby="game-help"></canvas>
+        <div id="game-cover" hidden>
+          <strong></strong><p role="status"></p><button id="game-start" class="room-pill">开始</button>
+        </div>
+      </div>
+      <p id="game-help"></p>
+    </div>
+    <div id="memory-round" hidden></div>
   </dialog>
   <audio id="audio" preload="none" loop></audio>
   <dialog id="audio-help" class="detail" aria-labelledby="music-title">
     <button class="tool close" aria-label="关闭" data-close><svg class="icon"><use href="#close"/></svg></button>
     <div class="eyebrow"><svg class="icon"><use href="#sound"/></svg>Soundtrack</div>
     <h2 id="music-title">爱你</h2>
-    <p>这个浏览器暂时无法播放内嵌的音乐。可以把歌曲保存到本机，或用 Chrome、Edge、Firefox 打开小站。</p>
+    <p>这个浏览器暂时无法播放内嵌的音乐。可以把歌曲保存到本机，或用 Chrome、Edge、Firefox 打开网站。</p>
     <a class="text-link" download="爱你.mp3">保存音乐 <svg class="icon"><use href="#out"/></svg></a>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>

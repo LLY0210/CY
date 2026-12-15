@@ -10,23 +10,25 @@ async function checkBackdrop(browser,file,blockImage){
   try{
     const page=await context.newPage();
     let blocked=0;
-    if(blockImage)await page.route('**/assets/room/living.webp',route=>{
+    if(blockImage)await page.route('**/assets/room/*.webp',route=>{
       blocked++;
       return route.abort();
     });
     await page.goto(pathToFileURL(file).href);
+    async function checkScene(selector){
+      const width=await page.locator(selector).evaluate(async (room,i)=>{
+        const layers=[...getComputedStyle(room).backgroundImage.matchAll(/url\("([^"]+)"\)/g)];
+        const image=new Image();
+        image.src=layers[i][1];
+        await image.decode();
+        return image.naturalWidth;
+      },blockImage?1:0);
+      assert.equal(width,blockImage?768:1536);
+    }
+    await checkScene('#porch');
     await page.click('#start-room');
     await page.waitForLoadState('load');
-    if(blockImage)assert(blocked>0,'Missing image case was not exercised');
-    const layer=blockImage?1:0;
-    const width=await page.locator('#apartment').evaluate(async (room,i)=>{
-      const layers=[...getComputedStyle(room).backgroundImage.matchAll(/url\("([^"]+)"\)/g)];
-      const image=new Image();
-      image.src=layers[i][1];
-      await image.decode();
-      return image.naturalWidth;
-    },layer);
-    assert.equal(width,blockImage?768:1536);
+    await checkScene('#apartment');
     for (const [w,h] of [[2560,1271],[390,844]]){
       await page.setViewportSize({width:w,height:h});
       const floor=await page.screenshot({clip:{x:Math.floor(w*.6),y:Math.floor(h*.72),width:28,height:24}});
@@ -40,7 +42,11 @@ async function checkBackdrop(browser,file,blockImage){
       },floor.toString('base64'));
       assert(red>155,'Dark empty room at '+w+'px, red channel '+red);
     }
-    console.log('PASS painted living room at desktop and mobile widths, '+(blockImage?'main image blocked':file));
+    await page.click('#switch-room');
+    await page.waitForURL('**#dining');
+    await checkScene('#apartment');
+    if(blockImage)assert(blocked>=3,'Missing images case was not exercised');
+    console.log('PASS door, living and dining backdrops, '+(blockImage?'main images blocked':file));
   }finally{await context.close();}
 }
 async function audit(page) {
@@ -60,7 +66,9 @@ async function desktop(page){
   await click('#roll-name');
   assert(await get('#visitor-name').inputValue());
   await get('#visitor-name').fill('露珠七仔');
-  await click('#start-room');
+  await click('#knock-door');
+  await get('#lounge.knocking').waitFor();
+  await get('#lounge[open][data-view=play]').waitFor();
   await text('#edit-visitor','露珠七仔');
   await audit(page);
   await page.screenshot({path:shots+'/room-desktop.jpg',quality:94});
@@ -135,11 +143,106 @@ async function touch(page) {
   await get('#leave-room').tap();
   await page.waitForURL('**#home');
 }
+async function activities(page){
+  const {get,text,click,count}=helpers(page);
+  const tap=selector=>get(selector).tap();
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  const shot=name=>page.screenshot({path:shots+'/'+name+'.jpg',quality:94});
+  await text('#header .brand','104光年');
+  await tap('#knock-door');
+  await tap('#room-guide');
+  await get('#guide-daily button').filter({hasText:'躺下'}).tap();
+  await page.waitForURL('**#sofa');
+  await audit(page);await shot('phone');
+  await tap('#open-album');
+  const photo=await get('#album-photo').getAttribute('aria-label');
+  await tap('#photo-next');
+  assert.notEqual(await get('#album-photo').getAttribute('aria-label'),photo);
+  await tap('#photo-back');
+  assert.equal(await get('#album-photo').getAttribute('aria-label'),photo);
+  await tap('#open-pairs');
+  await count('#tiles button',12);
+  const first=get('#tiles button').first();
+  await first.tap();
+  await tap('#pocket .open-games');
+  await audit(page);await shot('games');
+  await tap('[data-game=pairs]');
+  await count('#memory-round .revealed',1);
+  await audit(page);
+  for(let i=0;i<6;i++){
+    const card=get('#tiles button:not(.paired)').first();
+    const kind=await card.getAttribute('data-kind');
+    const matches=get('#tiles button[data-kind="'+kind+'"]');
+    if(i>0)await matches.first().tap();
+    await matches.last().tap();
+  }
+  await text('#pair-status','全部配对成功');
+  await tap('#arcade [data-close]');
+  await get('#pocket #pairs-app').waitFor();
+  await count('#pocket .paired',12);
+  await tap('#deal');await count('#tiles .paired',0);
+  await tap('#stand-up');
+  await tap('#switch-room');
+  await page.waitForURL('**#dining');
+  await audit(page);
+  for(const [id,message] of [['coffee','咖啡'],['juice','橙汁']]){
+    await tap('[data-place='+id+']');
+    await text('#room-note',message);
+  }
+  await tap('[data-place=meal]');
+  await audit(page);
+  for(let i=0;i<3;i++){
+    await get('#dishes button').nth(i).tap();
+    if(!i){await audit(page);await shot('meal');}
+    for(let n=0;n<3;n++){
+      await text('#table-title',n+' / 3');
+      await tap('#take-bite');
+    }
+    await text('#new-meal','再来一份');
+    assert(!await get('#take-bite').isVisible());
+    await tap('#new-meal');
+  }
+  await tap('#stand-up');await tap('#switch-room');
+  await page.waitForURL('**#room');
+  await text('#room-guide','0 / 6');
+  await tap('.room-controls .open-games');
+  await tap('[data-game=fruit]');
+  await tap('#game-start');await audit(page);
+  await tap('#game-board');
+  await page.waitForTimeout(700);
+  await tap('#game-board');
+  await page.waitForFunction(()=>Number(document.querySelector('#game-score').textContent)>0);
+  await text('#game-best','2');
+  await tap('#game-pause');await text('#game-start','继续游戏');
+  await tap('#game-start');
+  await shot('basket');
+  await tap('#to-games');await tap('#arcade [data-close]');
+  await tap('#leave-room');
+  await tap('#header .open-games');
+  await tap('[data-game=fruit]');await text('#game-best','2');
+  await tap('#to-games');
+  await page.clock.install();
+  await tap('[data-game=mole]');await tap('#game-start');
+  await page.waitForTimeout(180);
+  await shot('meadow');
+  for(const n of '123456789')await page.keyboard.press(n);
+  assert(Number(await get('#game-score').textContent())>0);
+  await click('#game-pause');
+  await page.clock.fastForward(31000);
+  await text('#game-start','继续游戏');
+  await click('#game-start');
+  await page.clock.fastForward(31000);
+  await text('#game-cover strong','时间到');
+  await click('#game-start');await text('#game-score','0');
+  await page.keyboard.press('Escape');
+  assert.equal(await get('#arcade').isVisible(),false);
+}
 export async function checkRoom(browser,file){
   await checkBackdrop(browser,file,false);
   if(file==='index.html')await checkBackdrop(browser,file,true);
   await inspect(browser,file,{name:'room-walk',width:1440,height:900,room:true,reducedMotion:'no-preference'},desktop);
   await inspect(browser,file,{name:'room-touch',width:390,height:844,room:true,mobile:true},touch);
+  await inspect(browser,file,{name:'activities',width:390,height:844,room:true,mobile:true},activities);
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const browser=await launch();

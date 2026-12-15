@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import '../tools/build.mjs';
 import { launch,inspect,helpers } from './browser.mjs';
 
-const standalone='七仔小站.html';
+const standalone='104光年.html';
 
 async function play(page,allowBlobFallback=false) {
   const { click,get,text,escape }=helpers(page);

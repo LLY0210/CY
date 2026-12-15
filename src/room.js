@@ -10,13 +10,15 @@
   input.value=typeof saved.name==='string'?saved.name.slice(0,12):'';
   const nickname=()=>input.value.trim()||input.placeholder;
   const visited=new Set(Array.isArray(saved.visited)?saved.visited:[]);
-  let dir='down', stride=0, blink=false;
+  let dir='down', stride=0, blink=false, shownHint=false;
   const draw=()=>Visitor.draw(sprite,avatar,dir,stride,blink);
   const path=[];
   const keys=new Set();
-  const here={x:700,y:810};
+  const locations={room:{x:700,y:810},dining:{x:642,y:828}};
+  let area='room', here=locations.room;
+  const switchRoom=$('#switch-room');
   let goal=null, nearby=null, frame, lastTime, started, timer;
-  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open;
+  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open && !lounge.dataset.activity && !$('#arcade').open;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const position=(el,p)=>{
     el.style.left=p.x/1536*100+'%';
@@ -24,14 +26,25 @@
   };
   // World coordinates refer to the unscaled illustration. Each object has
   // a separate hit area and a reachable place to stand beside it.
-  const places=[
+  const chapters=[
     ['about','白兔玩偶','关于陈瑶',564,254,157,122,480,428],
     ['works','书架','影视作品',1356,187,209,196,1085,370],
     ['stage','钢琴','综艺舞台',1045,207,230,135,955,393],
     ['brands','相机','品牌代言',144,562,170,113,235,704],
     ['calendar','挂历','瑶七日历',758,99,106,119,844,433],
     ['letters','茶几信封','七仔来信',698,488,229,125,688,638],
-  ].map(([id,item,label,x,y,w,h,footX,footY])=>{
+  ];
+  const living=[
+    ['sofa','黑色沙发','躺下玩手机',226,420,206,151,391,580],
+    ['dining','过道','去餐厅 →',1340,800,189,106,1320,784],
+  ];
+  const kitchen=[
+    ['room','门口','← 回客厅',119,326,169,231,149,501],
+    ['meal','圆餐桌','坐下吃饭',767,530,465,202,768,795],
+    ['juice','冰箱','拿杯橙汁',608,247,218,191,338,465],
+    ['coffee','咖啡机','冲杯咖啡',837,207,129,114,1188,480],
+  ];
+  function makePlace([id,item,label,x,y,w,h,footX,footY],section,daily){
     const button=document.createElement('button');
     button.className='place';
     button.dataset.place=id;
@@ -39,29 +52,48 @@
     position(button,{x,y});
     button.style.width=w/1536*100+'%';
     button.style.height=h/1024*100+'%';
-    button.innerHTML='<span class="place-label">'+icon('room-star')+label+'</span>';
+    button.innerHTML='<span class="place-label">'+(daily?'':icon('room-star'))+label+'</span>';
+    button.classList.toggle('daily',daily);
     $('#furniture').append(button);
     const row=document.createElement('button');
-    row.innerHTML=icon('room-star')+item+'<span>'+label+'　›</span>';
-    $('#guide-list').append(row);
-    const place={id,item,label,button,row,x:footX,y:footY};
+    row.innerHTML=daily?label:icon('room-star')+item+'<span>'+label+'　›</span>';
+    $(daily?'#guide-daily':'#guide-list').append(row);
+    const place={id,item,label,button,row,section,daily,x:footX,y:footY};
     button.onclick=row.onclick=()=>{
       guide.close();
       walkTo(place,place);
     };
     return place;
-  });
-  const found=()=>places.filter(p=>visited.has(p.id));
+  }
+  const stars=chapters.map(spec=>makePlace(spec,'room',false));
+  const all=[...stars,...living.map(spec=>makePlace(spec,'room',true)),...kitchen.map(spec=>makePlace(spec,'dining',true))];
+  let places=[];
+  function selectRoom(next){
+    area=next;
+    here=locations[area];
+    lounge.dataset.area=area;
+    lounge.setAttribute('aria-label',area==='room'?'104光年 · 瑶瑶的客厅':'104光年 · 瑶瑶的餐厅');
+    places=all.filter(p=>p.section===area);
+    for(const p of all)p.button.hidden=p.row.hidden=p.section!==area;
+    $('#guide-title').textContent=area==='room'?'客厅探索手册':'餐厅探索手册';
+    $('#guide p').hidden=$('#guide-list').hidden=area!=='room';
+    $('#room-guide span').hidden=area!=='room';
+    const door=places.find(p=>p.id===(area==='room'?'dining':'room'));
+    switchRoom.textContent=door.label;
+    switchRoom.onclick=()=>walkTo(door,door);
+    homeButton.dataset.entered=area;
+  }
+  const found=()=>stars.filter(p=>visited.has(p.id));
   function progress(){
-    const total=found().length, done=total===places.length;
-    for(const p of places){
+    const total=found().length, done=total===stars.length;
+    for(const p of stars){
       const seen=visited.has(p.id);
       for(const el of [p.row,p.button]) {
         el.classList.toggle('seen',seen);
         el.setAttribute('aria-label',p.item+' · '+p.label+(seen?'，已探索':''));
       }
     }
-    $('#room-guide span').textContent=total+' / '+places.length;
+    $('#room-guide span').textContent=total+' / '+stars.length;
     $('#guide p').textContent=done?'集齐六颗星，获得星光花环！':'每逛一处就能点亮一颗星，集齐有惊喜。';
     player.classList.toggle('complete',done);
   }
@@ -103,6 +135,11 @@
   // Free floor, excluding the sofas, coffee table, pouf and plants.
   function free(x,y){
     if(y<364||y>925||x<98||x>1430)return false;
+    if(area==='dining'){
+      if(y<444 || (x>382 && x<1150 && y<772))return false;
+      if(x>1350 && y<620)return false;
+      return y<790 || (x>185 && x<1350);
+    }
     if(y<680 && x<365)return false;
     if(y<402 && x<900)return false;
     if(x>1103 && y<Math.min(684,410+(x-1103)*1.95))return false;
@@ -171,8 +208,15 @@
   }
   function enter(place){
     stop();
-    visited.add(place.id);
-    progress();save();
+    if(place.id==='coffee'||place.id==='juice'){
+      Leisure.setDrink(place.id);
+      note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
+      return;
+    }
+    if(!place.daily){
+      visited.add(place.id);
+      progress();save();
+    }
     navigate(place.id);
   }
   function walkTo(point,place=null) {
@@ -254,7 +298,7 @@
     if(!playing()||e.target.closest('button'))return;
     const rect=world.getBoundingClientRect();
     const x=(e.clientX-rect.x)*1536/rect.width,y=(e.clientY-rect.y)*1024/rect.height;
-    if(x>1004&&x<1131&&y>379&&y<512){
+    if(area==='room'&&x>1004&&x<1131&&y>379&&y<512){
       note('哞～ 小蓝牛送你一颗爱心！ ♥');
       return;
     }
@@ -275,17 +319,56 @@
   window.addEventListener('blur',stop);
   interact.onclick=()=>{if(nearby)enter(nearby);};
   $('#room-guide').onclick=()=>{stop();guide.showModal();};
+  for(const opener of lounge.querySelectorAll('.open-games'))opener.addEventListener('click',stop);
 
   // Each room visit has a history entry. Shared links to existing chapters
   // still open the original page immediately, including after a refresh.
-  function navigate(id){
-    if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
+  function navigate(id,replace=false){
+    if(location.hash!=='#'+id){
+      const state=id==='sofa'||id==='meal'?{fromRoom:area}:null;
+      history[replace?'replaceState':'pushState'](state,'','#'+id);
+    }
     display();
   }
+  function sizePorch(){
+    const w=lounge.clientWidth,h=lounge.clientHeight;
+    if(!w||!h||!form.offsetHeight)return;
+    const portrait=w<=h;
+    const height=portrait?Math.max(164,(form.getBoundingClientRect().top-18)/.9):h;
+    const width=Math.min(height*1.94,Math.max(w,1.5*height));
+    const center=portrait?w*.5:Math.min(w*.326,form.getBoundingClientRect().left*.52);
+    const left=width<w?(w-width)/2:Math.max(w-width,Math.min(0,center-width*501/1536));
+    for(const [key,value] of Object.entries({'porch-h':height,'porch-w':width,'porch-x':left,seam:left+width*501/1536}))
+      lounge.style.setProperty('--'+key,value+'px');
+  }
+  let knockTimer,sound;
+  function knockSound(){
+    // Two short, damped wooden knocks, only after an explicit user gesture.
+    try {
+      sound??=new AudioContext();
+      if(sound.state==='suspended')sound.resume().catch(()=>{});
+      for(const [offset,hz] of [[0,260],[.28,225]]){
+        const start=sound.currentTime+offset;
+        const tone=sound.createOscillator(),gain=sound.createGain();
+        tone.type='triangle';
+        tone.frequency.setValueAtTime(hz,start);
+        tone.frequency.exponentialRampToValueAtTime(90,start+.09);
+        gain.gain.setValueAtTime(0,start);
+        gain.gain.linearRampToValueAtTime(.32,start+.003);
+        gain.gain.exponentialRampToValueAtTime(.0001,start+.16);
+        tone.connect(gain).connect(sound.destination);
+        tone.start(start);tone.stop(start+.17);
+      }
+    }catch{ /* The door also opens without audio support. */ }
+  }
   function display(){
-    stop();guide.close();note('');
-    const id=location.hash.slice(1);
-    if(id && id!=='room' && id!=='welcome'){
+    clearTimeout(knockTimer);lounge.classList.remove('knocking');
+    form.inert=false;
+    stop();guide.close();note('');Leisure.close();
+    const id=location.hash==='#games'?'welcome':location.hash.slice(1);
+    const activity=id==='sofa'||id==='meal';
+    const inRoom=id==='room'||id==='dining'||activity;
+    if(id && !inRoom && id!=='welcome'){
       if(!lounge.open)return;
       lounge.close();
       const section=document.getElementById(id);
@@ -297,36 +380,64 @@
       requestSync();
       return;
     }
-    const room=id==='room';
-    lounge.dataset.view=room?'play':'welcome';
+    lounge.dataset.view=inRoom?'play':'welcome';
     if(!lounge.open)lounge.showModal();
     lounge.focus({preventScroll:true});
     dir='down';draw();
-    if(room){
-      homeButton.dataset.entered='true';
+    if(inRoom){
+      selectRoom(id==='dining'||id==='meal'?'dining':'room');
       placePlayer();follow(true);
-      if(found().length===places.length)note('六颗星集齐啦！戴上你的星光花环吧。');
+      if(activity)Leisure.open(id,avatar);
+      else if(area==='room' && found().length===stars.length)note('六颗星集齐啦！戴上你的星光花环吧。');
+      else if(!shownHint && area==='room' && viewport.clientWidth<world.clientWidth){
+        shownHint=true;
+        note('左右滑动看房间，左边沙发可以躺下');
+      }
     }else{
+      lounge.setAttribute('aria-label','104光年 · 欢迎来做客');
       player.style.left=player.style.top='';
       viewport.scrollLeft=0;
-      lounge.style.setProperty('--form-h',form.offsetHeight+'px');
+      sizePorch();
     }
-    const label=homeButton.dataset.entered?'回客厅':'互动客厅';
+    const label=homeButton.dataset.entered==='dining'?'回餐厅':homeButton.dataset.entered?'回客厅':'互动客厅';
     homeButton.querySelector('span').textContent=label;
     homeButton.setAttribute('aria-label',label);
   }
-  form.onsubmit=e=>{e.preventDefault();save();navigate('room');};
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(lounge.classList.contains('knocking')||lounge.dataset.view!=='welcome')return;
+    save();
+    const enterRoom=()=>navigate('room');
+    knockSound();
+    if(reduced.matches){enterRoom();return;}
+    dir='up';draw();
+    form.inert=true;
+    lounge.classList.add('knocking');
+    knockTimer=setTimeout(enterRoom,1190);
+  };
+  $('#knock-door').onclick=()=>form.requestSubmit();
   edit.onclick=()=>navigate('welcome');
   $('#skip-room').onclick=$('#leave-room').onclick=()=>navigate('home');
-  homeButton.onclick=()=>navigate(homeButton.dataset.entered?'room':'welcome');
-  lounge.addEventListener('cancel',e=>{e.preventDefault();navigate('home');});
+  homeButton.onclick=()=>navigate(homeButton.dataset.entered||'welcome');
+  function standUp(){
+    if(history.state?.fromRoom===area)history.back();
+    else navigate(area,true);
+  }
+  $('#stand-up').onclick=standUp;
+  lounge.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(lounge.dataset.activity)standUp();
+    else navigate(area==='dining'&&lounge.dataset.view==='play'?'room':'home');
+  });
   window.addEventListener('hashchange',display);
-  new ResizeObserver(()=>{
-    if(playing())follow(true);
-    else if(lounge.open && form.offsetHeight)lounge.style.setProperty('--form-h',form.offsetHeight+'px');
-  }).observe(lounge);
+  const resize=new ResizeObserver(()=>{
+    if(lounge.dataset.activity)Leisure.frameView();
+    else if(playing())follow(true);
+    else if(lounge.open && form.offsetHeight)sizePorch();
+  });
+  resize.observe(lounge);resize.observe(form);
   setInterval(()=>{
-    if(!lounge.open||document.hidden||reduced.matches||frame)return;
+    if(!lounge.open||document.hidden||reduced.matches||frame||lounge.dataset.activity)return;
     blink=true;draw();
     setTimeout(()=>{blink=false;draw();},130);
   },3400);
@@ -335,29 +446,29 @@
   rename();choose(avatar);progress();
   display();
 
-  // Four hand-lettered grid glyphs with a dark outline and a honey-coloured bevel.
+  // Hand-lettered 104光年, in the same grid as the visitor.
   function paintLogo(canvas){
     const ctx=canvas.getContext('2d');
     const blocks=[];
     let start=11;
     const rect=(x,y,w,h)=>blocks.push([start+x,4+y,w,h]);
-    rect(5,0,3,14);rect(0,7,5,3);rect(4,6,6,3);rect(9,5,5,3);rect(14,4,3,3);
-    rect(6,13,3,3);rect(7,14,9,3);rect(14,11,3,5);
-    start+=20;
-    rect(4,0,3,4);rect(3,3,3,3);rect(2,5,3,12);rect(0,6,3,3);
-    rect(8,1,9,3);rect(13,4,3,2);rect(11,5,3,11);rect(6,8,12,3);rect(9,14,4,3);
+    rect(3,0,4,17);rect(1,2,3,3);rect(0,3,3,3);rect(0,14,10,3);
+    start+=13;
+    rect(0,2,4,13);rect(8,2,4,13);rect(2,0,8,3);rect(2,14,8,3);
+    start+=15;
+    rect(7,0,4,17);rect(0,10,13,3);rect(0,8,4,3);rect(2,5,4,4);rect(4,2,4,4);
+    start+=16;
+    rect(7,0,3,8);rect(1,1,3,3);rect(3,3,3,3);rect(14,1,3,3);rect(12,3,3,3);
+    rect(0,7,17,3);rect(4,9,3,5);rect(2,13,4,3);rect(0,15,4,2);
+    rect(10,9,3,7);rect(11,14,7,3);rect(15,12,3,3);
     start+=21;
-    rect(7,0,3,16);rect(5,14,4,3);rect(3,5,3,4);rect(2,8,3,3);rect(0,10,3,3);
-    rect(12,5,3,4);rect(13,8,3,3);rect(15,10,3,3);
-    start+=21;
-    rect(2,1,3,3);rect(0,4,7,2);rect(1,7,2,6);rect(5,7,2,7);
-    rect(0,13,7,2);rect(0,14,4,2);rect(10,0,3,9);rect(12,3,5,2);
-    rect(8,8,9,2);rect(8,10,3,7);rect(14,10,3,7);rect(9,14,7,2);
+    rect(3,0,3,4);rect(1,3,4,3);rect(0,5,3,2);rect(4,2,13,3);
+    rect(9,4,3,13);rect(3,7,13,2);rect(3,8,3,5);rect(0,11,18,3);
     for(const [color,pad,offset] of [['#482437',2,3],['#482437',2,0],['#99502d',1,2],['#773c28',1,0],['#ed944c',0,2],['#ffdc84',0,1],['#fff8d5',0,0]]){
       ctx.fillStyle=color;
       for(const [x,y,w,h] of blocks)ctx.fillRect(x-pad,y-pad+offset,w+2*pad,h+2*pad);
     }
-    for(const [x,y] of [[4,15],[94,6],[91,21]]){
+    for(const [x,y] of [[4,15],[94,6],[95,21]]){
       ctx.fillStyle='#653229';ctx.fillRect(x-1,y-4,3,9);ctx.fillRect(x-3,y-1,7,3);
       ctx.fillStyle='#ffcb48';ctx.fillRect(x,y-3,1,7);ctx.fillRect(x-2,y,5,1);
       ctx.fillStyle='#fff9bb';ctx.fillRect(x,y-1,1,2);

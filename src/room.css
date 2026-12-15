@@ -4,7 +4,7 @@
   border:1px solid currentColor; border-radius:20px; font-size:13px; white-space:nowrap; margin-right:6px;
 }
 #room-return .icon { width:17px }
-@media (max-width:1450px) {
+@media (max-width:1690px) {
   #header .today-link span { display:none }
   #header .tool-line { margin-inline:5px }
 }
@@ -50,19 +50,10 @@
 #lounge[data-view=welcome] :is(#furniture,.room-controls,#edit-visitor,#leave-room,#destination),
 #lounge[data-view=play] :is(.room-title,#visitor-form) { display:none }
 .room-title {
-  position:absolute; top:10%; left:6%; width:clamp(320px,36vw,660px);
+  position:absolute;
   display:grid; justify-items:center; pointer-events:none; filter:drop-shadow(0 6px 0 #46231436);
 }
 #room-logo { width:100% }
-.room-title h2 {
-  margin-top:-1.5%; padding:5px 26px 6px 32px; font:bold clamp(16px,1.42vw,26px)/1.3 var(--sans);
-  color:#fff9da; background:#376c4e; border:3px solid #412b25; position:relative;
-  letter-spacing:.28em; text-shadow:0 2px #18432e; border-radius:5px;
-  box-shadow:inset 0 3px #95ac71,inset 0 -3px #184b38,0 3px #331d1b;
-}
-.room-title h2::before,.room-title h2::after { content:''; position:absolute; width:6px; height:6px; background:#ffdf86; top:43%; transform:rotate(45deg) }
-.room-title h2::before { left:12px }
-.room-title h2::after { right:12px }
 .wood {
   position:relative; border:4px solid var(--line-dark); border-radius:18px;
   background:linear-gradient(112deg,#fff1ce,#fff7df 45%,#ffedc9);
@@ -166,7 +157,6 @@
 .visitor-tag::after {
   content:''; position:absolute; top:100%; border:6px solid transparent; border-top:7px solid #643a2a; margin-top:2px;
 }
-#lounge[data-view=welcome] #visitor { width:clamp(105px, min(15vw,18vh),216px) }
 #lounge[data-view=welcome] #visitor::after,#visitor.complete::after {
   content:"✦"; position:absolute; top:25%; left:-7%; color:#fff9ba; font-size:23px; text-shadow:0 2px #dc8229,0 0 8px #fffab9;
   animation:shine 1.8s steps(4) infinite;
@@ -237,7 +227,6 @@
 @media (max-width:950px) {
   #visitor-form { margin-right:5vw; width:338px; padding:24px 25px 14px }
   #visitor { left:27% }
-  .room-title { left:3% }
 }
 @media (max-height:640px) and (min-aspect-ratio:1/1) {
   #visitor-form { margin-right:8vw; width:310px; padding:16px 21px 8px }
@@ -247,26 +236,14 @@
   #start-room { margin-top:14px; font-size:15px }
   #skip-room { height:36px; margin-top:5px }
   #visitor-form h3 { font-size:19px }
-  .room-title { width:min(37vw,310px) }
-  #lounge[data-view=welcome] #visitor { width:19vh }
 }
 @media (max-aspect-ratio:1/1) {
   #lounge[open] { align-items:end; justify-items:center }
-  #lounge[data-view=welcome] #apartment {
-    --crop:auto max(67%,68vw);
-    background-image:var(--scene),var(--scene);
-    background-position:36% 0,36% 0,50% 100%,50% 100%;
-    background-size:var(--crop),var(--crop),auto 100%,auto 100%;
-  }
-  #lounge[data-view=welcome] #apartment::before { background:linear-gradient(transparent 48%,#752d2277) }
-  .room-title { width:min(68vw,370px); top:max(6%,env(safe-area-inset-top)); left:50%; transform:translateX(-50%) }
-  .room-title h2 { font-size:14px }
   #visitor-form { margin:0 0 max(5dvh,35px); width:min(84%,385px); padding:22px 24px 10px }
   #visitor-form h3 { font-size:21px }
   .visitor-label { margin:13px 0 7px; font-size:14px }
   #start-room { font-size:16px; height:46px; margin-top:18px }
   #skip-room { margin-top:8px; height:40px }
-  #lounge[data-view=welcome] #visitor { left:50%; top:calc(100% - var(--form-h,410px) - max(5dvh,35px) - 25px); width:clamp(65px,12dvh,120px) }
   #lounge[data-view=welcome] .visitor-tag { display:none }
   #lounge { --top:max(15px,env(safe-area-inset-top)); --side:12px; --bottom:max(20px,env(safe-area-inset-bottom)) }
   .room-pill { font-size:13px; height:41px; padding:0 11px; gap:5px }
@@ -283,7 +260,6 @@
   #visitor-name,#start-room { height:40px }
   #start-room { margin-top:12px }
   #skip-room { margin-top:6px; height:34px }
-  .room-title { top:4% }
 }
 @media (max-height:500px) and (min-aspect-ratio:1/1) {
   #lounge { --top:8px; --bottom:10px }
@@ -303,11 +279,6 @@
   .place[data-place=works] .place-label { top:65% }
   .place[data-place=calendar] .place-label { top:70% }
   #lounge[data-view=play] .visitor-tag { display:none }
-}
-@media (max-height:630px) and (max-aspect-ratio:1/1) {
-  .room-title { top:4%; left:34%; width:58vw }
-  .room-title h2 { font-size:11px; padding-block:2px }
-  #lounge[data-view=welcome] #visitor { left:75%; width:63px }
 }
 @media (max-height:500px) and (max-aspect-ratio:1/1) {
   #lounge[open][data-view=welcome] { overflow:auto; min-height:0; align-items:safe end }
