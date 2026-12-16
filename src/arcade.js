@@ -444,6 +444,10 @@
   }
   function select(id){
     kind=id;list.hidden=true;back.hidden=false;
+    if(id==='bath'){
+      title.textContent='给小呼洗澡';Bath.enter();
+      return;
+    }
     if(id==='warm'){
       title.textContent='暖你一整天';Warm.enter();
       return;
@@ -470,6 +474,7 @@
     cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
     if(kind==='pairs')Leisure.movePairs(false);
     if(kind==='warm')Warm.leave();
+    if(kind==='bath')Bath.leave();
     title.textContent=intro;
     back.hidden=$('#memory-round').hidden=$('#game-round').hidden=true;
     list.hidden=false;
@@ -532,7 +537,7 @@
     opener.addEventListener('click',open);
   }
   for(const button of $$('#game-list button'))button.onclick=()=>select(button.dataset.game);
-  const routes=['#games','#dabao','#mole','#warm'];
+  const routes=['#games','#dabao','#mole','#warm','#bath'];
   let gameRoute='';
   dialog.addEventListener('close',()=>{
     // The close event is queued. A new game link may have opened already.

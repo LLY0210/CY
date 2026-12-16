@@ -31,12 +31,12 @@ export async function runDesktop(page) {
   assert(await page.evaluate(()=>document.fonts.check('400 120px "Qizai Serif"', '陈瑶')));
   assert(await get('#audio').evaluate(audio=>audio.paused));
   await click('#ear');
-  await page.waitForFunction(()=>!document.querySelector('audio').paused && document.querySelector('audio').currentTime>.08);
+  await page.waitForFunction(()=>!document.querySelector('#audio').paused && document.querySelector('#audio').currentTime>.08);
   assert.equal(await get('.record').getAttribute('aria-pressed'),'true');
   await get('#seek').press('Home');
   await get('#seek').press('ArrowRight');
   await get('#seek').press('PageUp');
-  assert(await get('audio').evaluate(a=>a.currentTime>18 && a.duration>215 && a.duration<217));
+  assert(await get('#audio').evaluate(a=>a.currentTime>18 && a.duration>215 && a.duration<217));
   await click('.record');
   assert(await get('#audio').evaluate(audio=>audio.paused));
   for(let i=0;i<7;i++) await get('.droplet').nth(i).click();

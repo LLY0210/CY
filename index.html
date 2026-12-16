@@ -15,10 +15,11 @@
   <link rel="stylesheet" href="src/room.css?v=4">
   <link rel="stylesheet" href="src/leisure.css?v=4">
   <link rel="stylesheet" href="src/recipes.css?v=2">
-  <link rel="stylesheet" href="src/door.css">
-  <link rel="stylesheet" href="src/arcade.css?v=4">
+  <link rel="stylesheet" href="src/door.css?v=2">
+  <link rel="stylesheet" href="src/arcade.css?v=5">
+  <link rel="stylesheet" href="src/bath.css?v=1">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=7">
+  <link rel="stylesheet" href="src/story.css?v=8">
   <link rel="stylesheet" href="src/cinema.css?v=3">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=4"></script>
@@ -37,9 +38,10 @@
   <script defer src="src/cinema.js?v=4"></script>
   <script defer src="src/story.js?v=8"></script>
   <script defer src="src/recipes.js?v=1"></script>
-  <script defer src="src/room.js?v=11"></script>
+  <script defer src="src/room.js?v=12"></script>
   <script defer src="src/warm.js?v=1"></script>
-  <script defer src="src/arcade.js?v=4"></script>
+  <script defer src="src/bath.js?v=1"></script>
+  <script defer src="src/arcade.js?v=5"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -727,7 +729,36 @@
         <span class="warm-icon" aria-hidden="true"><img src="assets/room/warm-table.webp" alt=""><img src="assets/room/warm-crown.webp" alt=""></span>
         <span>暖你一整天<small>两个瑶瑶，轮流摸摸头</small></span><svg class="icon"><use href="#next"/></svg>
       </button>
+      <button data-game="bath"><svg viewBox="90 36 180 180" aria-hidden="true"><use href="#hu-portrait"/></svg><span>给小呼洗澡<small>跟瑶瑶一起，把小呼洗香香</small></span><svg class="icon"><use href="#next"/></svg></button>
       <button data-game="pairs"><canvas aria-hidden="true"></canvas><span>翻翻乐<small>记住位置，找齐六对图案</small></span><svg class="icon"><use href="#next"/></svg></button>
+    </div>
+    <div id="bath-round" hidden>
+      <div id="bath-scene">
+        <button id="bath-board" aria-describedby="bath-hint">
+          <svg viewBox="0 0 360 330" aria-hidden="true"></svg>
+        </button>
+        <button id="bath-sound" aria-pressed="false">原声</button>
+        <div id="bath-gift" hidden>
+          <figure>
+            <img src="assets/room/xiaohu.webp" alt="洗澡时睁大眼睛的小呼">
+            <figcaption>洗完还是这么圆，实心的！</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div id="bath-panel">
+        <div id="bath-steps">
+          <button><svg aria-hidden="true" viewBox="-35 -35 70 70"><use href="#hu-sponge"/></svg>搓泡泡</button>
+          <button><svg aria-hidden="true" viewBox="-35 -35 70 70"><use href="#hu-shower"/></svg>冲干净</button>
+          <button><svg aria-hidden="true" viewBox="-35 -35 70 70"><use href="#hu-towel"/></svg>擦蓬松</button>
+        </div>
+        <div id="bath-track"><progress id="bath-progress" max="12" value="0" aria-label="洗澡进度"></progress><b></b></div>
+        <p id="bath-hint" role="status"></p>
+        <div id="bath-finish" hidden>
+          <button class="room-pill" id="bath-photo">看小呼照片</button>
+          <button class="room-pill" id="bath-again">再洗一次</button>
+        </div>
+      </div>
+      <audio id="bath-audio" preload="none" loop></audio>
     </div>
     <div id="warm-round" hidden>
       <div id="warm-stage">

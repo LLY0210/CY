@@ -400,7 +400,7 @@
     stop();guide.close();RecipeBook.close();note('');story.leave();Leisure.close();
     rename();progress();
     const route=location.hash.slice(1);
-    const id=['games','dabao','mole','warm'].includes(route)||Cinema.has(route)?'welcome':route;
+    const id=['games','dabao','mole','warm','bath'].includes(route)||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining';
     if(!['story-dining','dining','meal'].includes(id))Leisure.clearCake();
     const activity=id==='sofa'||id==='meal';

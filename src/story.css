@@ -39,7 +39,6 @@
 @keyframes wake-up { from { filter:brightness(.08) blur(6px) } to { filter:none } }
 #lounge.dream-door #room-viewport::before,#lounge.dream-door #visitor { display:none }
 #lounge.dream-door #apartment {
-  --entry:url("../assets/room/door.webp"),var(--door-preview);
   position:fixed; inset:0; width:100%; background-image:var(--entry); background-size:cover;
 }
 #lounge.dream-door #porch {

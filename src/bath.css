@@ -1,0 +1,90 @@
+#game-list [data-game=bath] svg:first-child {
+  width:22%; border:2px solid #773e2e; border-radius:10px; background:linear-gradient(145deg,#b2edda,#6bc4d0);
+}
+#arcade:has(#bath-round:not([hidden])) {width:min(94vw,466px);max-height:calc(100dvh - 26px);padding:16px 18px 18px}
+#bath-round {margin-top:14px}
+#bath-scene {
+  position:relative; margin:auto; overflow:hidden; width:min(100%,max(212px,calc((100dvh - 276px)*1.09)));
+  background:#c7ecdf; border:3px solid #854e39; border-radius:18px; box-shadow:0 3px #be8052;
+}
+#bath-board {display:block;width:100%;touch-action:none;user-select:none;cursor:grab;-webkit-tap-highlight-color:transparent}
+#arcade #bath-board:focus-visible {outline-offset:-4px;border-radius:16px}
+#bath-board.rubbing {cursor:grabbing}
+#bath-board svg {display:block;width:100%;pointer-events:none}
+#bath-sound {
+  position:absolute;right:7px;top:7px;padding:5px 10px;min-height:33px;
+  color:#693827;background:#fff7e2;border:2px solid #835138;border-radius:15px;box-shadow:0 2px #8f614766;font-size:13px;
+}
+#bath-sound[aria-pressed=true] {color:white;background:#2c685c;border-color:#264c43}
+#bath-panel {margin-top:15px}
+#bath-steps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#bath-steps button {
+  position:relative;display:grid;place-items:center;background:#ffedc8;color:#714232;
+  padding:4px 0 6px;border:2px solid #c78d60;border-radius:13px;font-size:14px;font-weight:bold;
+}
+#bath-steps button:disabled {opacity:1;cursor:default}
+#bath-steps button:active:enabled {transform:translateY(1px)}
+#bath-steps svg {width:clamp(32px,5.3dvh,48px)}
+#bath-steps button[aria-current] {background:#fffadd;border-color:#a03e44;color:#96333c;box-shadow:0 3px #af5350;transform:translateY(-2px)}
+#bath-steps button.finished {background:#e2f4d0;color:#315b44;border-color:#55805e}
+#bath-steps button.finished::after {content:'✓';position:absolute;top:4px;right:5px;color:white;background:#376650;width:18px;line-height:18px;border-radius:50%;font-size:12px}
+#bath-track {display:flex;align-items:center;gap:12px;margin:12px 0 6px;font-size:14px}
+#bath-track b {width:4em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#bath-progress {flex:1;min-width:0;height:14px;border:2px solid #855033;background:#fff8df;border-radius:10px;overflow:hidden;appearance:none}
+#bath-progress::-webkit-progress-bar {background:#fff8df}
+#bath-progress::-webkit-progress-value {background:#4f9a80;border-radius:8px}
+#bath-progress::-moz-progress-bar {background:#4f9a80}
+#bath-hint {font-size:14px;line-height:1.55;font-weight:600;text-wrap:balance;margin:8px 0 0}
+#bath-finish {display:flex;justify-content:center;gap:9px;margin-top:8px}
+#bath-finish button {height:38px;font-size:14px;padding:0 14px}
+#bath-gift {position:absolute;inset:0;display:grid;place-items:center;background:#54272f70;pointer-events:none}
+#bath-gift figure {
+  margin:0;width:71%;background:#fffcf1;transform:rotate(-5deg);padding:3% 3% 4%;border:2px solid #794835;
+  border-radius:5px; box-shadow:3px 6px #603e314d;animation:hu-photo .4s ease-out;
+}
+#bath-gift img {width:100%;display:block}
+#bath-gift figcaption {margin-top:6px;color:#693426;font-size:clamp(12px,3.8vw,16px);font-weight:bold;white-space:nowrap}
+#bath-gift figure::before {content:'';position:absolute;top:-4%;left:33%;width:35%;height:10%;background:repeating-linear-gradient(45deg,#ffcfa1dd 0 6px,#ffebc1dd 6px 12px);transform:rotate(9deg)}
+#bath-sound {z-index:1}
+
+.hu-eye {display:var(--eye,inline);transform-box:fill-box;transform-origin:center;animation:hu-blink 4.7s linear infinite}
+.hu-grin {display:var(--grin,none)}
+.hu-wink {display:var(--wink,none)}
+#hu-clean {display:none}
+#bath-board.rubbing #hu-face,#bath-round[data-step="3"] #hu-face {--eye:none;--wink:inline}
+#bath-round[data-step="3"] #hu-face {--grin:inline}
+#bath-round[data-step="3"] #hu-clean {display:inline}
+#hu-tail {transform-origin:247px 231px;animation:hu-tail 2.4s ease-in-out infinite alternate}
+.hu-float,#hu-clean {animation:hu-float 2.9s ease-in-out infinite alternate}
+#hu-duck {animation:hu-float 1.8s ease-in-out infinite alternate}
+#hu-face {transition:transform .12s}
+@keyframes hu-tail {from {transform:rotate(-5deg)}to {transform:rotate(7deg)}}
+@keyframes hu-float {to {transform:translateY(-6px)}}
+@keyframes hu-blink {0%,93%,99%,100% {transform:scaleY(1)}96% {transform:scaleY(.08)}}
+@keyframes hu-photo {from {transform:translateY(60%) rotate(9deg);opacity:0}}
+@media(prefers-reduced-motion:reduce) {
+  #bath-round * {animation:none!important;transition:none!important}
+}
+@media(max-height:740px) {
+  #game-list {gap:9px;margin-top:12px}
+  #game-list button {padding-block:7px}
+  #game-list button :is(canvas,.warm-icon),#game-list [data-game=bath] svg:first-child {width:min(20%,9.5dvh)}
+}
+@media(max-width:420px) {
+  #arcade:has(#bath-round:not([hidden])) {padding:12px}
+  #bath-hint {font-size:13px}
+  #bath-steps button {font-size:13px}
+}
+@media(max-height:550px) and (min-aspect-ratio:1/1) {
+  #arcade:has(#bath-round:not([hidden])) {width:min(95vw,720px);padding:9px 14px 14px}
+  #bath-round {display:grid;grid-template-columns:1.2fr 1fr;gap:14px;margin-top:8px;align-items:center}
+  #bath-scene {width:min(100%,calc((100dvh - 109px)*1.09))}
+  #bath-panel {margin:0}
+  #bath-steps {gap:4px}
+  #bath-finish button {font-size:12px;padding:0 8px}
+  #bath-steps button,#bath-hint,#bath-gift figcaption {font-size:12px}
+}
+@media(max-height:430px) and (min-aspect-ratio:3/2) {
+  #game-list button {padding-block:4px}
+  #game-list small {font-size:11px}
+}

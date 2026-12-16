@@ -8,13 +8,13 @@ const standalone='104光年.html';
 async function play(page,allowBlobFallback=false) {
   const { click,get,text,escape }=helpers(page);
   await click('#ear');
-  await page.waitForFunction(()=>document.querySelector('audio').currentTime>.08 || document.querySelector('#audio-help').open);
+  await page.waitForFunction(()=>document.querySelector('#audio').currentTime>.08 || document.querySelector('#audio-help').open);
   if(await get('#audio-help').isVisible()) {
     // The Windows port of Playwright WebKit can play local MP3 files but has no
     // audio decoder for Blob URLs. This is a separate, explicitly tested path.
     assert(allowBlobFallback,'Unexpected media decoding failure');
-    assert.equal(await get('audio').evaluate(a=>a.error?.code),4);
-    assert(await get('audio').evaluate(a=>a.paused));
+    assert.equal(await get('#audio').evaluate(a=>a.error?.code),4);
+    assert(await get('#audio').evaluate(a=>a.paused));
     assert.equal(await get('.record').getAttribute('aria-pressed'),'false');
     await text('#audio-help','无法播放');
     const pending=page.waitForEvent('download');
@@ -27,11 +27,11 @@ async function play(page,allowBlobFallback=false) {
     console.log('LIMITATION Windows Playwright WebKit rejected embedded MP3 (media error 4). Verified notice and byte-identical local export.');
     return;
   }
-  await page.waitForFunction(()=>Number.isFinite(document.querySelector('audio').duration));
-  const duration=await get('audio').evaluate(a=>a.duration);
+  await page.waitForFunction(()=>Number.isFinite(document.querySelector('#audio').duration));
+  const duration=await get('#audio').evaluate(a=>a.duration);
   assert(duration>215 && duration<217);
   await click('.record');
-  assert(await get('audio').evaluate(a=>a.paused));
+  assert(await get('#audio').evaluate(a=>a.paused));
   assert.equal(await get('.record').getAttribute('aria-pressed'),'false');
   console.log('MP3 playback time advanced and pause worked.');
 }

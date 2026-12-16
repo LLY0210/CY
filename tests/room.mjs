@@ -437,7 +437,54 @@ async function warm(page){
   await page.keyboard.press('Escape');
   await page.waitForURL('**#welcome');
 }
+async function bath(page){
+  const {get,text,decode,count}=helpers(page);
+  const board=get('#bath-board'),sound=get('#bath-sound');
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  await get('#ear').tap();
+  await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+  await get('#header .open-games').tap();
+  await get('[data-game=bath]').tap();
+  await text('#arcade-title','给小呼洗澡');
+  await page.waitForFunction(()=>document.querySelector('#bath-audio').currentTime>.08);
+  assert(await get('#audio').evaluate(a=>a.paused));
+  await sound.tap();
+  assert(await get('#bath-audio').evaluate(a=>a.paused));
+  await audit(page);
+  const box=await board.boundingBox();
+  const move=x=>page.mouse.move(box.x+box.width*x,box.y+box.height*.62,{steps:5});
+  await move(.26);await page.mouse.down();
+  for(let i=0;i<4;i++)await move(i%2?.26:.74);
+  await page.mouse.up();
+  await text('#bath-hint','花洒');
+  await count('#hu-spots use[href="#hu-foam"]:visible',12);
+  await board.press('Space');
+  for(let i=0;i<11;i++)await board.tap();
+  await text('#bath-hint','毛巾');
+  await count('#hu-spots use[href="#hu-drop"]:visible',12);
+  for(let i=0;i<12;i++)await get('#bath-steps button:enabled').tap();
+  await get('#bath-gift').waitFor();
+  await decode('#bath-gift img');
+  await count('#bath-steps .finished',3);
+  await audit(page);
+  await get('#bath-photo').tap();
+  assert(!await get('#bath-gift').isVisible());
+  await get('#bath-again').tap();
+  await text('#bath-hint','海绵');
+  assert(await get('#bath-audio').evaluate(a=>a.paused));
+  await sound.tap();
+  await page.waitForFunction(()=>!document.querySelector('#bath-audio').paused);
+  await get('#to-games').tap();
+  assert(await get('#bath-audio').evaluate(a=>a.paused));
+  await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+  await get('#arcade [data-close]').tap();
+  await page.evaluate(()=>location.hash='bath');
+  await board.waitFor();
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**#welcome');
+}
 export async function checkRoom(browser,file){
+  await inspect(browser,file,{name:'bath',width:390,height:844,mobile:true},bath);
   await checkBackdrop(browser,file,false);
   if(file==='index.html')await checkBackdrop(browser,file,true);
   await inspect(browser,file,{name:'room-walk',width:1440,height:900,room:true,reducedMotion:'no-preference'},desktop);

@@ -1,6 +1,8 @@
 /* Door panels use the same coordinates on the full and embedded illustrations. */
-#lounge[data-view=welcome] #apartment {
+#lounge[data-view=welcome] #apartment, #lounge.dream-door #apartment {
   --entry:url("../assets/room/door.webp"), var(--door-preview);
+}
+#lounge[data-view=welcome] #apartment {
   background-image:var(--entry); background-size:cover; background-position:center bottom;
 }
 #lounge[data-view=welcome] #apartment::before { background:#75352155; backdrop-filter:blur(8px) }
