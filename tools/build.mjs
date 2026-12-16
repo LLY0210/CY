@@ -10,6 +10,10 @@ const types = {'.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.pn
 const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
 const refs = new Map(), payload = {};
 const manifest = JSON.parse(text('data/assets.json'));
+for(const name of ['ai-ni','heart','ten-seconds']){
+  const path='assets/story/'+name+'.mp4';
+  payload[path]=['video/mp4',readFileSync(path,'base64')];
+}
 for (const path of Object.keys(manifest)) {
   const bytes=readFileSync(path);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest[path],path);
@@ -22,10 +26,16 @@ function unpack(data,properties) {
     if (urls.has(path)) return urls.get(path);
     if (!Object.hasOwn(data,path)) throw Error('Missing local asset '+path);
     const [mime,base64]=data[path];
-    const raw=atob(base64);
-    const bytes=new Uint8Array(raw.length);
-    for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
-    const url=URL.createObjectURL(new Blob([bytes],{type:mime}));
+    // Decode on first use, in chunks so a full stage video need not
+    // occupy a second large temporary string on a phone.
+    const chunks=[];
+    for(let offset=0;offset<base64.length;offset+=1048576){
+      const raw=atob(base64.slice(offset,offset+1048576));
+      const bytes=new Uint8Array(raw.length);
+      for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
+      chunks.push(bytes);
+    }
+    const url=URL.createObjectURL(new Blob(chunks,{type:mime}));
     urls.set(path,url);
     delete data[path];
     return url;

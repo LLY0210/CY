@@ -10,7 +10,15 @@ export async function checkStory(browser,file){
       const button=get(selector).first();
       if(mobile)await button.tap();else await button.click();
     };
-    const next=()=>press('#dream-actions button');
+    const next=async()=>press(await get('#cinema').isVisible()?'#cinema-exit':'#dream-actions button');
+    const video=get('#cinema video');
+    async function checkClip(id,seconds){
+      await get('#cinema[open][data-clip="'+id+'"]').waitFor();
+      await page.waitForFunction(()=>document.querySelector('#cinema video')?.readyState>=2);
+      assert(Math.abs(await video.evaluate(v=>v.duration)-seconds)<.2);
+      assert(await get('#audio').evaluate(a=>a.paused));
+    }
+    const seek=t=>video.evaluate((v,t)=>{v.currentTime=t;},t);
     const clue=()=>press('#next-clue');
     const panel='#dream[open]';
     const shot=name=>page.screenshot({path:shots+'/story-'+name+(mobile?'-mobile':'')+'.jpg',quality:92});
@@ -45,22 +53,38 @@ export async function checkStory(browser,file){
     await get('#dream-actions button').last().click();
     await clue();await text('#dream-text','兔子');await finish();
     await text('#next-clue','红相册');await clue();
-    await text('#dream-actions','抽出证件照');await next();
-    await text('#dream-text','霍仙姑');
-    const print=get('#album-print');
-    assert(await print.isVisible());
+    await text('#dream-heading','第二章 · 九门档案');
+    await text('#dream-actions','查阅档案');await next();
+    await text('#dream-text','霍锦年');
+    const record=get('#album-print');
+    assert(await record.isVisible());
+    await text('#album-print span','霍锦年');
     await helpers(page).decode('#album-print img');
-    await shot('portrait');await audit();
+    await shot('record');await audit();
     await press('#album-print');
-    assert(await get('#album-print.poster').isVisible());
-    await press('#dream-exit');assert(!await print.isVisible());
-    await next();assert(await get('#album-print.poster').isVisible());
+    await get('#viewer .zoomed').waitFor();
+    await text('#viewer .view-caption','霍锦年');
+    // Both the given name and the portrait must be visible on first zoom.
+    assert(await get('#viewer .view-content').evaluate(box=>{
+      const bounds=box.getBoundingClientRect(),img=box.firstElementChild.getBoundingClientRect();
+      return img.x+img.width*.42>=bounds.left && img.x+img.width*.87<=bounds.right &&
+        img.y+img.height*.095>=bounds.top && img.y+img.height*.30<=bounds.bottom;
+    }));
+    await shot('record-detail');await audit();
+    await press('#viewer .magnify');
+    assert(!await get('#viewer .zoomed').isVisible());
+    await press('#viewer .close');
+    await press('#dream-exit');assert(!await record.isVisible());
+    await next();assert(await record.isVisible());
     await press('#dream-actions button:last-child');
-    assert(!await get('#album-print.poster').isVisible());
+    await get('#viewer .zoomed').waitFor();
+    await page.keyboard.press('Escape');
+    await get('#viewer').waitFor({state:'hidden'});
+    assert(await record.isVisible());
     await next();await next();await next();
-    await text('#dream-letter','《九门》 · 霍仙姑');
+    await text('#dream-letter','《九门》 · 霍锦年');
     await press('#dream-actions button:last-child');
-    assert(await print.isVisible());await finish();
+    assert(await record.isVisible());await finish();
     await text('#memory-book','1 / 5');
     await press('#story-menu');await text('#dream-text','初见');
     await press('#dream-exit');
@@ -71,6 +95,11 @@ export async function checkStory(browser,file){
     await press('#piano-key');await press('#piano-key');
     await text('#dream-text','瑶瑶');
     for(let n=0;n<5;n++)await next();
+    await checkClip('ai-ni',234.23);
+    await seek(61);
+    await page.waitForFunction(()=>document.querySelector('#cinema video').currentTime>=61);
+    await press('#cinema-extra');await shot('concert');
+    await next();
     const cheer='#cheer-prop';
     // Compare the visible poses. A browser can change how it antialiases
     // edges after reading a canvas, even when the pose stays the same.
@@ -103,7 +132,19 @@ export async function checkStory(browser,file){
       await text('#dream-text','0104');
       for(let n=0;n<6;n++)await next();
       await get('#dream-actions button').last().click();
-      await text('#dream-text','拖鞋');await finish();
+      await text('#dream-text','拖鞋');await next();
+      await checkClip('heart',34.32);
+      await seek(25.6);
+      await page.getByRole('button',{name:'当然满意！'}).waitFor();
+      assert(await video.evaluate(v=>v.paused));
+      assert(await get('#flying-heart').isVisible());
+      await shot('heart');await press('#cinema-main');
+      await seek(28);await get('#flying-heart').waitFor({state:'hidden'});
+      await seek(33.9);
+      await page.getByRole('button',{name:'回她一颗心'}).waitFor();
+      assert(await get('#flying-heart').isVisible());
+      await press('#cinema-main');await text('#cinema-line','回你一颗');
+      await finish();
     }
     if(!mobile)await film();
     await press('[data-place=dining]');
@@ -129,7 +170,19 @@ export async function checkStory(browser,file){
     assert.equal(await get('#dream-letter b').count(),0);
     await text('.visitor-tag span',name);
     const lines=[];
+    const textWhenReady=label=>get('#cinema-main').filter({hasText:label}).waitFor();
     for(let n=0;n<30;n++){
+      if(await get('#cinema').isVisible()){
+        await checkClip('ten-seconds',30.18);
+        await seek(25.87);
+        await textWhenReady('倒回去 10 秒');
+        assert(await video.evaluate(v=>v.paused&&Math.abs(v.currentTime-25.77)<.04));
+        await shot('rewind');await press('#cinema-main');
+        assert(await video.evaluate(v=>v.currentTime>=15.7&&v.currentTime<17));
+        await seek(25.85);await textWhenReady('从头看');
+        await press('#cinema-main');assert(await video.evaluate(v=>v.currentTime<1));
+        await next();continue;
+      }
       if((await get('#dream-heading').textContent()).includes('· 完'))break;
       if(await get(cheer).isVisible() && (await get('#dream-text').textContent()).includes('小纸条')){
         await text('#dream-actions','递出应援棒');
@@ -138,6 +191,7 @@ export async function checkStory(browser,file){
       await next();
     }
     assert(lines.some(l=>l.includes('一直喜欢陈瑶')));
+    assert(!await get('#cinema video').count());
     await text('#dream-text','敲门来答了');
     await shot('end');
     await get('#dream-actions button').last().click();
@@ -154,6 +208,10 @@ export async function checkStory(browser,file){
     await text('#room-guide','0 / 6');
     await text('#edit-visitor',name);
     await press('#edit-visitor');
+    await text('#start-story','重温');
+    await press('#open-cinema');await get('#cinema-list').waitFor();
+    await press('#cinema-list [data-clip=heart]');await checkClip('heart',34.32);
+    await press('#cinema-exit');await press('#cinema-exit');
     await text('#start-story','重温');
     await press('#start-story');
     await text('#dream-text','黑色沙发');

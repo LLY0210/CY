@@ -3,5 +3,6 @@
 *.webp binary
 *.woff2 binary
 *.mp3 binary
+*.mp4 binary
 *.png binary
 104光年.html -diff text eol=lf linguist-generated=true

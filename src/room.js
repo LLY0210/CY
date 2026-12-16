@@ -378,11 +378,13 @@
     }catch{ /* The door also opens without audio support. */ }
   }
   function display(){
+    Cinema.stop();
     clearTimeout(knockTimer);lounge.classList.remove('knocking');
     form.inert=false;
     stop();guide.close();note('');story.leave();Leisure.close();
     rename();progress();
-    const id=location.hash==='#games'?'welcome':location.hash.slice(1);
+    const route=location.hash.slice(1);
+    const id=route==='games'||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining';
     const activity=id==='sofa'||id==='meal';
     const inRoom=id==='room'||id==='dining'||activity||owner;
@@ -420,6 +422,8 @@
       player.style.left=player.style.top='';
       viewport.scrollLeft=0;
       sizePorch();
+      if(route==='screenings')Cinema.menu(id=>navigate(id,true),()=>navigate('welcome',true));
+      else if(Cinema.has(route))Cinema.open(route,avatar,()=>navigate('screenings',true));
     }
     const label=homeButton.dataset.entered?.startsWith('story')?'继续故事':homeButton.dataset.entered==='dining'?'回餐厅':homeButton.dataset.entered?'回客厅':'互动客厅';
     homeButton.querySelector('span').textContent=label;
@@ -438,6 +442,7 @@
     knockTimer=setTimeout(enterRoom,1190);
   };
   $('#start-story').onclick=()=>{save();story.start();};
+  $('#open-cinema').onclick=()=>{save();navigate('screenings');};
   $('#knock-door').onclick=()=>form.requestSubmit();
   edit.onclick=()=>navigate('welcome');
   $('#skip-room').onclick=$('#leave-room').onclick=()=>navigate('home');

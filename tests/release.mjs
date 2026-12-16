@@ -19,6 +19,10 @@ const html=readFileSync(single);
 console.log('Standalone SHA-256 '+createHash('sha256').update(html).digest('hex'));
 assert(html.equals(readFileSync(file)));
 const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
+for(const name of readdirSync('assets/story').filter(name=>name.endsWith('.mp4'))){
+  const path='assets/story/'+name;
+  manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
+}
 
 async function validateBlobs(page) {
   // Read the same URLs as the images and audio element, after the packer has run.
@@ -34,7 +38,7 @@ async function validateBlobs(page) {
     return checked;
   },Object.keys(manifest));
   assert.deepEqual(actual,manifest);
-  console.log('Re-read and matched the original SHA-256 for all 41 embedded media files.');
+  console.log('Re-read and matched the original SHA-256 for all '+Object.keys(manifest).length+' embedded media files.');
 }
 
 async function previews(page,profile) {

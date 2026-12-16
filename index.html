@@ -16,9 +16,10 @@
   <link rel="stylesheet" href="src/leisure.css?v=3">
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css">
-  <link rel="stylesheet" href="src/story.css?v=3">
+  <link rel="stylesheet" href="src/story.css?v=4">
+  <link rel="stylesheet" href="src/cinema.css">
   <script defer src="data/archive.js"></script>
-  <script defer src="src/common.js"></script>
+  <script defer src="src/common.js?v=2"></script>
   <script defer src="src/cover.js"></script>
   <script defer src="src/dew.js"></script>
   <script defer src="src/panorama.js"></script>
@@ -31,8 +32,9 @@
   <script defer src="src/leisure.js?v=3"></script>
   <script defer src="src/mementos.js?v=2"></script>
   <script defer src="src/cheer.js"></script>
-  <script defer src="src/story.js?v=3"></script>
-  <script defer src="src/room.js?v=4"></script>
+  <script defer src="src/cinema.js"></script>
+  <script defer src="src/story.js?v=4"></script>
+  <script defer src="src/room.js?v=5"></script>
   <script defer src="src/arcade.js"></script>
 </head>
 <body>
@@ -399,7 +401,10 @@
         <button id="start-story" type="button"><b><svg class="icon"><use href="#room-star"/></svg>我是主人</b><small>情景模式 · 醒来</small></button>
         <button id="start-room" type="submit"><b><svg class="icon"><use href="#house"/></svg>我是访客</b><small>自由模式 · 敲门</small></button>
       </div>
-      <button id="skip-room" type="button">直接浏览网站 <svg class="icon"><use href="#right"/></svg></button>
+      <div id="welcome-links">
+        <button id="open-cinema" type="button"><svg class="icon"><use href="#play"/></svg>故事放映室</button>
+        <button id="skip-room" type="button">直接浏览网站 <svg class="icon"><use href="#right"/></svg></button>
+      </div>
     </form>
     <button id="edit-visitor" class="room-pill" aria-label="修改头像和昵称"><canvas class="face-only"></canvas><span></span><svg class="icon"><use href="#pen"/></svg></button>
     <button id="story-menu" class="room-pill" hidden>故事菜单</button>
@@ -470,8 +475,9 @@
       </div>
       <button id="cheer-prop" type="button" hidden><canvas width="720" height="520" aria-hidden="true"></canvas></button>
       <div id="album-page" hidden>
-        <button id="album-print" type="button">
-          <span><img src="assets/room/huo-xiangu.jpg" loading="lazy" alt="《九门》霍仙姑，身穿黑色旗袍，戴着珍珠项链"></span>
+        <button id="album-print" type="button" aria-label="放大查阅霍锦年的九门档案登记表">
+          <span aria-hidden="true">霍锦年</span>
+          <img src="assets/room/huo-jinnian.jpg" loading="lazy" alt="九门档案登记表，注明本名霍锦年，右上角附有证件照">
         </button>
       </div>
       <div id="dream-letter" hidden></div>
@@ -482,6 +488,35 @@
       <div id="dream-actions"></div>
     </div>
   </dialog>
+  <dialog id="cinema" aria-labelledby="cinema-title">
+    <header>
+      <h2 id="cinema-title">故事放映室</h2>
+      <button type="button" class="room-pill" id="cinema-exit">返回门口</button>
+    </header>
+    <div id="cinema-list" class="wood">
+      <h3>想重温哪一段？</h3>
+      <button data-clip="ai-ni"><small>第三章</small>《爱你》舞台<time>03:54</time></button>
+      <button data-clip="heart"><small>第四章</small>送给七仔的心<time>00:34</time></button>
+      <button data-clip="ten-seconds"><small>终章</small>陪我倒回去十秒<time>00:30</time></button>
+    </div>
+    <div id="screening" hidden>
+      <div id="cinema-screen"></div>
+      <div id="cinema-side">
+        <button id="cinema-fans" type="button"><canvas width="720" height="520" aria-hidden="true"></canvas></button>
+        <section class="wood">
+          <strong id="cinema-speaker"></strong>
+          <p id="cinema-line" aria-live="polite"></p>
+          <div id="cinema-actions">
+            <button type="button" id="cinema-main" class="room-pill"></button>
+            <button type="button" id="cinema-extra" class="room-pill" hidden></button>
+          </div>
+        </section>
+        <small id="cinema-credit"></small>
+      </div>
+      <span id="flying-heart" hidden aria-hidden="true">♥</span>
+    </div>
+  </dialog>
+
   <dialog id="guide" class="wood" aria-labelledby="guide-title">
     <button class="tool close" aria-label="关闭探索手册" data-close><svg class="icon"><use href="#close"/></svg></button>
     <h2 id="guide-title">客厅探索手册</h2>

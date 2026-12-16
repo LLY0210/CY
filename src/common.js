@@ -76,7 +76,7 @@ const Site = (() => {
 
   const viewer = $('#viewer');
   let photos = [], photoIndex = 0;
-  function zoomPhoto(on, point) {
+  function zoomPhoto(on, point, detail) {
     const box = $('.view-content',viewer);
     const btn = $('.magnify',viewer);
     const image = box.firstElementChild;
@@ -88,12 +88,16 @@ const Site = (() => {
       const [x,y] = point ? [(point.clientX-rect.x)/rect.width,(point.clientY-rect.y)/rect.height]
         : photos[photoIndex].focus || [.5,.5];
       const original = image.naturalWidth || parseFloat(image.style.getPropertyValue('--ratio'))*976;
-      box.style.setProperty('--zoom-size',Math.max(original||0,rect.width*1.8)+'px');
+      // Fit the requested fraction of the image around the focal point.
+      const size=detail ? Math.min(box.clientWidth/detail[0],box.clientHeight*rect.width/(rect.height*detail[1])) : original;
+      box.style.setProperty('--zoom-size',Math.max(size||0,rect.width*1.8)+'px');
       box.classList.add('zoomed');
+      box.tabIndex=0;
       box.scrollLeft=x*box.scrollWidth-box.clientWidth/2;
       box.scrollTop=y*box.scrollHeight-box.clientHeight/2;
     } else {
       box.classList.remove('zoomed');
+      box.removeAttribute('tabindex');
       box.style.removeProperty('--zoom-size');
       box.scrollTop=box.scrollLeft=0;
     }
@@ -137,7 +141,7 @@ const Site = (() => {
       box.innerHTML = '<div class="view-strip" style="--ratio:'+ratio+'">'+slice(key,a,b,it.title)+'</div>';
     } else {
       const img = new Image();
-      img.src = asset(it.src);
+      img.src = it.image ? it.image.src : asset(it.src);
       img.alt = it.title;
       img.draggable = false;
       box.replaceChildren(img);
@@ -173,6 +177,14 @@ const Site = (() => {
     }
     renderPhoto();
     modal(viewer);
+    if(list[index].detail){
+      const img=$('.view-content img',viewer);
+      const focus=()=>{
+        if(viewer.open&&viewer.contains(img))zoomPhoto(true,null,list[index].detail);
+      };
+      if(img.complete)focus();
+      else img.addEventListener('load',focus,{once:true});
+    }
   }
   viewer.addEventListener('click', e => { if (e.target===viewer) viewer.close(); });
   viewer.addEventListener('close', () => { viewer.replaceChildren(); photos=[]; });

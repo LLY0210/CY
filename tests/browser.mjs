@@ -32,7 +32,14 @@ export async function inspect(browser, file, profile, check) {
   page.setDefaultTimeout(6500);
   page.on('pageerror',error=>errors.push(String(error)));
   page.on('console',msg=>{ if(msg.type()==='error') errors.push(msg.text().slice(0,200)); });
-  page.on('requestfailed',req=>errors.push('failed: '+req.url().slice(0,120)));
+  page.on('requestfailed',req=>{
+    // Chromium cancels the previous local byte range when seeking or
+    // closing a video. Story checks also verify decoding and playback.
+    if(name==='story'&&req.resourceType()==='media'&&req.failure()?.errorText==='net::ERR_ABORTED'&&
+       req.headers().range&&(/^file:.*\/assets\/story\/[^/]+\.mp4$/.test(req.url())||
+       (file!=='index.html'&&req.url().startsWith('blob:null/'))))return;
+    errors.push('failed: '+req.url().slice(0,120)+' '+req.failure()?.errorText);
+  });
   page.on('request',req=>{
     if (/^https?:/.test(req.url()) || (file!=='index.html' && req.url().startsWith('file:') && req.url()!==url))
       requests.push(req.url().slice(0,120));
