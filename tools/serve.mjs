@@ -10,12 +10,17 @@ const types = {
 const port=Number(process.env.PORT || 4173);
 const host='127.0.0.1';
 createServer((req,res)=>{
-  const end=code=>{res.writeHead(code);res.end();};
+  function end(code){
+    if(code!==404){res.writeHead(code);res.end();return;}
+    res.writeHead(404,{'content-type':types['.html'],'cache-control':'no-store'});
+    if(req.method==='HEAD')return res.end();
+    createReadStream('404.html').on('error',()=>res.end()).pipe(res);
+  }
   if (!['GET','HEAD'].includes(req.method)) return end(405);
   const target=req.url.split('?')[0];
   const file=target==='/'?'index.html':target.slice(1);
   // Only serve the public site, never the source export or project state.
-  if (!/^(index\.html|data\/archive\.js|src\/[a-z-]+\.(js|css)|assets\/[a-z]+\/[a-z0-9-]+\.(jpg|png|webp|svg|mp3|mp4|m4a|woff2))$/.test(file))
+  if (!/^((?:index|404)\.html|data\/archive\.js|src\/[a-z-]+\.(js|css)|assets\/[a-z]+\/[a-z0-9-]+\.(jpg|png|webp|svg|mp3|mp4|m4a|woff2))$/.test(file))
     return end(404);
   const stat=statSync(file,{throwIfNoEntry:false});
   if (!stat?.isFile()) return end(404);

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#092a2d">
+  <title>404 · 页面未找到 | 104光年</title>
+  <link rel="icon" href="data:,">
+  <style>
+    * { box-sizing:border-box }
+    body {
+      margin:0; color:#fff9e4; background:#0a2e32;
+      font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;
+      --serif:Georgia,"Songti SC","Noto Serif SC",SimSun,serif;
+    }
+    main {
+      min-height:100vh; min-height:100svh; position:relative; isolation:isolate; overflow:hidden;
+      display:grid; place-items:center; padding:86px 20px max(112px,17svh);
+      background:radial-gradient(ellipse at 50% 115%,#96bdab 0%,#34746b 22%,transparent 55%),
+        radial-gradient(ellipse at 50% 56%,#204c47 0%,transparent 66%),
+        linear-gradient(#061e26,#0c3336 57%,#25605b);
+    }
+    a { color:inherit; text-decoration:none }
+    a:focus-visible { outline:3px solid white; outline-offset:6px }
+    .brand {
+      display:inline-flex; gap:9px; align-items:center; position:absolute;
+      top:max(24px,env(safe-area-inset-top)); left:clamp(20px,4.4vw,92px);
+      font:600 clamp(18px,2vw,23px)/1.2 var(--serif); letter-spacing:.1em;
+    }
+    .brand svg { width:1.75em }
+    .sky,.sea { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:-1 }
+    .sea { top:auto; height:clamp(130px,29svh,360px) }
+    article { text-align:center }
+    .orbit { display:block; width:min(660px,88vw,83svh); margin:auto }
+    h1 { font:600 clamp(25px,3vw,40px)/1.5 var(--serif); letter-spacing:.1em; margin:4px -.5em 8px 0 }
+    p { margin:0 auto 30px; color:#e0ede4; font-size:clamp(14px,1.3vw,17px); letter-spacing:.045em }
+    .home {
+      display:inline-flex; gap:14px; align-items:center; justify-content:center;
+      padding:13px 28px; background:#fff1c8; color:#153d39; border-radius:50px;
+      font-weight:600; letter-spacing:.06em; box-shadow:0 6px 26px #001c2038;
+    }
+    .home:hover { background:#fff9e6 }
+    .home svg { width:21px; height:21px }
+    .light { filter:drop-shadow(0 0 6px #ffda80) }
+    @media (prefers-reduced-motion:no-preference) {
+      .traveller { animation:float 5s ease-in-out infinite }
+      .twinkle { animation:shine 3.2s ease-in-out infinite alternate }
+      .home svg { transition:transform .25s }
+      .home:hover svg { transform:translateX(4px) }
+      @keyframes float { 50% { transform:translateY(-7px) } }
+      @keyframes shine { from { opacity:.42 } to { opacity:1 } }
+    }
+    @media (max-width:560px) {
+      main { padding:86px 0 21svh }
+      .orbit { width:min(96vw,100svh); margin:auto }
+      h1 { margin-top:22px }
+      p { margin:0 12px 26px; letter-spacing:0 }
+      .sea { width:210%; left:-84%; height:min(43vw,25svh) }
+      .home { font-size:15px }
+    }
+    @media (max-height:540px) {
+      main { padding:50px 16px 54px }
+      .brand { top:12px; font-size:16px }
+      .orbit { width:min(75vw,65svh); margin:auto }
+      h1 { margin-top:0; font-size:23px }
+      p { margin-bottom:14px; font-size:14px }
+      .home { padding:9px 22px; font-size:14px }
+      .sea { height:min(32svh,19vw) }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="brand" href="/CY/" aria-label="104光年首页">
+      <svg viewBox="0 0 58 54" fill="currentColor" aria-hidden="true">
+        <path d="M28 0C26 20 22 25 4 28C23 28 27 33 28 53C30 33 34 29 52 26C34 26 30 20 28 0ZM47 4Q46 12 39 13Q46 13 47 20Q48 13 55 12Q48 12 47 4Z"/>
+        <path d="M43 14C51 11 56 12 56 15C56 22 38 35 21 41C2 48 -9 40 17 24" fill="none" stroke="currentColor" stroke-width="1.35"/>
+        <circle cx="10" cy="17" r="1.6"/>
+      </svg>104光年
+    </a>
+    <svg class="sky" aria-hidden="true">
+      <defs>
+        <pattern id="stars" width="343" height="269" patternUnits="userSpaceOnUse">
+          <g fill="#ffefbc">
+            <circle cx="74" cy="114" r="1.2"/><circle cx="243" cy="67" r=".7"/>
+            <circle cx="9" cy="61" r=".8"/><circle cx="302" cy="183" r="1"/>
+            <circle cx="159" cy="225" r="1.3"/><circle cx="173" cy="28" r=".65"/>
+          </g>
+          <path stroke="#bcebe4" stroke-linecap="round" stroke-width="1.5" d="M52 208h.2M198 104h.4M22 257h.2M100 48h.2M202 169h.1M267 241h.1M313 89h.1M64 87h.2M156 139h.3"/>
+        </pattern>
+        <path id="spark" d="M0-15Q1-1 12 0Q1 1 0 15Q-1 1-12 0Q-1-1 0-15Z"/>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#stars)" opacity=".37"/>
+      <rect width="100%" height="100%" fill="url(#stars)" transform="scale(1.7) rotate(-17)" x="-50%" y="-30%" opacity=".25"/>
+      <g fill="#ffedb4" class="light twinkle">
+        <use href="#spark" x="10%" y="23%"/><use href="#spark" x="93%" y="53%"/>
+        <use href="#spark" x="74%" y="12%"/><use href="#spark" x="11%" y="72%"/>
+      </g>
+    </svg>
+    <article>
+      <svg class="orbit" viewBox="0 0 680 295" role="img" aria-label="404，七仔漂在星球中间">
+        <defs>
+          <linearGradient id="gold" x2="0" y2="1">
+            <stop stop-color="#fffbed"/><stop offset="1" stop-color="#f8d895"/>
+          </linearGradient>
+          <radialGradient id="glass" cx=".35" cy=".2" r=".86">
+            <stop stop-color="#88c7b9"/><stop offset=".54" stop-color="#408280"/>
+            <stop offset=".94" stop-color="#1b5255"/><stop offset="1" stop-color="#77aca2"/>
+          </radialGradient>
+          <path id="four" fill-rule="evenodd" d="M100 0H120V120H147V132H120V158Q120 169 143 169V176H63V169Q87 168 87 158V132H3V121ZM87 33L18 120H87Z"/>
+        </defs>
+        <g fill="url(#gold)">
+          <use href="#four" x="40" y="58"/><use href="#four" x="490" y="58"/>
+        </g>
+        <g fill="#ffedb4" class="light">
+          <use href="#spark" transform="translate(58 83) scale(.8)"/>
+          <use href="#spark" transform="translate(455 58) scale(.6)"/>
+          <use href="#spark" transform="translate(656 202) scale(.5)"/>
+          <use href="#spark" transform="translate(233 227) scale(.42)"/>
+        </g>
+        <g class="traveller">
+          <circle cx="340" cy="146" r="104" fill="url(#glass)" stroke="#ffedbc" stroke-width="7"/>
+          <path d="M256 120Q268 81 307 67M315 64L320 63" fill="none" stroke="#fdfff6" stroke-width="6" stroke-linecap="round" opacity=".7"/>
+          <g transform="translate(340 145) rotate(-10) scale(6.7) translate(-18 -17)" stroke="#b85c7c" stroke-width=".76" stroke-linejoin="round" stroke-linecap="round" fill="#fffaf6">
+            <path d="M18 10C18 6 21 2 24 3" fill="none" stroke-width="1.8"/>
+            <path d="M18 10C18 6 21 2 24 3" fill="none" stroke="#fffaf6"/>
+            <path d="M18 10.8Q16.2 9.6 14.3 10.9C12.8 9.1 9.8 9.5 9.6 12.5C6 12.2 5.5 16.3 8.6 18.6C6.8 19.8 8.5 22.8 10.4 23.2C10.4 25.2 12.8 26.4 14.6 26C16.2 27.9 19.8 27.9 21.4 26C23.3 26.4 25.6 25.2 25.6 23.2C27.6 22.8 29.2 19.8 27.4 18.6C30.5 16.3 30 12.2 26.4 12.5C26.2 9.5 23.2 9.1 21.7 10.9Q19.8 9.6 18 10.8Z"/>
+            <path d="M18 8.2C15.35 5.95 13.05 9.7 17.4 10.85Q18 11.1 18.6 10.85C22.95 9.7 20.65 5.95 18 8.2Z" fill="#f7b3c9"/>
+            <g fill="#d16989" stroke="none">
+              <ellipse cx="14" cy="17.5" rx="1" ry="1.3"/><ellipse cx="22" cy="17.5" rx="1" ry="1.3"/>
+              <ellipse cx="11.9" cy="20.5" rx="1.9" ry=".8" fill="#f9adc0"/><ellipse cx="24.1" cy="20.5" rx="1.9" ry=".8" fill="#f9adc0"/>
+            </g>
+            <ellipse cx="18" cy="22.1" rx="1" ry="1.15"/>
+          </g>
+          <g transform="rotate(-16 340 146)" fill="none" stroke="#ffe0a2">
+            <path d="M241 117C140 137 160 229 340 229S540 137 439 117" stroke-width="3"/>
+            <path d="M238 122C131 155 193 239 342 236S547 150 442 122" opacity=".4"/>
+            <circle cx="431" cy="219" r="6" fill="#fff1b8" class="light"/>
+          </g>
+        </g>
+      </svg>
+      <h1>七仔，飞过头啦！</h1>
+      <p>这里是 404 光年，你找的页面不在这儿。<br>别担心，丫之家还亮着灯。</p>
+      <a class="home" href="/CY/">飞回 104 光年
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12H21M14 5L21 12L14 19"/>
+        </svg>
+      </a>
+    </article>
+    <svg class="sea" viewBox="0 0 1440 270" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="water" x2="0" y2="1">
+          <stop stop-color="#50877d"/><stop offset="1" stop-color="#113a41"/>
+        </linearGradient>
+        <radialGradient id="lamp">
+          <stop stop-color="#ffdc8d" stop-opacity=".85"/><stop offset="1" stop-color="#ffcf77" stop-opacity="0"/>
+        </radialGradient>
+        <path id="pine" d="M0 0L-8 22L-4 20L-12 36L-7 34L-17 53H17L7 34L12 36L4 20L8 22Z"/>
+      </defs>
+      <path d="M0 64L107 94 170 77 218 91 250 88 324 113 441 124 551 152 695 158 827 137 885 141 1042 96 1100 110 1302 58 1440 42V270H0Z" fill="#204e4d"/>
+      <path d="M0 74L128 100 213 98 344 138 420 125 526 162H886L1021 120 1148 128 1440 81V270H0Z" fill="#153f40"/>
+      <path d="M0 155H1440V270H0Z" fill="url(#water)"/>
+      <g fill="none" stroke="#bee6d4" stroke-linecap="round" opacity=".34">
+        <path d="M341 163H641M729 161H961M853 168H1073M1024 172H1154M427 172H548M519 178H792M382 195H638M742 192H814M804 210H951M698 237H844M360 232H516M517 208H588M616 215H730M566 254H680"/>
+      </g>
+      <g stroke="#ffdfa1" stroke-linecap="round" fill="none" stroke-width="2">
+        <path d="M1056 176h94M1073 181h64M1047 185h139M1093 191h52M1076 198h84M1090 207h39M1066 217h74M1105 226h30M1076 238h49M1099 257h27" opacity=".52"/>
+      </g>
+      <g fill="#092b31">
+        <path d="M0 81Q161 99 259 162L430 176 392 180 468 193 308 197 141 234 0 247Z"/>
+        <path d="M1440 86L1273 127 1196 142 1106 139 1046 149 997 159 952 165 1089 169 1209 184 1440 196Z"/>
+        <use href="#pine" transform="translate(1031 112) scale(.8)"/>
+        <use href="#pine" transform="translate(1051 99) scale(1.05)"/>
+        <use href="#pine" transform="translate(1180 85) scale(1.2)"/>
+        <use href="#pine" transform="translate(1203 106) scale(.8)"/>
+        <use href="#pine" transform="translate(1231 65) scale(1.5)"/>
+        <use href="#pine" transform="translate(1252 90) scale(.94)"/>
+        <path d="M1064 152V111L1108 73 1151 111V151Z"/>
+        <path d="M1050 116L1108 65 1165 116H1151L1108 79 1065 116Z"/>
+        <path d="M1130 94V70H1140V100Z"/>
+      </g>
+      <circle cx="1109" cy="123" r="67" fill="url(#lamp)" opacity=".55"/>
+      <path fill="#ffe2a1" class="light" d="M1079 114h14v16h-14ZM1102 114h14v26h-14ZM1125 114h14v16h-14ZM1104 91h9v10h-9Z"/>
+      <g fill="#061f26">
+        <path d="M0 157Q142 156 336 232L520 270H0ZM1440 149Q1286 207 1160 270H1440Z"/>
+        <use href="#pine" transform="translate(6 7) scale(3.1)"/><use href="#pine" transform="translate(69 74) scale(2)"/>
+        <use href="#pine" transform="translate(101 53) scale(2.5)"/><use href="#pine" transform="translate(152 109) scale(1.6)"/>
+        <use href="#pine" transform="translate(210 139) scale(1.3)"/><use href="#pine" transform="translate(243 174) scale(.75)"/>
+        <use href="#pine" transform="translate(1323 111) scale(1.9)"/><use href="#pine" transform="translate(1369 75) scale(2.1)"/>
+        <use href="#pine" transform="translate(1419 29) scale(2.9)"/>
+      </g>
+    </svg>
+  </main>
+  <script>
+    // The local preview server mounts the project at / instead of /CY/.
+    if (location.protocol==='file:' || ['localhost','127.0.0.1'].includes(location.hostname)) {
+      for (const link of document.links) link.href=location.protocol==='file:'?'./index.html':'/';
+    }
+  </script>
+</body>
+</html>
