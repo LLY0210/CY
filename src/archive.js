@@ -128,15 +128,64 @@
   const stageDialog=$('#stage-detail');
   const bgm=$('#audio');
   let activeStage=0, resumeMusic=false;
-  function stopStage(){
-    const video=$('video',stageDialog);
+  const stageSource=index=>asset('assets/stage/'+pad(index+1)+'.mp4');
+  function stopStage(video=$('video',stageDialog)){
     if(!video)return;
     video.onerror=null;
     video.pause();
     video.removeAttribute('src');
     video.load();
   }
+  // A single, silent preview can move straight into the full player on click.
+  let previewTimer, preview;
+  function clearPreview(promoteIndex){
+    clearTimeout(previewTimer);
+    if(!preview)return;
+    const {box,video,index}=preview;
+    preview=null;
+    video.onerror=video.onplaying=null;
+    box.remove();
+    if(index===promoteIndex)return video;
+    stopStage(video);
+  }
+  function previewStage(button,index){
+    if(document.hidden||document.querySelector('dialog[open]')||!button.matches(':hover'))return;
+    const box=document.createElement('span');
+    box.className='stage-preview';
+    box.setAttribute('aria-hidden','true');
+    const rect=button.getBoundingClientRect();
+    if(button.hasAttribute('data-track')){
+      // Keep every song accessible while a preview is open.
+      const list=$('#tracklist').getBoundingClientRect();
+      const top=list.top-$('#header').getBoundingClientRect().bottom-20;
+      const bottom=innerHeight-list.bottom-20;
+      if(Math.max(top,bottom)<96)return;
+      const below=bottom>top;
+      const ratio=index===0?16/9:9/16;
+      const width=Math.min(index===0?320:174,innerWidth-24,Math.max(top,bottom)*ratio);
+      const left=Math.max(12,Math.min(innerWidth-width-12,rect.left+(rect.width-width)/2));
+      box.style.width=width+'px';
+      box.style.left=(left-rect.left)+'px';
+      box.style[below?'top':'bottom']=(below?list.bottom-rect.top:rect.bottom-list.top)+'px';
+    }else{
+      // Keep the preview in the visible part of a partly scrolled panel.
+      box.style.left=Math.max(0,-rect.left)+'px';
+      box.style.right=Math.max(0,rect.right-document.documentElement.clientWidth)+'px';
+    }
+    const video=document.createElement('video');
+    preview={box,video,index};
+    video.muted=true;
+    video.loop=true;
+    video.playsInline=true;
+    video.onplaying=()=>box.classList.add('playing');
+    video.onerror=()=>clearPreview();
+    video.src=stageSource(index);
+    box.append(video);
+    button.append(box);
+    video.play().catch(()=>{if(preview?.video===video)clearPreview();});
+  }
   function showStage(index) {
+    const current=clearPreview(index);
     if(!stageDialog.open)resumeMusic=!bgm.paused;
     bgm.pause();
     stopStage();
@@ -155,16 +204,17 @@
       stageDialog.classList.remove('vertical');
       box.innerHTML=still;
       toggle.textContent=error?'重试视频':'看视频';
-      toggle.onclick=play;
+      toggle.onclick=()=>play();
     };
-    function play(){
-      const video=document.createElement('video');
+    function play(video=document.createElement('video')){
       stageDialog.classList.toggle('vertical',activeStage!==0);
+      video.loop=false;
       video.controls=true;
       video.playsInline=true;
+      video.muted=false;
       video.setAttribute('aria-label',it.title+' · 舞台视频');
       video.onerror=()=>photo(true);
-      video.src=asset('assets/stage/'+number+'.mp4');
+      if(!video.src)video.src=stageSource(activeStage);
       box.replaceChildren(video);
       toggle.textContent='看写真';
       toggle.onclick=()=>photo(false);
@@ -178,7 +228,7 @@
     $('.prev',stageDialog).onclick=()=>showStage(activeStage-1);
     $('.next',stageDialog).onclick=()=>showStage(activeStage+1);
     modal(stageDialog);
-    play();
+    play(current);
   }
   stageDialog.onclose=()=>{
     if(stageDialog.open)return;
@@ -197,8 +247,31 @@
   $('#tracklist').innerHTML=stages.map((it,i)=>'<button data-track="'+i+'"><small>'+pad(i+1)+'</small><span>'+esc(it.title)+'</span>'+
     icon('play')+'</button>').join('');
   $$('#tracklist button').forEach((btn,i)=>btn.onclick=()=>showStage(i));
+  for(const button of $$('.stage-spot,#tracklist button')){
+    const index=Number(button.dataset.stage??button.dataset.track);
+    button.onpointerenter=e=>{
+      if(e.pointerType!=='mouse'||e.buttons)return;
+      clearTimeout(previewTimer);
+      if(preview?.box.parentElement===button)return;
+      previewTimer=setTimeout(()=>{
+        clearPreview();
+        previewStage(button,index);
+      },140);
+    };
+    button.onpointerleave=()=>{
+      clearTimeout(previewTimer);
+      // Allow the mouse to cross a row of songs on its way to the preview.
+      if(preview&&button.hasAttribute('data-track'))previewTimer=setTimeout(clearPreview,170);
+      else clearPreview();
+    };
+  }
+  window.addEventListener('blur',()=>clearPreview());
+  window.addEventListener('resize',()=>clearPreview());
+  document.addEventListener('visibilitychange',()=>clearPreview());
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')clearPreview();});
   const groups = [['stage','乘风 2026'],['variety','综艺'],['gala','晚会盛典'],['concert','演唱会']];
   drawFilters($('#stage-filter'),groups,value=>{
+    clearPreview();
     markFilter($('#stage-filter'),value);
     $('#performances').hidden=value!=='stage';
     const list=$('#show-list');

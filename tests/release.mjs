@@ -105,11 +105,28 @@ async function movement(page) {
   await get('#stages').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   await page.waitForFunction(()=>document.querySelector('#stages .strip').scrollLeft>8);
   await get('#stages .strip').hover();
-  await get('.stage-spot[data-stage="1"]').first().hover();
-  await get('.stage-spot[data-stage="1"]').first().click();
-  await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
-  assert.equal(await get('#performance-title').textContent(),'霍元甲');
-  await escape();
+  const preview=get('.stage-preview video');
+  for(const [target,title] of [
+    [get('.stage-spot[data-stage="1"]').first(),'霍元甲'],
+    [get('[data-track="9"]'),'想见你想见你想见你']
+  ]){
+    await target.hover();
+    await page.waitForFunction(()=>document.querySelector('.stage-preview video')?.currentTime>.18);
+    await count('.stage-preview',1);
+    const before=await preview.evaluate(v=>v.muted&&v.loop&&!v.controls?v.currentTime:0);
+    assert(before>0);
+    await click('.stage-preview');
+    await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
+    const expanded=get('#stage-detail video');
+    assert(await expanded.evaluate((v,t)=>!v.paused&&!v.muted&&v.controls&&!v.loop&&v.currentTime>=t,before));
+    assert.equal(await get('#performance-title').textContent(),title);
+    await count('.stage-preview',0);
+    await escape();
+  }
+  await get('[data-track="0"]').hover();
+  await preview.waitFor();
+  await page.mouse.move(2,2);
+  await preview.waitFor({state:'detached'});
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>document.querySelector('#stages .toggle').getAttribute('aria-pressed')==='false');
   assert.equal(await get('.droplet').first().evaluate(el=>el.getAnimations().length),0);

@@ -142,9 +142,24 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .stage-spot .over-icon { position:absolute; left:50%; bottom:60px; transform:translateX(-50%); transition:background .3s }
 .stage-spot:hover { border-color:#fff8 }
 .stage-spot:hover .over-icon { background:#17342ccc }
+.stage-preview {
+  position:absolute; z-index:2; display:grid; place-items:center; opacity:0;
+  background:#030906df; cursor:zoom-in; overflow:hidden; transition:opacity .15s;
+}
+.stage-preview:not(.playing) { pointer-events:none }
+.stage-preview.playing { opacity:1 }
+.stage-preview video { display:block; width:100%; pointer-events:none; object-fit:contain }
+.stage-spot .stage-preview { top:0; bottom:0; grid-template-rows:minmax(0,1fr) }
+.stage-spot .stage-preview video { height:100% }
+.stage-preview::after {
+  content:"点击放大"; position:absolute; right:8px; bottom:8px; padding:4px 10px;
+  color:#fff; font:12px/1.5 system-ui,sans-serif; letter-spacing:.06em;
+  background:#091714bf; border-radius:20px; pointer-events:none;
+}
+.tracklist .stage-preview { border-radius:10px; box-shadow:0 10px 32px #0007,0 0 0 1px #fff3 }
 .tracklist { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 30px; margin-top:35px }
 .tracklist button {
-  display:flex; align-items:center; border-bottom:1px solid var(--line); gap:12px; min-height:68px; text-align:left;
+  position:relative; display:flex; align-items:center; border-bottom:1px solid var(--line); gap:12px; min-height:68px; text-align:left;
   transition:color .25s; padding:9px 0;
 }
 .tracklist button:hover { color:var(--moss) }
