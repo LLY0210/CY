@@ -155,7 +155,7 @@ const Bath=(()=>{
   }
   function listen(){
     if(muted||!audio.paused||round.hidden||document.hidden)return;
-    if(!audio.src)audio.src=asset('assets/room/xiaohu.m4a');
+    if(!audio.src)audio.src=asset('assets/room/xiaohu.m4a')+(window.offlineAsset?'':'?v=2');
     if(audio.error)audio.load();
     audio.play().catch(soundLabel);
   }
