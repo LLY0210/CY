@@ -29,20 +29,20 @@ const Poses=(()=>{
   // Menu, tabletop and matching cards all use the same pixel recipes.
   function food({c,rect,oval,line},x,y,dish,left){
     c.save();c.translate(x,y);
-    const bowl=dish==='wontons',pot=dish==='fish';
+    const bowl=dish==='noodles',pot=dish==='toast';
     const rim=bowl?14:17;
     oval(0,5,rim,6,'#82432e55');
     if(bowl||pot){
-      oval(0,2,rim-1,8,dark);oval(0,2,rim-2,7,bowl?'#36788f':'#472c36');
-      oval(-1,1,rim-3,7,bowl?'#8fdbd5':'#895054');
+      oval(0,2,rim-1,8,dark);oval(0,2,rim-2,7,bowl?'#1f5351':'#183734');
+      oval(-1,1,rim-3,7,bowl?'#588886':'#426654');
       if(pot)for(const d of [-1,1])rect(17*d-2,-4,5,4,dark);
       c.translate(0,-3);
     }else{
       oval(0,2,17,7,dark);oval(0,2,16,6,'#ce9270');
     }
-    oval(0,0,rim,7,dark);oval(0,0,rim-1,6,pot?'#e79245':cream);
-    oval(0,0,rim-3,5,bowl?'#368d9b':pot?'#7b2b21':'#d99d66');
-    oval(0,0,rim-4,4,pot?'#502c2b':'#ffeeb9');
+    oval(0,0,rim,7,dark);oval(0,0,rim-1,6,pot?'#2a5445':cream);
+    oval(0,0,rim-3,5,bowl?'#368d9b':pot?'#19342d':'#d99d66');
+    oval(0,0,rim-4,4,pot?'#637e68':'#ffeeb9');
     function pepper(px,py,dir){
       line(px,py,dir*3,-2,'#931625',2);
       line(px,py,dir*3,-2,'#ff4030');rect(px+dir*4,py-3,1,2,'#713e21');
@@ -53,7 +53,7 @@ const Poses=(()=>{
     // A piece is visible while at least n bites remain on the plate.
     if(left&&dish==='tofu'){
       const r=4+3*left;
-      oval(0,0,r,left+1,'#b72e17');oval(-1,-1,r-1,left,'#ef4e16');
+      oval(0,0,r,left+1,'#783315');oval(-1,-1,r-1,left,'#b3561b');
       for(const [a,b,n] of [[-5,-5,3],[2,-5,3],[-10,-2,3],[-3,-2,1],[5,-2,2],[-7,1,2],[0,2,1],[7,1,3]]){
         if(n>left)continue;
         rect(a-1,b-4,6,5,'#b64519');rect(a,b-3,4,3,'#f59a38');
@@ -64,24 +64,46 @@ const Poses=(()=>{
       if(left>1){onion(-7,1);rect(6,-6,2,1,red);}
     }
     if(left&&bowl){
-      oval(0,0,10,4,'#e99838');oval(-1,0,9,3,'#ffcf60');
-      for(const [a,b,n] of [[-4,-2,2],[4,-2,3],[0,1,1]]){
-        if(n>left)continue;
-        oval(a,b-1,4,3,'#c47732');oval(a,b-2,4,3,'#ffe6a2');
-        for(const d of [-1,1])line(a+d*4,b-4,-d*3,3,cream,2);
-        rect(a-1,b-3,3,2,'#e5a450');rect(a-2,b,5,1,cream);
+      oval(0,0,11,5,'#4c261c');oval(0,0,10,4,'#833917');
+      // Loops of noodles under the pork and greens.
+      for(let i=0;i<left+1;i++){
+        const a=i*2-left;
+        oval(a,0,3,3,'#f8cb74');oval(a,0,2,2,'#ac5b25');
+        line(a-1,2,3,-4,cream);
       }
-      onion(-7,-1);onion(4,1);rect(-2,2,2,1,red);rect(7,-2,2,1,red);
+      for(const d of [-1,1]){
+        oval(d*7,0,2,3,'#1f4a27');line(d*7,-1,-d*2,4,green);
+        onion(d*8-2,2);onion(d*10-1,-1);onion(d*5-1,-4);
+      }
+      for(const [a,b,n] of [[-7,-3,3],[0,-4,2],[6,-2,3],[-4,0,1],[3,0,2]]){
+        if(left<n)continue;
+        oval(a,b,3,2,'#50251c');oval(a,b-1,3,2,'#a54816');
+        rect(a-2,b-3,3,2,'#eb902f');rect(a+1,b-2,2,1,'#ffb457');
+        rect(a-1,b,2,1,'#ce6920');rect(a-1,b-3,1,1,'#ffda8b');
+      }
+    }
+    if(left&&dish==='fish'){
+      oval(0,0,14,5,'#8e4117');oval(0,-1,13,4,'#ce6d25');
+      if(left>1)for(const d of [-1,1]){
+        line(7,-2,5,4*d,dark,2);line(9,-2,4,3*d,'#eb8d35');
+        line(13,-2,0,3*d,'#994318');
+      }
+      oval(left*2-6,-2,5+2*left,4,'#672f1a');
+      oval(left*2-6,-3,4+2*left,3,'#b4571d');
+      oval(-7,-3,3,3,'#d78436');rect(-9,-5,2,2,cream);rect(-9,-4,1,1,dark);
+      for(let a=-4;a<left*5-5;a+=4){
+        line(a,-5,2,4,'#74371c');line(a+1,-5,2,3,'#ffbd68');
+      }
+      onion(-5,1);onion(4,2);line(-5,-6,9,2,green);line(-2,-4,7,-3,'#9cc735');line(-1,-6,6,2,red);
     }
     if(left&&pot){
-      oval(0,0,13,5,'#ad201b');oval(0,-1,12,4,'#ee541a');
-      for(const [a,b,n] of [[0,-3,3],[-7,0,2],[6,0,1],[-1,3,2]]){
+      oval(0,0,14,5,'#dda050');oval(0,-1,13,4,'#fff2bb');
+      for(const [a,b,n] of [[-7,-3,3],[0,-4,2],[7,-3,3],[-10,0,2],[-3,0,1],[4,0,2],[-6,3,3],[1,3,1],[8,2,3]]){
         if(n>left)continue;
-        line(a-4,b-1,6,-3,'#e79c50',3);line(a-4,b-2,6,-3,cream,2);
-        line(a-1,b-3,1,1,'#f6c580');
+        rect(a-2,b-4,6,5,'#a6581c');rect(a-2,b-3,5,4,'#ffe5a0');
+        rect(a-2,b-4,5,3,'#e29337');rect(a-2,b-4,4,1,'#ffcb60');
+        rect(a,b-3,2,1,'#cb671b');rect(a-1,b-1,2,1,cream);
       }
-      pepper(-11,1,1);pepper(2,2,1);pepper(0,-4,-1);
-      onion(-3,0);onion(-1,-2);onion(8,-2);
     }
     if(dish==='chicken'){
       if(left)oval(0,0,4+3*left,left+1,'#9c3820');
@@ -97,6 +119,13 @@ const Poses=(()=>{
     c.restore();
   }
   function thumbnail(canvas,dish){food(pen(canvas,40,26),20,13,dish,3);}
+  function coconut({oval,line,rect},x,y){
+    oval(x,y,8,8,'#84472c');oval(x,y,7,7,'#dbac6e');
+    oval(x-1,y-1,6,6,'#ffebc1');oval(x-3,y-2,3,4,'#fffbe6');
+    oval(x,y-6,5,2,'#fffbe6');rect(x-1,y-7,3,2,'#965c34');
+    line(x,y-7,-6,-10,'#7c4227',2);line(x,y-7,-6,-10,'#ffca86');
+  }
+  function drinkIcon(canvas){coconut(pen(canvas,22,28),11,18);}
   const face=document.createElement('canvas');
   function mascot(c,id){
     const [rim,,,,cream]=Visitor.styles[id].palette;
@@ -158,25 +187,30 @@ const Poses=(()=>{
       rect(36+i*12,62,.6,.8,'#ebac55');
     }
   }
-  function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false,pastry){
+  function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false,pastry,held,sip){
     const p=pen(canvas,96,76,5),{c,rect,oval,line,heart}=p;
     const {body,arm}=mascot(c,id);
     const white=Visitor.styles[id].palette[4];
+    const lift=Math.min(1,Math.sin(sip*Math.PI)*1.5);
     const eating=bite>0,finished=left===0, sway=Math.floor(t/660)%2;
     const reach=eating?Math.round(Math.sin(Math.PI*bite)*14):0;
     // The upper body ends at the far edge of the tabletop.
     oval(48,50,12,4,'#9d532e36');
     body(48,45,8.5,10);
     rect(37,51,23,6,'#ffd3a8');rect(37,51,23,1,'#df8b60');
-    Visitor.draw(face,id,'down',0,finished||t%3700>3540,reach>10?'bite':'sit');
+    Visitor.draw(face,id,'down',0,finished||t%3700>3540,reach>10||lift>.8?'bite':'sit');
     c.drawImage(face,30,13+sway+(reach>8?2:0),36,32);
     body(55,51,3.3,2.65);
-    if(dish==='cake'||(!dish&&!pastry.hidden))napoleon(p,pastry,left,bite);
-    else if(dish){
-      food(p,48,59,dish,left);
-      if(!pastry.hidden&&pastry.naturalWidth){
+    const serving=dish||held;
+    if(serving==='cake')napoleon(p,pastry,left,bite);
+    else if(serving)food(p,48,59,serving,left);
+    if(dish&&held&&held!==dish){
+      if(held==='cake'&&pastry.naturalWidth){
         oval(21,56,10,3,dark);oval(21,55,10,3,cream);
         c.drawImage(pastry,11,50,20,7);
+      }else if(held==='toast'){
+        c.save();c.translate(20,54);c.scale(.53,.53);
+        food(p,0,0,'toast',3);c.restore();
       }
     }
     if(extraSetting)for(const x of [18,67]){
@@ -197,12 +231,17 @@ const Poses=(()=>{
       oval(hx+6,hy+4,3,2,'#71566c');oval(hx+6,hy+3,3,1,'#c7e1ee');
       if(reach>1){
         oval(hx+6,hy+2,2,1,dish==='chicken'?gold:cream);
-        rect(hx+6,hy+1,2,1,dish==='wontons'?green:red);
+        rect(hx+6,hy+1,2,1,dish==='noodles'?green:dish==='toast'?gold:red);
       }
     }
     body(hx,hy,2.8,2.8);
     oval(73,58,8,2,'#9351265e');
-    if(drink==='coffee'){
+    if(drink==='coconut'){
+      const x=74-Math.round(20*lift),y=51+Math.round(4*lift);
+      if(lift)arm(55,46,x+8,y+7,x+6,y+2);
+      coconut(p,x,y);
+      if(lift)body(x+6,y+2,2.7,2.8);
+    }else if(drink==='coffee'){
       oval(77,53,4,4,dark);oval(77,53,3,3,cream);oval(77,53,2,2,'#d29965');
       oval(72,54,5,5,dark);rect(67,50,11,5,dark);
       oval(72,54,4,4,'#b9daca');rect(68,50,9,5,'#b9daca');
@@ -215,8 +254,8 @@ const Poses=(()=>{
       if(drink==='juice'){oval(77,47,3,3,'#f07e2c');oval(77,47,2,2,'#ffde69');}
       line(74,51,-2,-9,'#d76c65');rect(70,42,3,1,'#d76c65');
     }
-    if(finished||reach>10)heart(65,24-sway,'#ef4e64');
+    if(finished||reach>10||lift>.7)heart(65,24-sway,'#ef4e64');
     if(finished)heart(30,18+sway,'#ff864e');
   }
-  return {recline,seated,thumbnail};
+  return {recline,seated,thumbnail,drinkIcon};
 })();

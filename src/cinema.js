@@ -81,6 +81,7 @@ const Cinema=(()=>{
     }
     fans.onclick=()=>cheer(wave===1?2:1);
     function buttons(label,click,other='',second=null){
+      primary.hidden=!label;
       primary.textContent=label;primary.onclick=click;
       extra.hidden=!other;extra.textContent=other;extra.onclick=second;
     }
@@ -104,6 +105,10 @@ const Cinema=(()=>{
       else buttons('回她一颗心',()=>{stop();done('heart');},'再看一遍',()=>start('first',0));
     }
     function prompt(){
+      if(id==='ai-ni'){
+        buttons(phase==='end'?finish:'',leave,'挥一挥',fans.onclick);
+        return;
+      }
       if(phase==='fist')buttons('和瑶瑶碰个拳',bump);
       else if(phase==='snow-note')snowPage();
       else if(phase==='question')buttons('当然满意！',answer);
@@ -136,7 +141,7 @@ const Cinema=(()=>{
     function play(){
       video.controls=phase!=='bumped';
       video.play().catch(error=>{
-        if(!ended&&!video.error&&error.name!=='AbortError')buttons('点击播放　▶',play);
+        if(id!=='ai-ni'&&!ended&&!video.error&&error.name!=='AbortError')buttons('点击播放　▶',play);
       });
     }
     // The heart follows the original gesture, including the playful take-back.
@@ -220,7 +225,7 @@ const Cinema=(()=>{
         if(phase==='fist')return;
         phase='snow-note';touch.hidden=true;video.controls=false;snowPage();return;
       }
-      phase='end';video.controls=false;
+      phase='end';video.controls=id==='ai-ni';
       if(gift){moveHeart(video.duration);say('我','我终于知道，为什么每看一遍，都想点一下红心了。',0);}
       else if(pair)say('104光年','进度条又走到了头。这一次，旁边也有人在笑。');
       else say('我','曲子停了，脚尖还在打着拍子。琴凳下好像藏着什么。');

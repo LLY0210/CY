@@ -161,6 +161,20 @@ async function activities(page){
   await text('#header .brand','104光年');
   await tap('#knock-door');
   await tap('#dream-exit');
+  await page.waitForFunction(()=>document.querySelector('#home-tv').currentTime>0);
+  assert(await get('#home-tv').evaluate(v=>v.muted&&!v.paused));
+  await tap('#to-bed');
+  await page.waitForURL('**#bedroom');
+  await get('#sleepy-cat').waitFor();
+  assert(await get('#home-tv').evaluate(v=>v.paused));
+  await audit(page);await shot('bedroom');
+  await tap('[data-place=bed]');
+  await get('#tumbler').waitFor();
+  await get('#tumbler').waitFor({state:'hidden'});
+  await text('#room-note','跑掉了');
+  assert(!await get('#sleepy-cat').isVisible());
+  await tap('#switch-room');
+  await page.waitForURL('**#room');
   await tap('#room-guide');
   await get('#guide-daily button').filter({hasText:'躺下'}).tap();
   await page.waitForURL('**#sofa');
@@ -254,11 +268,20 @@ async function activities(page){
   await tap('#recipe-book [data-close]');
   assert(page.url().endsWith('#meal'));
   await audit(page);
-  const menu=['麻婆豆腐','抄手','水煮鱼','辣子鸡'];
+  const menu=['红烧豆腐','酥肉面条','红烧鲈鱼','辣子鸡'];
   assert.deepEqual(await get('#dishes button').allTextContents(),menu);
   const pictures=await get('#dishes canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
   assert.equal(new Set(pictures).size,menu.length);
   await shot('menu');
+  await tap('#order-toast');
+  await text('#table-title','蛋奶烤吐司');
+  await tap('#take-bite');
+  await tap('#sip');
+  await text('#table-title','1 / 3');
+  assert(!await get('#cake-memory').isVisible());
+  await tap('#take-bite');await tap('#take-bite');
+  await text('#new-meal','再来一份');
+  await tap('#new-meal');
   for(const [i,name] of menu.entries()){
     await page.getByRole('button',{name,exact:true}).tap();
     if(!i){await audit(page);await shot('meal');}

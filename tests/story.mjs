@@ -22,7 +22,14 @@ export async function checkStory(browser,file){
       const opening={'ai-ni':'那两个音符响起来的时候',snow:'十二秒，我按下播放',heart:'按下红心','ten-seconds':'准备好了吗'};
       await text('#cinema-line',opening[id]);
       assert(await video.evaluate(v=>v.paused));
-      await press('#cinema-main');
+      if(id==='ai-ni'){
+        assert(!await get('#cinema-main').isVisible());
+        assert(await video.evaluate(v=>v.controls));
+        await video.evaluate(v=>v.play());
+        await video.evaluate(v=>v.pause());
+        assert(!await get('#cinema-main').isVisible());
+        await video.evaluate(v=>v.play());
+      }else await press('#cinema-main');
       await page.waitForFunction(()=>!document.querySelector('#cinema video').paused);
     }
     const seek=t=>video.evaluate((v,t)=>{v.currentTime=t;},t);
@@ -144,9 +151,11 @@ export async function checkStory(browser,file){
     for(const [name,id,line] of [['岳绮罗','yql','红斗篷'],['白晓荷','bxh','无框眼镜'],['李意迟','lyc','爆米花']]){
       await text('#dream-text',line);await checkPhoto(name,id);
       if(id==='yql'){
+        const [forward,back]=await get('#dream-actions button').evaluateAll(nodes=>nodes.map(b=>b.getBoundingClientRect()));
+        assert(forward.y>back.y||forward.x>back.x,'下一页应在上一页的右边或下一行');
         await get('#dream-actions button').nth(1).click();
         await text('#story-photo span','霍锦年');
-        await get('#dream-actions button').nth(1).click();
+        await press('#dream-actions button:first-child');
         await press('#dream-exit');await next();await text('#dream-text',line);
         await audit();
       }
@@ -283,9 +292,9 @@ export async function checkStory(browser,file){
     await get('#dishes button').nth(mobile?1:3).click();
     for(let i=0;i<3;i++){
       await press('#take-bite');
-      if(!i){await text('#dream-text',mobile?'一、二、三':'第一筷子');await shot('meal');}
+      if(!i){await text('#dream-text',mobile?'先咬一块酥肉':'第一筷子');await shot('meal');}
       if(i<2){await finish();continue;}
-      await text('#meal-finish',mobile?'最后一只抄手也吃完啦':'只剩辣椒啦');
+      await text('#meal-finish',mobile?'最后一根面条也吃完啦':'只剩辣椒啦');
       await next();await text('#dream-text','两双筷子');await next();await next();await next();
       await text('#dream-text',mobile?'什么都没拍着的录像':'桌上多出来的那双筷子');
       await text('#dream-voice','三餐按时吃饭奖');await shot('meal-prize');

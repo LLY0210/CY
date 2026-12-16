@@ -225,13 +225,14 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     return state.film&&state.dinner?'letters':state.film?'dining':'brands';
   }
   function target(){
+    if(area==='bedroom')return 'back';
     if(area==='dining')return state.music&&!state.dinner?'meal':'room';
     if(!state.rabbit)return 'about';
     if(!state.first)return 'works';
     if(!state.music)return 'stage';
     return returning();
   }
-  const labels={coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
+  const labels={back:'回客厅',bedroom:'去卧室',bed:'滚两圈',coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
   function update(){
     const goal=target(),count=completed();
     $('.visitor-tag span').textContent=state.identity?nickname():'？？？';
@@ -310,6 +311,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       options:[['▶  播放录音',listen]]});
   }
   function begin(nextArea){
+    if(nextArea==='bedroom'&&!state.awake){navigate('story',true);return;}
     if(nextArea==='dining'&&!state.music){navigate('story',true);return;}
     if(!state.date){
       const today=new Date();
@@ -378,7 +380,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     }
     function front(revisit=false){
       const options=[['查阅档案',look]];
-      if(revisit)options.push(['往后翻',()=>turn(1)]);
+      if(revisit)options.unshift(['往后翻',()=>turn(1)]);
       show({title:albumTitle,prop:'photo',photo:0,who:'红相册',words:'相册第一页夹着一份泛黄的《九门档案登记表》。右上角贴着一张证件照。',options});
     }
     front();
@@ -443,8 +445,9 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   const reactions={
     cake:['咔嚓。刚咬下去，脑子里就蹦出她吃拿破仑的那张表情包。','她也是这样，捏着一角，张大嘴巴咬了一口。','最后一口了。盘子里的酥皮屑也要捡起来吃掉。'],
     tofu:['嘶，烫！','上回也是急着回去看她，烫到了舌头。','这回慢慢吃。反正我会倒回去看。'],
-    wontons:['一、二、三……','怎么每次数到最后，都觉得碗里应该还有一只？','啊，藏在勺子底下！'],
-    fish:['这片鱼好嫩。','等等，我是不是把花椒也咬了？','舌头麻了。还能喊她名字吗？瑶、瑶……嗯，能！'],
+    noodles:['先咬一块酥肉。咔嚓！','咦，泡在汤里的那一半，软乎乎的。','吸溜——最后一根面条也跑进肚子里啦。'],
+    fish:['红烧鲈鱼，先夹一小块鱼肚。','蘸一蘸盘底的汤汁。嗯，鱼肉好嫩。','这边的鱼刺，我都挑干净啦。'],
+    toast:['刚出炉的吐司，边边烤得金黄金黄的。','小勺子往下一挖，里面软得像布丁。','还想再来一口……咦，已经见底啦？'],
     chicken:['第一筷子，辣椒。','第二筷子，还是辣椒。鸡呢？','找到了！这块最大的，留给……']
   };
   function dinner(){
@@ -538,6 +541,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   }
   function greet(){guest=true;doorway();}
   function visit(id,replay=false){
+    if(id==='bedroom'||id==='back'){navigate(id==='back'?'story':'story-bedroom',true);return;}
     if(id==='dining'||id==='room'){
       if(!state.music&&id==='dining'){hint('餐厅里传来香味。还是先找找客厅里留下的线索吧。');return;}
       navigate(id==='dining'?'story-dining':'story',true);return;

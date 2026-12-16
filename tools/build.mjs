@@ -59,7 +59,10 @@ function unpack(data,properties) {
 }
 
 function cssFile(path) {
-  const css=text(path).replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
+  // The file embeds the full room artwork, so no network fallback is needed.
+  const css=text(path).replace(/^#lounge \{ --(?:door|room|dining|bedroom)-preview:url\(.+$/gm,'')
+    .replace(/,\s*var\(--(?:door|room|dining|bedroom)-preview\)/g,'')
+    .replace(/url\("(\.\.\/assets\/.+?)"\)/g,(_,src)=>{
     const resolved=posix.normalize(posix.join(posix.dirname(path),src));
     if (extname(resolved)==='.woff2' || resolved.startsWith('assets/room/')) return 'url("'+dataUri(resolved)+'")';
     assert(payload[resolved],'Not in manifest: '+resolved);

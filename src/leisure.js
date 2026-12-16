@@ -4,12 +4,12 @@ const Leisure=(()=>{
   const lounge=$('#lounge'), viewport=$('#room-viewport'), world=$('#apartment');
   const actor=$('#activity-actor'), exit=$('#stand-up'), phone=$('#pocket'), table=$('#table-menu');
   const dishes=[
-    {name:'麻婆豆腐',id:'tofu',done:'麻婆豆腐，拌饭刚刚好！'},
-    {name:'抄手',id:'wontons',done:'最后一只抄手也吃完啦！'},
-    {name:'水煮鱼',id:'fish',done:'水煮鱼，鱼片好嫩！'},
+    {name:'红烧豆腐',id:'tofu',done:'红烧豆腐，拌饭刚刚好！'},
+    {name:'酥肉面条',id:'noodles',done:'酥肉面条，最后一根面条也吃完啦！'},
+    {name:'红烧鲈鱼',id:'fish',done:'红烧鲈鱼，鱼肉好嫩！'},
     {name:'辣子鸡',id:'chicken',done:'辣子鸡，只剩辣椒啦！'}
   ];
-  let mode='',avatar=0,paintTimer,tapUntil=0,drink='water';
+  let mode='',avatar=0,paintTimer,tapUntil=0,drink='coconut';
   let scene=null;
   const phoneTime=()=>{$('.phone-bar time').textContent=new Date().toTimeString().slice(0,5);};
 
@@ -20,12 +20,12 @@ const Leisure=(()=>{
     const W=world.clientWidth,H=world.clientHeight;
     if(!mode||!w||!h)return;
     const stacked=w<=h,sofa=mode==='sofa';
-    const scale=sofa?(stacked?Math.min(1.7,w/W*5.2):2.02):(stacked?Math.min(1.65,w/W*4.25):1.9);
+    const scale=sofa?(stacked?2.54:2.02):(stacked?Math.min(1.65,w/W*4.25):1.9);
     const zoom=Math.max(scale,1.05);
-    const focusX=sofa?220:768, focusY=sofa?449:368;
-    const compact=!!scene&&!stacked&&h<=530;
+    const focusX=sofa?321:768, focusY=sofa?706:420;
+    const compact=(!sofa||!!scene)&&!stacked&&h<=530;
     const destX=compact ? .205 : sofa&&!stacked ? .28 : .5;
-    const destY=sofa ? (scene?.rest ? .36 : stacked ? .235 : .48) : .34;
+    const destY=sofa ? (scene?.rest ? .36 : stacked ? .235 : .48) : stacked||h<750 ? .268 : .315;
     const offset=(v,s,origin,center)=>Math.min(0,Math.max(v-s*zoom,v*center-s*zoom*origin))-Math.max(0,(v-s)/2);
     const x=offset(w,W,focusX/1536,destX),y=offset(h,H,focusY/1024,compact ? .4 : destY);
     viewport.scrollLeft=0;
@@ -35,7 +35,7 @@ const Leisure=(()=>{
     if(!mode)return;
     const t=reduced.matches?0:performance.now();
     if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil,scene?.sleeping);
-    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene,carried);
+    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene,$('#napoleon'),held,sipping?(reduced.matches ? .5 : Math.min(1,(t-sipStart)/1000)):0);
   }
   function open(activity,id,options=null){
     mode=activity;avatar=id;scene=options;
@@ -60,7 +60,8 @@ const Leisure=(()=>{
   function close(){
     if(!mode)return;
     memory.hidden=true;
-    clearInterval(paintTimer);clearTimeout(chewing);chewing=0;
+    clearInterval(paintTimer);clearTimeout(chewing);chewing=0;resetSip();
+    if(mode==='meal')drink='coconut';
     mode='';tapUntil=0;scene=null;
     exit.hidden=actor.hidden=phone.hidden=table.hidden=true;
     delete lounge.dataset.activity;
@@ -71,7 +72,7 @@ const Leisure=(()=>{
   // A round of pairs survives putting the phone away. Re-dealing cancels
   // the previous turn's pending flip so it can't change the new cards.
   const cards=$('#tiles'), score=$('#pair-status');
-  const cardDishes=dishes.filter(d=>d.id==='wontons'||d.id==='chicken');
+  const cardDishes=dishes.filter(d=>d.id==='noodles'||d.id==='chicken');
   const names=[...Visitor.styles,...cardDishes].map(item=>item.name);
   let first=null,flipTimer,moves=0,pairs=0;
   function showCard(button,show){
@@ -157,20 +158,44 @@ const Leisure=(()=>{
   const choice=$('#dishes'),title=$('#table-title'),biteButton=$('#take-bite'),again=$('#new-meal');
   const recipes=$('#table-recipes');
   recipes.onclick=()=>RecipeBook.show();
-  const dessert=$('#order-cake'),memory=$('#cake-memory');
+  const dessert=$('#order-cake').parentElement,memory=$('#cake-memory');
   const cake={name:'香草拿破仑',id:'cake',done:'最后一点酥皮也吃掉啦！'};
+  const toast={name:'蛋奶烤吐司',id:'toast',done:'蛋奶烤吐司，连小面包屑都吃光了！'};
+  const toastPic=$('#order-toast canvas');
+  Poses.thumbnail(toastPic,'toast');
+  const sipButton=$('#sip'),sipText=$('#sip span');
+  Poses.drinkIcon($('#sip canvas'));
+  let sipping=0,sipStart=0,held='';
+  function resetSip(){
+    clearTimeout(sipping);sipping=0;
+    sipButton.disabled=false;sipText.textContent='喝椰子';
+  }
+  sipButton.onclick=()=>{
+    if(sipping||chewing)return;
+    drink='coconut';sipStart=performance.now();
+    sipText.textContent='咕噜咕噜';sipButton.disabled=biteButton.disabled=recipes.disabled=true;
+    sipping=setTimeout(()=>{
+      resetSip();biteButton.disabled=recipes.disabled=false;paint();
+      sipButton.focus({preventScroll:true});
+    },1020);
+    paint();
+  };
   const carried=$('#napoleon').cloneNode();
   carried.removeAttribute('id');
   carried.hidden=true;
   $('#visitor').append(carried);
   carried.onload=paint;
-  function takeCake(){carried.hidden=false;}
-  function clearCake(){carried.hidden=true;}
+  function takeDessert(id){
+    held=id;
+    carried.src=id==='toast'?toastPic.toDataURL():$('#napoleon').src;
+    carried.hidden=false;
+  }
+  function clearDessert(){carried.hidden=true;held='';}
   let dish=null,left=3,chewing=0,biteStart=0;
   function menu(){
     clearTimeout(chewing);chewing=0;dish=null;left=3;
-    memory.hidden=true;dessert.hidden=false;
-    title.textContent=carried.hidden?'今天吃点什么？':'拿破仑上桌啦，先吃哪样？';
+    resetSip();memory.hidden=true;dessert.hidden=false;sipButton.hidden=true;
+    title.textContent=carried.hidden?'今天吃点什么？':(held==='toast'?toast.name:'拿破仑')+'上桌啦！';
     choice.hidden=false;$('#eating').hidden=true;
     recipes.disabled=false;
     paint();
@@ -180,17 +205,18 @@ const Leisure=(()=>{
     title.textContent=left?dish.name+'　'+count+' / 3':dish.done;
     $('#bites').textContent='♥'.repeat(count)+'♡'.repeat(left);
     biteButton.hidden=!left;
-    biteButton.disabled=!!chewing;
+    biteButton.disabled=sipButton.disabled=!!chewing;
     recipes.disabled=!!chewing;
     again.textContent=left?'换一道':'再来一份';
     paint();
   }
   function serve(item){
-    dish=item;left=3;
+    dish=item;left=3;sipButton.hidden=false;
     dessert.hidden=choice.hidden=true;$('#eating').hidden=false;
     plate();biteButton.focus({preventScroll:true});
   }
-  dessert.onclick=()=>serve(cake);
+  $('#order-cake').onclick=()=>serve(cake);
+  $('#order-toast').onclick=()=>serve(toast);
   dishes.forEach(item=>{
     const button=document.createElement('button'),pic=document.createElement('canvas');
     Poses.thumbnail(pic,item.id);
@@ -199,18 +225,18 @@ const Leisure=(()=>{
     button.onclick=()=>serve(item);
   });
   function takeBite(){
-    if(chewing||dish===null||!left)return;
+    if(chewing||sipping||dish===null||!left)return;
     if(dish===cake)memory.hidden=false;
     function finish(){
       chewing=0;left--;
-      if(dish===cake&&!left)clearCake();
+      if(dish.id===held&&!left)clearDessert();
       plate();
       (left?biteButton:again).focus({preventScroll:true});
       scene?.onBite?.(dish,3-left);
     }
     if(reduced.matches){finish();return;}
     biteStart=performance.now();
-    biteButton.disabled=recipes.disabled=true;
+    sipButton.disabled=biteButton.disabled=recipes.disabled=true;
     chewing=setTimeout(finish,670);
     paint();
   }
@@ -227,5 +253,5 @@ const Leisure=(()=>{
     app.hidden=!toArcade&&!$('#album-app').hidden;
     (toArcade?$('#memory-round'):phone).append(app);
   }
-  return {open,close,frameView,paint,movePairs,takeCake,clearCake,get hasCake(){return !carried.hidden;},setDrink(value){drink=value;}};
+  return {open,close,frameView,paint,movePairs,takeDessert,clearDessert,get heldDessert(){return held;},setDrink(value){drink=value;}};
 })();
