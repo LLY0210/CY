@@ -59,6 +59,17 @@
       (it.note?'<p class="item-note">'+esc(it.note)+'</p>':'')+
       (when?'<a class="text-link related-date" href="#calendar">查看当天行程 '+icon('right')+'</a>':''),
       'item-detail');
+    if (it.sec==='works' && it.title==='《九门》') {
+      const portrait=$('#story-photo [data-frame="portrait"]').cloneNode();
+      portrait.hidden=false;
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='detail-role';
+      button.setAttribute('aria-label','放大霍锦年剧照');
+      button.append(portrait);
+      button.onclick=()=>gallery([{image:portrait,title:portrait.dataset.caption}]);
+      $('#detail-title',detail).before(button);
+    }
     const jump = $('.related-date',detail);
     if (jump) jump.onclick=event=>{
       event.preventDefault();

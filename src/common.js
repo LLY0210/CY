@@ -143,7 +143,8 @@ const Site = (() => {
     } else {
       const img = new Image();
       img.src = it.image ? it.image.src : asset(it.src);
-      img.alt = it.title;
+      img.alt = it.image?.alt || it.title;
+      if (it.image?.dataset.frame) img.dataset.frame = it.image.dataset.frame;
       img.draggable = false;
       box.replaceChildren(img);
       // Keep the full-size WebP visible while the online gallery fetches the original.

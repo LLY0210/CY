@@ -8,23 +8,23 @@ const Cinema=(()=>{
   const primary=$('#cinema-main'),extra=$('#cinema-extra'),heart=$('#flying-heart'),audio=$('#audio');
   const clips={
     'ai-ni':['第三章 · 《爱你》','舞台视频　微博 @江江要开心-_','那两个音符响起来的时候，我好像又回到了台下。'],
-    snow:['第四章 · 第二场雪','','相机里有一段十二秒的录像，叫「补给七仔的初雪」。'],
-    heart:['第四章 · 送给七仔的心','','按下红心，相机里多了一段录像。她手里拿着什么？'],
-    'ten-seconds':['终章 · 陪我倒回去十秒','','你说的也是她转过身来笑的那一下？来，坐我旁边。']
+    snow:['第四章 · 第二场雪','','就是这段了。十二秒，我按下播放。'],
+    heart:['第五章 · 送给七仔的心','','按下红心，相机里多了一段录像。她手里拿着什么？'],
+    'ten-seconds':['终章 · 陪我倒回去十秒','','就是她转过身来笑的那一下。准备好了吗？']
   };
   const has=id=>id==='screenings'||Object.hasOwn(clips,id);
   const smile=25.77,fist=11.2;
   const snowIntro=[
     ['我','初雪那天，我刷了好多次手机。好想看瑶瑶拍雪啊。'],
     ['我','一直没等到。那时候我还偷偷想过，她是不是没那么在意我们呀？'],
-    ['相机','收藏夹里还有一段十二秒的录像。文件名叫「补给七仔的初雪」。'],
+    ['相机','收藏夹里还有一段十二秒的录像，是她拍给七仔看的雪。'],
     ['我','咦？这天……已经是第二次下雪了。']
   ];
   const snowNotes=[
     '碰！……等一下，你的手怎么都冻紫了呀。',
-    '我那天光顾着等了。可我们想看什么，她哪能样样都知道呀？',
-    '后来她知道七仔想看。你看，雪又下了，她就跑去给我们拍了。',
-    '下次想看什么，我就大大方方告诉她。也不再因为一次没等到，就怀疑她对我们的喜欢了。',
+    '那天我光顾着等，还以为她没想起我们。',
+    '可雪一下，她就跑出去拍给我们看了。不为补什么，就是想分享给我们。',
+    '看到好看的东西，她第一个想到的是七仔。我不用再一次次去猜了。',
     '瑶瑶，雪我收到啦。快把手揣回兜里！'
   ];
   let cleanup;
@@ -124,9 +124,9 @@ const Cinema=(()=>{
       video.controls=true;heart.hidden=true;
       video.currentTime=time;
       if(pair){
-        if(next==='rewind')say('来客','哎，倒多了。');
+        if(next==='rewind')say('访客','哎，倒多了。');
         else if(next==='all')say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
-        else say('来客','嘘……就快到她转身的地方啦。');
+        else say('访客','嘘……就快到她转身的地方啦。');
       }else if(!solo)say('我','瑶瑶！这次，我也要跟着台下一起挥。');
       play();
     }
@@ -164,7 +164,7 @@ const Cinema=(()=>{
           // A direct replay includes the context normally shown by the camera.
           const line=t<3.6?0:t<8?1:3;
           say(...snowIntro[line],line===1?3:avatar);
-        }else say('我','这是瑶瑶补给七仔的初雪。',avatar);
+        }else say('我','这是瑶瑶拍给七仔看的雪。',avatar);
       }else if(gift){
         moveHeart(t);
         if(phase==='reply'||phase==='end')return;
@@ -183,7 +183,7 @@ const Cinema=(()=>{
         if((phase==='first'||phase==='rewind')&&t>=smile){
           if(phase==='first'){
             hold('smile',smile);
-            say('来客','就是这里！她刚刚是不是朝这边笑了？快，倒回去十秒！');
+            say('访客','就是这里！她刚刚是不是朝这边笑了？快，倒回去十秒！');
           }else{
             hold('together',smile);say('两个人','……要不，从头看吧？');
           }
@@ -219,7 +219,7 @@ const Cinema=(()=>{
       }
       phase='end';video.controls=false;
       if(gift){moveHeart(video.duration);say('我','我终于知道，为什么每看一遍，都想点一下红心了。',0);}
-      else if(pair)say('104光年','去年许的愿，今年有人敲门来答了。');
+      else if(pair)say('104光年','进度条又走到了头。这一次，旁边也有人在笑。');
       else say('我','曲子停了，脚尖还在打着拍子。琴凳下好像藏着什么。');
       cheer(2);prompt();
     };

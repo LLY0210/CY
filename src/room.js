@@ -129,7 +129,7 @@
   function note(text) {
     clearTimeout(timer);
     $('#room-note').textContent=text;
-    timer=setTimeout(()=>$('#room-note').textContent='',2250);
+    timer=setTimeout(()=>$('#room-note').textContent='',Math.max(2250,text.length*145));
   }
 
   // Free floor, excluding the sofas, coffee table, pouf and plants.
@@ -209,6 +209,11 @@
   function enter(place){
     stop();
     if(place.id==='coffee'||place.id==='juice'){
+      if(story.active){
+        Leisure.setDrink(place.id==='juice'?'cake':'coffee');
+        note(place.id==='juice'?'冰箱里还有一块拿破仑。拿好啦，去餐桌吃饭吧！':'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！');
+        return;
+      }
       Leisure.setDrink(place.id);
       note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
       return;

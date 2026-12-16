@@ -176,7 +176,14 @@ const Poses=(()=>{
     }
     body(hx,hy,2.8,2.8);
     oval(73,58,8,2,'#9351265e');
-    if(drink==='coffee'){
+    if(drink==='cake'&&extraSetting){
+      oval(73,57,9,3,dark);oval(73,56,8,2,cream);
+      rect(66,47,14,10,dark);
+      for(const y of [48,51,54]){
+        rect(67,y,12,2,'#d38738');rect(67,y+1,12,1,cream);
+      }
+      rect(67,48,12,1,white);rect(70,45,5,3,red);rect(72,44,3,1,green);
+    }else if(drink==='coffee'){
       oval(77,53,4,4,dark);oval(77,53,3,3,cream);oval(77,53,2,2,'#d29965');
       oval(72,54,5,5,dark);rect(67,50,11,5,dark);
       oval(72,54,4,4,'#b9daca');rect(68,50,9,5,'#b9daca');

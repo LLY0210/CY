@@ -17,25 +17,25 @@
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css?v=4">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=4">
+  <link rel="stylesheet" href="src/story.css?v=5">
   <link rel="stylesheet" href="src/cinema.css?v=2">
   <script defer src="data/archive.js"></script>
-  <script defer src="src/common.js?v=3"></script>
+  <script defer src="src/common.js?v=4"></script>
   <script defer src="src/cover.js?v=3"></script>
   <script defer src="src/dew.js"></script>
   <script defer src="src/panorama.js"></script>
-  <script defer src="src/archive.js"></script>
+  <script defer src="src/archive.js?v=2"></script>
   <script defer src="src/calendar.js"></script>
   <script defer src="src/letters.js"></script>
   <script defer src="src/search.js"></script>
   <script defer src="src/visitor.js?v=4"></script>
-  <script defer src="src/poses.js?v=4"></script>
+  <script defer src="src/poses.js?v=5"></script>
   <script defer src="src/leisure.js?v=3"></script>
   <script defer src="src/mementos.js?v=2"></script>
   <script defer src="src/cheer.js"></script>
-  <script defer src="src/cinema.js?v=2"></script>
-  <script defer src="src/story.js?v=5"></script>
-  <script defer src="src/room.js?v=7"></script>
+  <script defer src="src/cinema.js?v=3"></script>
+  <script defer src="src/story.js?v=6"></script>
+  <script defer src="src/room.js?v=8"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/arcade.js?v=4"></script>
 </head>
@@ -468,9 +468,16 @@
       </div>
       <button id="cheer-prop" type="button" hidden><canvas width="720" height="520" aria-hidden="true"></canvas></button>
       <div id="album-page" hidden>
+        <button id="story-photo" type="button" aria-label="放大照片" hidden>
+          <img src="assets/room/role-hjn.webp" loading="lazy" data-caption="《九门》 · 霍锦年" alt="霍锦年身着黑色旗袍，端坐在绿色扶手椅上" data-frame="portrait" hidden>
+          <img src="assets/room/role-yql.webp" loading="lazy" data-caption="《无心法师》 · 岳绮罗" alt="红斗篷下的岳绮罗闭着眼，指尖燃起火光" data-wide hidden>
+          <img src="assets/room/role-bxh.webp" loading="lazy" data-caption="《玫瑰的故事》 · 白晓荷" alt="戴无框眼镜的白晓荷在实验室里看电脑" data-wide hidden>
+          <img src="assets/room/role-lyc.webp" loading="lazy" data-caption="《灼华录》 · 李意迟" alt="李意迟穿着浅蓝衣裙，站在爆米花摊旁" hidden>
+          <span></span>
+        </button>
         <button id="album-print" type="button" aria-label="放大查阅霍锦年的九门档案登记表">
           <span aria-hidden="true">霍锦年</span>
-          <img src="assets/room/huo-jinnian.jpg" loading="lazy" alt="九门档案登记表，注明本名霍锦年，右上角附有证件照">
+          <img src="assets/room/huo-register.webp" loading="lazy" alt="九门档案登记表，注明本名霍锦年，右上角附有证件照">
         </button>
       </div>
       <div id="dream-letter" hidden></div>
@@ -490,7 +497,7 @@
       <h3>想重温哪一段？</h3>
       <button data-clip="ai-ni"><small>第三章</small>《爱你》舞台<time>03:54</time></button>
       <button data-clip="snow"><small>第四章</small>第二场雪<time>00:12</time></button>
-      <button data-clip="heart"><small>第四章</small>送给七仔的心<time>00:34</time></button>
+      <button data-clip="heart"><small>第五章</small>送给七仔的心<time>00:34</time></button>
       <button data-clip="ten-seconds"><small>终章</small>陪我倒回去十秒<time>00:30</time></button>
     </div>
     <div id="screening" hidden>

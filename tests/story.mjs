@@ -46,8 +46,13 @@ export async function checkStory(browser,file){
     await shot('awake');await audit();
     assert(await get('#activity-actor').isVisible());
     assert(!await get('#pocket').isVisible());
+    const today=await page.evaluate(()=>{const d=new Date();return (d.getMonth()+1)+' 月 '+d.getDate()+' 日';});
+    await next();await next();await next();
+    await text('#dream-heading',today);await next();await text('#dream-text',today);
     await finish();
     await text('.visitor-tag span','？？？');
+    await press('[data-place=calendar]');await text('#dream-text',today);
+    await get('#dream-actions button').last().click();
     await text('#memory-book','0 / 5');
     await audit();
     await press('[data-place=letters]');
@@ -56,6 +61,29 @@ export async function checkStory(browser,file){
     await clue();await text('#dream-text','兔子');await finish();
     await text('#next-clue','红相册');await clue();
     await text('#dream-heading','第二章 · 九门档案');
+    const photo='#story-photo img:not([hidden])';
+    async function checkPhoto(name,id){
+      await helpers(page).decode(photo);
+      await text('#story-photo span',name);
+      const bounds=await get(photo).boundingBox(),panel=await get('#dream-panel').boundingBox();
+      assert(bounds.height>100&&bounds.y+bounds.height<panel.y);
+      await shot(id);
+      await press('#story-photo');
+      await helpers(page).decode('#viewer img');
+      await text('#viewer .view-caption',name);
+      if(id==='hjn'){
+        const checkFrame=async()=>{
+          const img=get('#viewer img');
+          const frame=await img.boundingBox();
+          assert(frame.height/frame.width<1.46);
+          assert.equal(await img.evaluate(el=>getComputedStyle(el).objectFit),'cover');
+        };
+        await checkFrame();await shot('hjn-large');
+        await press('#viewer .magnify');await checkFrame();
+      }
+      await press('#viewer .close');
+    }
+    await checkPhoto('霍锦年','hjn');
     await text('#dream-actions','查阅档案');await next();
     await text('#dream-text','霍锦年');
     const record=get('#album-print');
@@ -86,7 +114,23 @@ export async function checkStory(browser,file){
     await next();await next();await next();
     await text('#dream-letter','《九门》 · 霍锦年');
     await press('#dream-actions button:last-child');
-    assert(await record.isVisible());await finish();
+    assert(await record.isVisible());await next();await next();await next();
+    await text('#dream-text','像不像她');await next();
+    await text('#dream-text','还有好几页');await next();
+    for(const [name,id,line] of [['岳绮罗','yql','红斗篷'],['白晓荷','bxh','无框眼镜'],['李意迟','lyc','爆米花']]){
+      await text('#dream-text',line);await checkPhoto(name,id);
+      if(id==='yql'){
+        await get('#dream-actions button').nth(1).click();
+        await text('#story-photo span','霍锦年');
+        await get('#dream-actions button').nth(1).click();
+        await press('#dream-exit');await next();await text('#dream-text',line);
+        await audit();
+      }
+      await next();
+    }
+    await text('#dream-text','霍锦年、岳绮罗、白晓荷、李意迟');
+    await text('#memory-book','0 / 5');await next();
+    await text('#dream-voice','初见');await finish();
     await text('#memory-book','1 / 5');
     await press('#story-menu');await text('#dream-text','初见');
     await press('#dream-exit');
@@ -136,7 +180,7 @@ export async function checkStory(browser,file){
       await text('#dream-heading','第二场雪');
       await text('#dream-text','初雪那天');await next();
       await text('#dream-text','没那么在意');await next();
-      await text('#dream-text','补给七仔的初雪');await next();
+      await text('#dream-text','她拍给七仔看的雪');await next();
       await text('#dream-text','第二次下雪');await next();
       await checkClip('snow',12.03);
       await seek(11.45);
@@ -145,7 +189,7 @@ export async function checkStory(browser,file){
       await shot('snow');
       await press(mobile?'#snow-touch':'#cinema-main');
       await get('#cinema-main').filter({hasText:'下一句'}).waitFor();
-      for(const line of ['冻紫','哪能样样都知道','后来她知道七仔想看','不再因为一次没等到']){
+      for(const line of ['冻紫','还以为她没想起我们','就是想分享给我们','不用再一次次去猜了']){
         await text('#cinema-line',line);await press('#cinema-main');
       }
       await text('#cinema-line','快把手揣回兜里');
@@ -166,6 +210,9 @@ export async function checkStory(browser,file){
     if(!mobile)await film();
     await press('[data-place=dining]');
     await page.waitForURL('**#story-dining');
+    await shot('dining');
+    await press('[data-place=coffee]');await text('#room-note','外卖买的咖啡豆');
+    await press('[data-place=juice]');await text('#room-note','拿破仑');
     await clue();await finish();
     await get('#dishes button').nth(mobile?1:3).click();
     for(let i=0;i<3;i++){
@@ -183,7 +230,7 @@ export async function checkStory(browser,file){
     for(let n=0;n<6;n++)await next();
     await text('#dream-text','折');
     await next();
-    await text('#dream-letter',name);
+    await text('#dream-letter',name);await text('#dream-letter','去年，'+today);
     assert.equal(await get('#dream-letter b').count(),0);
     await text('.visitor-tag span',name);
     const lines=[];
@@ -208,8 +255,9 @@ export async function checkStory(browser,file){
       await next();
     }
     assert(lines.some(l=>l.includes('一直喜欢陈瑶')));
+    assert(lines.some(l=>l.includes('隔世楼')));
     assert(!await get('#cinema video').count());
-    await text('#dream-text','敲门来答了');
+    await text('#dream-text','敲门来应了');
     await shot('end');
     await get('#dream-actions button').last().click();
     const greeting=lines.findIndex(line=>line.includes('这里是104光年吗'));

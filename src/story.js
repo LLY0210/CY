@@ -6,9 +6,15 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   const book=$('#memory-book'),next=$('#next-clue'),audio=$('#audio'),menuButton=$('#story-menu'),starKey=$('#piano-key');
   const cheerProp=$('#cheer-prop');
   const albumPage=$('#album-page'),record=$('#album-print');
+  const frame=$('#story-photo'),photos=Site.$$('img',frame);
+  function enlargePhoto(){
+    const image=photos[current.photo];
+    Site.gallery([{image,title:image.dataset.caption}]);
+  }
+  frame.onclick=enlargePhoto;
   const albumTitle='第二章 · 九门档案';
   function enlargeRecord(){
-    Site.gallery([{image:$('img',record),title:'《九门》档案登记表 · 霍锦年',
+    Site.gallery([{image:$('img',record),original:'assets/room/huo-jinnian.jpg',title:'《九门》档案登记表 · 霍锦年',
       note:'拖动查阅全文，点击图片切换大小',focus:[.64,.195],detail:[.55,.28]}]);
   }
   record.onclick=enlargeRecord;
@@ -48,7 +54,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function close(){
     stopReading();
     stopCheer?.();stopCheer=null;
-    if(current?.prop==='record')$('#viewer').close();
+    if(current?.prop==='record'||current?.prop==='photo')$('#viewer').close();
     current=null;
     dialog.close();
     room.classList.remove('telling','meeting');
@@ -91,13 +97,22 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     dialog.dataset.speaker=who||'';
     exit.textContent=menu?'返回':guest?'直接进屋':ending?'回客厅':'暂离';
     const portrait=$('canvas',voice);
-    const other=who==='门外的声音'||who==='来客'||who==='门里的人';
-    portrait.hidden=!['我','来客','主人','门外的声音','门里的人','回忆里的我','两个人'].includes(who);
+    const other=who==='门外的声音'||who==='访客'||who==='门里的人';
+    portrait.hidden=!['我','访客','主人','门外的声音','门里的人','回忆里的我','两个人'].includes(who);
     if(!portrait.hidden)Visitor.draw(portrait,other?(avatar()+1)%Visitor.styles.length:avatar());
     $('span',voice).textContent=who||'104光年';
     $('#dream-text').textContent=words;
     letter.hidden=!letterText;letter.textContent=letterText||'';
-    albumPage.hidden=prop!=='record';
+    record.hidden=prop!=='record';
+    frame.hidden=prop!=='photo';
+    albumPage.hidden=record.hidden&&frame.hidden;
+    if(!frame.hidden){
+      const image=photos[view.photo];
+      photos.forEach(img=>img.hidden=img!==image);
+      frame.classList.toggle('wide',image.hasAttribute('data-wide'));
+      frame.setAttribute('aria-label','放大照片 '+image.dataset.caption);
+      $('span',frame).textContent=image.dataset.caption;
+    }
     $('#prop-frame').hidden=!prop||!albumPage.hidden;
     if(!$('#prop-frame').hidden)paintMemento(art,prop);
     if(who==='录音')read(words);
@@ -110,7 +125,8 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     }
     actions.replaceChildren();
     const choices=[...options];
-    if(!albumPage.hidden)choices.push(['放大档案',enlargeRecord]);
+    if(!frame.hidden)choices.push(['放大照片',enlargePhoto]);
+    if(!record.hidden)choices.push(['放大档案',enlargeRecord]);
     for(const [label,action] of choices){
       const button=document.createElement('button');
       button.type='button';button.className='room-pill';
@@ -142,7 +158,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(!state.music)return 'stage';
     return returning();
   }
-  const labels={about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
+  const labels={juice:'拿块拿破仑',coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
   function update(){
     const goal=target(),count=completed();
     $('.visitor-tag span').textContent=state.identity?nickname():'？？？';
@@ -204,6 +220,11 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   });
   function begin(nextArea){
     if(nextArea==='dining'&&!state.music){navigate('story',true);return;}
+    if(!state.date){
+      const today=new Date();
+      state.date=(today.getMonth()+1)+' 月 '+today.getDate()+' 日';
+      save();
+    }
     area=nextArea;room.dataset.story='owner';update();
     if(state.finished){endCard();return;}
     if(state.identity){answer();return;}
@@ -215,41 +236,66 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       ['午后','黑色沙发上，你睡得正香。扣在脸上的手机忽然震了两下。','睁开眼睛',()=>{rest.sleeping=false;Leisure.paint();room.classList.remove('dream-sleep');}],
       ['我','唔……谁把手机搁我脸上了？'],
       ['我','哦，我自己。手指还勾着挂绳呢。']
-    ],()=>tell('10 月 31 日 · 语音备忘录','phone',[
+    ],()=>tell(state.date+' · 语音备忘录','phone',[
       ['一年前的提醒','回答去年的问题　　00:08',localVoice()?'▶  播放录音':'查看录音文字'],
-      ['录音','喂，又到十月三十一号啦。老规矩，我问，你答。'],
+      ['录音','喂，又到' + state.date + '啦。老规矩，我问，你答。'],
       ['录音','今年，你还喜欢她吗？'],
       ['我','……她是谁？']
     ],()=>tell('第一章 · 我是谁？',null,[
-      ['我','这是哪儿？我怎么知道灯的开关藏在扶手后面，拖鞋就放在茶几底下……'],
+      ['我','这是哪儿？……可我怎么会知道，灯的开关藏在扶手后面，拖鞋就放在茶几底下？'],
       ['我','可我……叫什么名字？'],
-      ['沙发旁','一只拖鞋滑了出来。棕色沙发上的白兔玩偶，爪子底下还压着一角纸。']
+      ['沙发旁','茶几底下滑出一只拖鞋。旁边那张棕色沙发上坐着一只白兔玩偶，爪子底下还压着一角纸。']
     ],()=>{
       state.awake=true;save();explore();wake();
     },'起身找回记忆')));
   }
   function rabbit(){
     tell(albumTitle,'rabbit',[
-      ['我','兔子怀里好像夹着什么……','抱起白兔'],
+      ['我','这只兔子……怎么越看越眼熟？怀里好像还夹着什么。','抱起白兔'],
       ['旧书签','请坐在第一排的小朋友把耳朵放低一些。'],
       ['我','第一排？这张书签是写给谁的？','翻过书签'],
-      ['书签背面','画着一个书架。第二层有个红圈，里面是一本红相册。']
+      ['书签背面','画着一个书架，第二层用红笔圈出了一本红相册。']
     ],()=>{state.rabbit=true;save();explore();},'去找红相册');
   }
   function album(){
+    const thoughts=[
+      '红斗篷，闭着眼，指尖托着一簇火，身后还飘着两个纸人。\n……可我怎么一点都不怕，还想多看两眼？',
+      '白大褂，无框眼镜，在实验室里盯着电脑，认真得镜片都在反光。\n没有斗篷，也没有法术。同一张脸，怎么能这么不一样？',
+      '这张还是新的，边角都没卷。一身浅蓝，站在爆米花摊子前面笑。\n长公主殿下，是出宫买爆米花吗？什么时候才肯出来见我们呀？'
+    ];
+    function lastPage(){
+      award('first','我想起了第一次见到霍锦年的那个下午。\n相册末页还夹着一张印有钢琴的节目单。');
+    }
+    function turn(i){
+      if(i>thoughts.length){
+        show({title:albumTitle,prop:'album',who:'我',words:'霍锦年、岳绮罗、白晓荷、李意迟……每一个名字我都认得。\n可照片里的这个人，本名叫什么来着？',
+          options:[['翻到末页',lastPage],['上一页',()=>turn(thoughts.length)]]});
+        return;
+      }
+      show({title:albumTitle,prop:'photo',photo:i,who:'我',words:thoughts[i-1],
+        options:[['翻下一页',()=>turn(i+1)],['上一页',i===1?()=>front(true):()=>turn(i-1)]]});
+    }
+    function more(){
+      tell(albumTitle,'album',[['红相册','霍锦年后面还有好几页，每一页都夹着一张照片。']],()=>turn(1),'往后翻');
+    }
     function readNote(){
-      show({title:albumTitle,who:'相册手记',letterText:'《九门》 · 霍锦年\n\n初见她时，最先记住的是那双眼睛。\n\n我抱着兔子坐在窗边，再抬头时，天已经黑了。',
-        words:'手记的末尾画着一只白兔，两只耳朵都被压扁了。',
-        options:[['收好档案',()=>award('first','我想起了第一次见到霍锦年的那个下午。\n相册末页还夹着一张印有钢琴的节目单。')],['重新查阅',look]]});
+      show({title:albumTitle,who:'相册手记',letterText:'《九门》 · 霍锦年\n初见她时，最先记住的是那双眼睛。\n我抱着兔子坐在窗边看她，一抬头，天已经黑了。',
+        words:'手记的末尾画着一只白兔，两只耳朵都被压扁了。旁边有一行小字：「像不像她？」',
+        options:[['收好档案',more],['重新查阅',look]]});
     }
     function look(){
       tell(albumTitle,'record',[
-        ['我','霍锦年。还没读到「本名」那一栏，我就想起了她的名字。','回想当时'],
+        ['我','霍锦年。「本名」那一栏还没读到，这个名字就先从我嘴里冒了出来。','回想当时'],
         ['回忆里的我','兔子，耳朵低一点。你挡住她的眼睛了。'],
         ['我','原来，书签上说的「第一排」，就是我的怀里。']
       ],readNote,'翻阅手记');
     }
-    tell(albumTitle,'album',[['红相册','相册第一页夹着一份泛黄的《九门档案登记表》。右上角贴着一张证件照。']],look,'查阅档案');
+    function front(revisit=false){
+      const options=[['查阅档案',look]];
+      if(revisit)options.push(['往后翻',()=>turn(1)]);
+      show({title:albumTitle,prop:'photo',photo:0,who:'红相册',words:'相册第一页夹着一份泛黄的《九门档案登记表》。右上角贴着一张证件照。',options});
+    }
+    front();
   }
   function piano(){
     function watch(){
@@ -269,7 +315,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     ],watch,'观看《爱你》舞台');
   }
   function lightsticks(pair,done){
-    const inside=guest?'门里的人':'我',outside=guest?'我':'来客';
+    const inside=guest?'门里的人':'我',outside=guest?'我':'访客';
     const title=pair?'104光年 · 留给你的光':'第三章 · 两支应援棒';
     function wave(n){
       show({title,cheer:{pair,lit:true,wave:n},who:pair?inside:'我',
@@ -298,7 +344,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     }
     function snow(){
       tell('第四章 · 第二场雪','film',Cinema.snowIntro,
-        ()=>Cinema.open('snow',avatar(),watch,'看送心录像'),'看她补的初雪');
+        ()=>Cinema.open('snow',avatar(),watch,'看送心录像'),'看她拍的雪');
     }
     function watch(){Cinema.open('heart',avatar(),finish,'收好这份记忆');}
     function finish(){
@@ -315,7 +361,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     chicken:['第一筷子，辣椒。','第二筷子，还是辣椒。鸡呢？','找到了！这块最大的，留给……']
   };
   function dinner(){
-    const chapter='第五章 · 多出来的一双筷子';
+    const chapter='第六章 · 多出来的一双筷子';
     function onBite(dish,bite){
       tell(chapter,null,[['我',reactions[dish][bite-1]]],()=>{
         if(bite<3){close();$('#take-bite').focus({preventScroll:true});return;}
@@ -323,7 +369,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
           ['餐桌旁','你很自然地把对面的椅子拉了出来。这才看见，桌上有两双筷子。'],
           ['我','我在等谁来吃饭吗？椅背上还挂着一张纸……','展开纸条'],
           ['纸条','今年的愿望，写在给明年的信里了。信在客厅茶几上，粉色的那封。']
-        ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看相机里那段最糟糕的录像吧。'));
+        ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看相机里那段什么都没拍着的录像吧。'));
       },bite<3?'继续吃饭':'看看对面');
     }
     tell(chapter,'meal',[
@@ -336,22 +382,22 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       '嗨，一年后的我。\n\n今年，你还喜欢陈瑶吗？\n\n今天我把她的舞台看了四遍。',
       '第一遍顾着尖叫，第二遍笑得眼睛都眯起来了，第三遍终于记得按录像了。\n\n拍得怎么样，你应该已经看过了。',
       '第四遍，我忍不住往旁边转了个头。\n\n我想跟人说，「快看，她刚才冲这边笑了一下！」',
-      '旁边坐着那只兔子。\n\n我跟它说完了。\n\n它没理我。',
-      '所以，今天对着小蛋糕说完「瑶瑶，生日快乐」，我偷偷给自己也许了个愿。',
+      '旁边坐着那只兔子。\n我跟它说完了。\n它没理我。明明长得那么像她。',
+      '今天看完最后一遍，我对着屏幕说了句「瑶瑶，晚安」，然后偷偷给自己许了个愿。',
       '希望明年再看到这里，身边能有个人，跟我一起把进度条往回拖十秒。\n\n连应援棒我都多买了一支。等那个人来，正好一人一支。',
       '我把这间屋子收拾好了，取名叫「104光年」。添了一把椅子，又买了一双拖鞋。\n\n你要是听见敲门声，记得去开门呀。'
     ];
     function unfold(){
       state.identity=true;save();update();
       show({title:'第五块记忆 · 自己',who:'信的落款',words:'纸上写着一个再熟悉不过的名字。',
-        letterText:'陈瑶的粉丝，一只七仔\n\n'+nickname()+'\n去年，10 月 31 日',
+        letterText:'陈瑶的粉丝，一只七仔\n\n'+nickname()+'\n去年，'+state.date,
         options:[['我想起来了',answer]]});
     }
     function page(i){
       const last=i===pages.length-1;
       const options=[[last?'展开最后一折':'下一页  ›',last?unfold:()=>page(i+1)]];
       if(i)options.push(['上一页',()=>page(i-1)]);
-      show({title:'第六章 · 写给一年后的自己',who:'粉色信封　'+(i+1)+' / '+pages.length,
+      show({title:'第七章 · 写给一年后的自己',who:'粉色信封　'+(i+1)+' / '+pages.length,
         words:last?'信纸的最后一角被折了起来。':'收信地址　104光年，靠窗的黑色沙发',letterText:pages[i],options});
     }
     page(0);
@@ -360,7 +406,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     tell('记忆碎片　5 / 5 · 自己','memory',[
       ['我',nickname()+'……'],
       ['我','想起来了。我叫'+nickname()+'，是陈瑶的粉丝。大家叫我们七仔。']
-    ],()=>tell('第七章 · 我想起来了','phone',[
+    ],()=>tell('第八章 · 我想起来了','phone',[
       ['录音','今年，你还喜欢她吗？','回答去年的我'],
       ['我','喜欢啊。'],
       ['我','你知道吗？今天我把什么都忘了。可音乐一响，我还是一下就喊出了她的名字。'],
@@ -371,7 +417,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   // Both roles hear the very same conversation from opposite sides of the door.
   function doorway(){
     const outside=guest?'我':'门外的声音',inside=guest?'门里的人':'我';
-    tell(guest?'104光年 · 初次来访':'终章 · 门的另一边',null,[
+    tell(guest?'104光年 · 初次来访':'门的另一边',null,[
       [outside,'你好，请问……这里是104光年吗？',guest?'等一等':'开门',()=>{if(!guest)room.classList.add('dream-open');}],
       [inside,'是呀。你也是七仔吗？'],
       [outside,'嗯！我第一次来。那个……我是不是来晚了？'],
@@ -386,9 +432,10 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function wakeAgain(){
     knockSound();
     Leisure.open('sofa',avatar(),{rest:true});
-    tell('终章 · 门的另一边',null,[
+    tell('门的另一边',null,[
       ['咚、咚。','你猛地从黑色沙发上坐起来。手机还扣在脸上。窗外已经是傍晚。'],
-      ['我','原来刚才……做了个梦啊。']
+      ['我','忘了自己是谁，一路捡着自己留下的字条往前走……我还以为，又进了一趟隔世楼。'],
+      ['我','抬头看看，没有戏楼，也没有霍家。……原来刚才，只是做了个梦啊。']
     ],()=>{
       Leisure.close();room.classList.add('dream-door');knockSound();doorway();
     },'去门口看看');
@@ -396,7 +443,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function endCard(){
     state.finished=true;save();
     show({title:'醒在104光年 · 完',ending:true,prop:'slippers',who:'104光年',
-      words:'去年许的愿，今年有人敲门来答了。',
+      words:'去年许的愿，今年有人敲门来应了。',
       options:[['一起回客厅',()=>navigate('room')],['换到门外听一听',()=>{navigate('room');knockSound();greet();}]]});
   }
   function greet(){guest=true;doorway();}
@@ -418,7 +465,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(id==='letters'&&state.dinner&&state.film){readLetter();return;}
     hint(({
       letters:'封口贴着一句话，「先想好自己的答案。偷看去年的，算作弊。」',
-      calendar:'十月三十一日。用红笔画了一颗心。和手机提醒是同一天！',
+      calendar:state.date+'。用红笔画了一颗心。和手机提醒是同一天！',
       sofa:'沙发上还留着一个浅浅的窝。那条录音问我，今年还喜欢她吗？'
     })[id]||'好像还缺了点什么。先去看看发光的线索吧。');
   }

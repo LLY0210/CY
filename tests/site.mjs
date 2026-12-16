@@ -222,6 +222,10 @@ export async function runMobile(page) {
   await click('#search-button');
   await get('#query').fill('霍仙姑');
   await get('#results button').filter({hasText:'影视'}).first().click();
+  await decode('#archive-detail .detail-role img');
+  await click('#archive-detail .detail-role');
+  await text('#viewer .view-caption','霍锦年');
+  await click('#viewer .close');
   await click('.related-date');
   await text('#date-label','07 / 30');
   const agenda=await get('.agenda').boundingBox();
