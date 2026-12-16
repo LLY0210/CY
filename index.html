@@ -15,7 +15,8 @@
   <link rel="stylesheet" href="src/room.css?v=4">
   <link rel="stylesheet" href="src/leisure.css?v=3">
   <link rel="stylesheet" href="src/door.css">
-  <link rel="stylesheet" href="src/arcade.css?v=3">
+  <link rel="stylesheet" href="src/arcade.css?v=4">
+  <link rel="stylesheet" href="src/warm.css?v=1">
   <link rel="stylesheet" href="src/story.css?v=4">
   <link rel="stylesheet" href="src/cinema.css?v=2">
   <script defer src="data/archive.js"></script>
@@ -34,8 +35,9 @@
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=2"></script>
   <script defer src="src/story.js?v=5"></script>
-  <script defer src="src/room.js?v=6"></script>
-  <script defer src="src/arcade.js?v=3"></script>
+  <script defer src="src/room.js?v=7"></script>
+  <script defer src="src/warm.js?v=1"></script>
+  <script defer src="src/arcade.js?v=4"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -525,7 +527,40 @@
     <div id="game-list">
       <button data-game="dabao"><canvas aria-hidden="true"></canvas><span>合成幸福大王<small>碰一碰，合出第七张小圆脸</small></span><svg class="icon"><use href="#next"/></svg></button>
       <button data-game="mole"><canvas aria-hidden="true"></canvas><span>捏捏大宝<small>轻捏脸颊，收集小爱心</small></span><svg class="icon"><use href="#next"/></svg></button>
+      <button data-game="warm">
+        <span class="warm-icon" aria-hidden="true"><img src="assets/room/warm-table.webp" alt=""><img src="assets/room/warm-crown.webp" alt=""></span>
+        <span>暖你一整天<small>两个瑶瑶，轮流摸摸头</small></span><svg class="icon"><use href="#next"/></svg>
+      </button>
       <button data-game="pairs"><canvas aria-hidden="true"></canvas><span>翻翻乐<small>记住位置，找齐六对图案</small></span><svg class="icon"><use href="#next"/></svg></button>
+    </div>
+    <div id="warm-round" hidden>
+      <div id="warm-stage">
+        <div id="warm-photo">
+          <video muted playsinline disablepictureinpicture aria-label="白衬衫瑶瑶笑着伸手摸摸头"></video>
+          <video muted playsinline disablepictureinpicture aria-label="戴生日发箍的瑶瑶轻轻摸摸头" hidden></video>
+        </div>
+        <div id="warm-pig" hidden>
+          <video muted playsinline disablepictureinpicture aria-label="猪猪瑶瑶嘟嘟嘴，带着坏心情跑掉了"></video>
+        </div>
+        <div id="warm-gift" hidden>
+          <canvas aria-hidden="true"></canvas>
+          <strong>好心情留给你</strong>
+        </div>
+        <span class="warm-stickers" aria-hidden="true"></span>
+      </div>
+      <div id="warm-controls">
+        <div id="warm-meter">
+          <span id="warm-hearts" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 21C9 19 2 14 2 8a5.6 5.6 0 0 1 10-3.3A5.6 5.6 0 0 1 22 8c0 6-7 11-10 13Z"/><path d="M5.2 8.5Q5.5 6 7.7 6" fill="none" stroke="#fff9f3" stroke-linecap="round"/></svg>
+          </span>
+          <span class="sr">摸头进度</span><b id="warm-count"></b>
+        </div>
+        <p id="warm-note" role="status"></p>
+        <div id="warm-actions">
+          <button id="warm-pat" class="room-pill">我生气了</button>
+          <button id="warm-replay" class="room-pill" hidden>再看彩蛋</button>
+        </div>
+      </div>
     </div>
     <div id="game-round" hidden>
       <div id="game-stats"><span><span id="score-label">得分</span> <b id="game-score">0</b></span><span>最高 <b id="game-best">0</b></span>

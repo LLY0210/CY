@@ -1,0 +1,112 @@
+.warm-icon {
+  position:relative; flex:none; aspect-ratio:1; background:#ffbacd; overflow:hidden;
+}
+.warm-icon img {
+  position:absolute; width:55%; left:6%; top:13%; transform:rotate(-12deg);
+  border:2px solid #fff9eb; border-radius:5px; box-shadow:0 2px 3px #8e42475c;
+}
+.warm-icon img + img { left:40%; top:17%; transform:rotate(12deg) }
+.warm-icon::after {
+  content:"♥"; position:absolute; left:32%; bottom:-3%; font-size:1.15em; line-height:1;
+  color:#ed4676; -webkit-text-stroke:1px white;
+}
+#warm-round { margin-top:14px; color:#7c3246 }
+#warm-stage {
+  position:relative; overflow:hidden; width:min(100%, max(160px, (100dvh - 308px)*.95)); aspect-ratio:1 / 1.05;
+  margin:auto; display:grid; grid-template:100% / 100%; place-items:center; isolation:isolate;
+  background-color:#ffdae0;
+  background-image:linear-gradient(90deg,#fffc 0 50%,transparent 50%),linear-gradient(#fffc 0 50%,transparent 50%);
+  background-size:8% 7.62%; background-blend-mode:soft-light;
+  border:2px solid #a95062; border-radius:16px; box-shadow:0 3px #ecab96;
+}
+#warm-stage::before {
+  content:""; position:absolute; inset:6px; border:2px dashed #fff8f1; border-radius:10px;
+}
+#warm-photo {
+  position:relative; width:71%; aspect-ratio:4/5; padding:2%; background:#fffdf5;
+  border-radius:10px; box-shadow:0 0 0 1.5px #b15a65,0 6px 0 #b7566555;
+}
+#warm-photo::before {
+  content:""; position:absolute; width:42%; height:7.5%; left:29%; top:-4.3%; transform:rotate(-5deg);
+  background:repeating-linear-gradient(115deg,#f47e9c 0 7px,#ffacbc 7px 12px);
+  opacity:.91; box-shadow:0 1px #b658626b;
+}
+#warm-stage video { display:block; width:100%; height:100%; object-fit:cover; border-radius:5px; pointer-events:none }
+.warm-stickers { position:absolute; inset:0; pointer-events:none }
+.warm-stickers::before, .warm-stickers::after {
+  position:absolute; line-height:1; font-size:clamp(23px,5dvh,38px);
+  -webkit-text-stroke:3px #fffaf0; paint-order:stroke fill; filter:drop-shadow(0 2px 0 #bc526679);
+}
+.warm-stickers::before {
+  content:"♥"; left:7%; bottom:13%; transform:rotate(-16deg); color:#ec527b;
+}
+.warm-stickers::after {
+  content:"✦"; right:6%; top:10%; transform:rotate(11deg); color:#ffb333;
+}
+#warm-pig {
+  position:relative; width:67%; aspect-ratio:1; margin-bottom:5%; transform-origin:50% 95%;
+}
+#warm-pig::before,#warm-pig::after {
+  content:""; position:absolute; top:92%; left:27%; width:18%; height:17%; border-radius:50%;
+  background:#ffa4b6; border:2px solid #a84662; transform:rotate(24deg);
+}
+#warm-pig::after { left:55%; transform:rotate(-24deg) }
+#warm-pig video {
+  position:relative; border-radius:42%; border:5px solid #fffaf0;
+  box-shadow:0 0 0 2px #a84662,0 4px #a8466266;
+}
+#warm-pig.running { animation:warm-run linear both }
+#warm-pig.running::before,#warm-pig.running::after {
+  animation:warm-step .16s ease-in-out 1.8s infinite alternate; animation-play-state:inherit;
+}
+#warm-pig.running::after { animation-direction:alternate-reverse }
+@keyframes warm-step { from { transform:translateX(-35%) rotate(46deg) } to { transform:translateX(35%) rotate(-46deg) } }
+@keyframes warm-run {
+  0% { transform:scale(.75) }
+  8% { transform:scale(1.03) }
+  14%,55% { transform:none }
+  64% { transform:translateX(13%) rotate(9deg) }
+  71% { transform:translate(-3%,-8%) rotate(-9deg) }
+  76% { transform:translateX(-16%) rotate(-3deg) }
+  82% { transform:translate(-40%,-10%) rotate(-13deg) }
+  87% { transform:translateX(-64%) rotate(-6deg) }
+  94% { transform:translate(-106%,-7%) rotate(-12deg) }
+  100% { transform:translateX(-148%) }
+}
+#warm-gift { width:70%; display:grid; justify-items:center; z-index:1; gap:5px }
+#arcade #warm-gift canvas { width:52%; image-rendering:auto; filter:drop-shadow(0 4px 0 #b74a6a38) }
+#warm-gift strong {
+  padding:1px 14px; font-size:clamp(14px,2.4dvh,19px); font-weight:800;
+  background:#fff8e6; border:2px solid #ba5b76; border-radius:20px; box-shadow:0 3px #ec9ea0;
+}
+#warm-meter,#warm-hearts,#warm-actions { display:flex; align-items:center; justify-content:center; gap:11px }
+#warm-meter { margin:18px 0 5px; font-variant-numeric:tabular-nums }
+#warm-hearts { gap:5px }
+#warm-hearts svg { width:21px; fill:#fffaf0; stroke:#ba5268; stroke-width:1.6 }
+#warm-hearts .filled { fill:#ff6487; stroke:#ad3559; animation:warm-pop .35s ease-out }
+@keyframes warm-pop { 45% { transform:translateY(-5px) scale(1.35) } }
+#warm-note { font-weight:600; margin-bottom:12px; font-size:15px; text-wrap:balance }
+#warm-actions { padding-bottom:4px }
+#warm-pat {
+  width:min(202px,85%); height:46px; font-size:17px; letter-spacing:.06em;
+  background:#ad3157; border-color:#6f283d; color:#fff9ed;
+  box-shadow:inset 0 3px #f697aa,inset 0 -4px #892245,0 3px #64283c;
+}
+#warm-pat[aria-disabled=true] { cursor:default; background:#933c56 }
+#warm-pat[aria-disabled=false]:hover { filter:brightness(1.08) }
+#warm-replay { height:46px; font-size:15px; border-color:#833d41 }
+@media (max-width:375px) {
+  #warm-hearts { gap:3px }
+  #warm-note,#warm-meter { font-size:14px }
+  #warm-actions .room-pill { padding-inline:10px; font-size:15px }
+}
+@media (max-height:530px) and (min-aspect-ratio:1/1) {
+  #arcade:has(#warm-round:not([hidden])) { width:min(91vw,615px) }
+  #warm-round { margin-top:8px; display:grid; grid-template-columns:46% 1fr; gap:12px; align-items:center }
+  #warm-stage { width:min(100%, (100dvh - 126px)*.95) }
+  #warm-meter { margin-top:0; font-size:13px }
+  #warm-hearts { gap:4px }
+  #warm-hearts svg { width:17px }
+  #warm-note { font-size:14px }
+  #warm-actions .room-pill { padding-inline:9px; font-size:14px; height:40px }
+}

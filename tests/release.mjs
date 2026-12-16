@@ -21,9 +21,11 @@ assert(html.equals(readFileSync(file)));
 const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
-for(const name of readdirSync('assets/story').filter(name=>name.endsWith('.mp4'))){
-  const path='assets/story/'+name;
-  manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
+for(const dir of ['assets/story','assets/room']){
+  for(const name of readdirSync(dir).filter(name=>name.endsWith('.mp4'))){
+    const path=dir+'/'+name;
+    manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
+  }
 }
 
 async function validateBlobs(page) {

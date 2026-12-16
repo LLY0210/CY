@@ -384,7 +384,7 @@
     stop();guide.close();note('');story.leave();Leisure.close();
     rename();progress();
     const route=location.hash.slice(1);
-    const id=['games','dabao','mole'].includes(route)||Cinema.has(route)?'welcome':route;
+    const id=['games','dabao','mole','warm'].includes(route)||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining';
     const activity=id==='sofa'||id==='meal';
     const inRoom=id==='room'||id==='dining'||activity||owner;

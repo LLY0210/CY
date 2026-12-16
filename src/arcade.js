@@ -444,6 +444,10 @@
   }
   function select(id){
     kind=id;list.hidden=true;back.hidden=false;
+    if(id==='warm'){
+      title.textContent='暖你一整天';Warm.enter();
+      return;
+    }
     if(id==='pairs'){
       title.textContent='翻翻乐';$('#memory-round').hidden=false;
       Leisure.movePairs(true);$('#tiles button').focus({preventScroll:true});
@@ -465,6 +469,7 @@
   function menu(){
     cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
     if(kind==='pairs')Leisure.movePairs(false);
+    if(kind==='warm')Warm.leave();
     title.textContent=intro;
     back.hidden=$('#memory-round').hidden=$('#game-round').hidden=true;
     list.hidden=false;
@@ -527,14 +532,20 @@
     opener.addEventListener('click',open);
   }
   for(const button of $$('#game-list button'))button.onclick=()=>select(button.dataset.game);
+  const routes=['#games','#dabao','#mole','#warm'];
+  let gameRoute='';
   dialog.addEventListener('close',()=>{
+    // The close event is queued. A new game link may have opened already.
+    if(dialog.open)return;
     menu();
-    if(['#games','#dabao','#mole'].includes(location.hash))history.replaceState(null,'','#welcome');
+    if(gameRoute&&location.hash===gameRoute)history.replaceState(null,'','#welcome');
+    gameRoute='';
   });
   function route(){
-    if(['#games','#dabao','#mole'].includes(location.hash)){
+    gameRoute=routes.includes(location.hash)?location.hash:'';
+    if(gameRoute){
       if(dialog.open)menu();else open();
-      if(location.hash!=='#games'&&dialog.open)select(location.hash.slice(1));
+      if(gameRoute!=='#games'&&dialog.open)select(gameRoute.slice(1));
     }else dialog.close();
   }
   window.addEventListener('hashchange',route);

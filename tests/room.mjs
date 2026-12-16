@@ -329,6 +329,56 @@ async function dabao(page){
   await page.keyboard.press('Escape');
   await page.waitForURL('**#welcome');
 }
+async function warm(page){
+  const {get,text,count}=helpers(page);
+  const pat=get('#warm-pat'),videos=get('#warm-round video');
+  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
+  await get('#ear').tap();
+  await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+  await get('#header .open-games').tap();
+  assert.equal(await get('#game-list button').nth(2).getAttribute('data-game'),'warm');
+  await get('[data-game=warm]').tap();
+  await text('#arcade-title','暖你一整天');
+  await text('#warm-pat','我生气了');
+  assert(await get('#audio').evaluate(a=>a.paused));
+  await audit(page);
+  await page.waitForFunction(()=>[...document.querySelectorAll('#warm-round video')].every(v=>v.readyState>=2));
+  assert.deepEqual(await videos.evaluateAll(list=>list.map(v=>[
+    Math.round(v.duration*10),v.muted&&v.playsInline&&!v.loop&&!v.webkitAudioDecodedByteCount
+  ])),[[28,true],[49,true],[30,true]]);
+  await videos.evaluateAll(vs=>vs.slice(0,2).forEach(v=>v.playbackRate=4));
+  for(let i=0;i<7;i++){
+    await pat.tap();
+    assert(await videos.nth(i%2).evaluate(v=>!v.paused&&!v.hidden));
+    // A second click during the same stroke must not start another clip.
+    await pat.evaluate(el=>el.click());
+    await count('#warm-hearts .filled',i);
+    await page.waitForFunction(n=>document.querySelectorAll('#warm-hearts .filled').length===n,i+1);
+    if(i<6)assert(!await get('#warm-pig').isVisible());
+  }
+  await get('#warm-pig.running').waitFor();
+  await page.screenshot({path:shots+'/warm-pig.jpg',quality:94});
+  await page.waitForFunction(()=>{
+    const pig=document.querySelector('#warm-pig');
+    return !pig.hidden&&pig.getBoundingClientRect().right<pig.parentNode.getBoundingClientRect().left;
+  });
+  await get('#warm-replay').waitFor();
+  await text('#warm-note','猪猪把坏心情带跑啦');
+  await get('#warm-replay').tap();
+  await get('#warm-pig.running').waitFor();
+  await count('#warm-hearts .filled',7);
+  await get('#warm-replay').waitFor();
+  await pat.tap();
+  await count('#warm-hearts .filled',0);
+  await get('#to-games').tap();
+  assert(await videos.evaluateAll(list=>list.every(v=>v.paused)));
+  await get('#arcade [data-close]').tap();
+  await page.evaluate(()=>location.hash='warm');
+  await pat.waitFor();
+  await count('#warm-hearts .filled',0);
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**#welcome');
+}
 export async function checkRoom(browser,file){
   await checkBackdrop(browser,file,false);
   if(file==='index.html')await checkBackdrop(browser,file,true);
@@ -336,6 +386,7 @@ export async function checkRoom(browser,file){
   await inspect(browser,file,{name:'room-touch',width:390,height:844,room:true,mobile:true},touch);
   await inspect(browser,file,{name:'activities',width:390,height:844,room:true,mobile:true},activities);
   await inspect(browser,file,{name:'dabao',width:1366,height:768,room:true},dabao);
+  await inspect(browser,file,{name:'warm',width:390,height:844,mobile:true,reducedMotion:'no-preference'},warm);
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const browser=await launch();
