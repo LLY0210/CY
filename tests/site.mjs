@@ -7,6 +7,21 @@ export async function runDesktop(page) {
   assert.match(await page.title(),/104光年.*陈瑶/);
   await text('h1','陈瑶');
   await decode('#home img');
+  assert.deepEqual(await get('#forest').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[5088,3392]);
+  assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('forest-original.jpg'))));
+  await click('#expand-cover');
+  await page.waitForFunction(()=>{
+    const img=document.querySelector('#viewer img');
+    return img?.complete && img.naturalWidth===5088 && img.naturalHeight===3392 &&
+      (window.offlineAsset ? img.src===document.querySelector('#forest').src : img.src.endsWith('/forest-original.jpg'));
+  });
+  await click('.magnify');
+  const framed=await get('#viewer img').boundingBox();
+  assert(framed.width>1440 && framed.width<5088);
+  await click('.magnify');
+  await click('#viewer img');
+  assert.equal(await get('#viewer img').evaluate(img=>img.clientWidth),5088);
+  await escape();
   assert(await page.evaluate(()=>document.fonts.check('400 120px "Qizai Serif"', '陈瑶')));
   assert(await get('#audio').evaluate(audio=>audio.paused));
   await click('#ear');

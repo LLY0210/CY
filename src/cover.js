@@ -8,7 +8,8 @@
   const seek = $('#seek');
   const musicButtons = $$('[data-music]');
   const galleryItems = [
-    {src:media.forest, title:'白开水女孩', note:'生日写真', phrase:'“白开水”就是我的特点。'},
+    {image:forest, original:'assets/photos/forest-original.jpg', focus:[.36,.2], zoomArea:[.30,.43],
+      title:'白开水女孩', note:'生日写真', phrase:'“白开水”就是我的特点。'},
     {src:media.portrait, title:'午后暖阳', note:'陈瑶写真', phrase:'在自己的节奏里，温柔又坚定。'},
     {crop:['stage',92.16,96.2], title:'想见你想见你想见你', note:'乘风 2026', phrase:'伴你陈长，扶瑶而上。'}
   ];

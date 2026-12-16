@@ -88,8 +88,9 @@ const Site = (() => {
       const [x,y] = point ? [(point.clientX-rect.x)/rect.width,(point.clientY-rect.y)/rect.height]
         : photos[photoIndex].focus || [.5,.5];
       const original = image.naturalWidth || parseFloat(image.style.getPropertyValue('--ratio'))*976;
-      // Fit the requested fraction of the image around the focal point.
-      const size=detail ? Math.min(box.clientWidth/detail[0],box.clientHeight*rect.width/(rect.height*detail[1])) : original;
+      // The magnifier can frame a subject. Tapping the photo still gives pixel-level detail.
+      const area=detail || (!point && photos[photoIndex].zoomArea);
+      const size=area ? Math.min(box.clientWidth/area[0],box.clientHeight*rect.width/(rect.height*area[1])) : original;
       box.style.setProperty('--zoom-size',Math.max(size||0,rect.width*1.8)+'px');
       box.classList.add('zoomed');
       box.tabIndex=0;
@@ -145,6 +146,14 @@ const Site = (() => {
       img.alt = it.title;
       img.draggable = false;
       box.replaceChildren(img);
+      // Keep the full-size WebP visible while the online gallery fetches the original.
+      if (it.original && !window.offlineAsset) {
+        const original = new Image();
+        original.src = it.original;
+        original.decode().then(() => {
+          if (box.contains(img)) img.src = original.src;
+        }).catch(() => { /* The WebP remains available for zoom. */ });
+      }
     }
     caption.textContent = it.title;
     if (it.note || photos.length > 1) {

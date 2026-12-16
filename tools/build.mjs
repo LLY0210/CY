@@ -10,6 +10,9 @@ const types = {'.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.pn
 const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
 const refs = new Map(), payload = {};
 const manifest = JSON.parse(text('data/assets.json'));
+// The standalone gallery shares the cover's full-resolution WebP.
+const cover='assets/photos/forest-hd.webp';
+payload[cover]=['image/webp',readFileSync(cover,'base64')];
 for(const name of ['ai-ni','snow','heart','ten-seconds']){
   const path='assets/story/'+name+'.mp4';
   payload[path]=['video/mp4',readFileSync(path,'base64')];
