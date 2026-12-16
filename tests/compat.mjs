@@ -53,7 +53,7 @@ async function navigate(page) {
   await get('#results button').filter({hasText:'舞台'}).first().click();
   await text('#performance-title','霍元甲');
   await click('.clip-toggle');
-  await decode('.clips img');
+  await decode('.performance-still img');
   await escape();
   await click('#nav [href="#calendar"]');
   await click('[data-month="2"]');

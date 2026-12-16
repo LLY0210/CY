@@ -13,7 +13,7 @@ const Site = (() => {
   const { items, media, months } = window.QIZAI;
   const category = sec => items.filter(it => it.sec === sec).sort((a,b) =>
     (b.date || '').localeCompare(a.date || '', 'en') || b.at - a.at);
-  const asset = path => window.offlineAsset ? window.offlineAsset(path) : path;
+  const asset = path => window.offlineAsset ? window.offlineAsset(path) : path===media.stage ? path+'?v=2' : path;
   // Only for plain display strings. User-written messages are assigned with textContent.
   const escape = s => String(s ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
@@ -53,7 +53,7 @@ const Site = (() => {
   function swipe(el, move) {
     let point;
     el.addEventListener('touchstart', e => {
-      point = e.touches.length===1 && !e.target.closest('button:not(.droplet),input,textarea') ? e.touches[0] : null;
+      point = e.touches.length===1 && !e.target.closest('button:not(.droplet),input,textarea,video') ? e.touches[0] : null;
     }, {passive:true});
     el.addEventListener('touchcancel',()=>{point=null;},{passive:true});
     el.addEventListener('touchend', e => {

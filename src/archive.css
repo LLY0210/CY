@@ -33,7 +33,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 /* The supplied panoramas */
 .panorama { --height:clamp(190px,19.5vw,272px); background:#101a15; position:relative; color:white; isolation:isolate }
 .strip { overflow:auto hidden; display:flex; scrollbar-width:none; scroll-behavior:auto; user-select:none; cursor:grab; overscroll-behavior-x:contain }
-.strip::-webkit-scrollbar, #posters::-webkit-scrollbar, .clips::-webkit-scrollbar { display:none }
+.strip::-webkit-scrollbar, #posters::-webkit-scrollbar { display:none }
 .strip:focus-visible { outline-offset:-3px }
 .strip.dragging, .strip.dragging * { cursor:grabbing }
 .film { padding-block:17px }
@@ -134,13 +134,14 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 }
 #stage { padding-bottom:clamp(72px,6.6vw,112px) }
 #stages { --height:clamp(320px,44svh,528px); background:#060807 }
+/* The original JPEG is stored sideways. Rotate it for display without resampling. */
+#stages .band { height:var(--height); aspect-ratio:16369 / 976; overflow:hidden }
+#stages .long-image { position:absolute; top:100%; left:0; width:var(--height); height:auto; transform-origin:0 0; transform:rotate(-90deg) }
+.performance-still .slice img { width:100cqh; height:auto; transform-origin:0 0; transform:rotate(-90deg) translate(-50%,calc(-1 * var(--mid))) }
 .stage-spot { position:absolute; border:1px solid transparent; overflow:hidden; transition:border-color .33s }
-.stage-spot .over-icon { position:absolute; left:50%; bottom:10%; transform:translateX(-50%); transition:opacity .3s; opacity:0 }
+.stage-spot .over-icon { position:absolute; left:50%; bottom:60px; transform:translateX(-50%); transition:background .3s }
 .stage-spot:hover { border-color:#fff8 }
-.stage-spot:hover .over-icon, .stage-spot[aria-label*="动图"] .over-icon { opacity:1 }
-.stage-hover { position:absolute; inset:0; background:#0b1412dc; display:flex; gap:4px; align-items:center; justify-content:center; pointer-events:none; padding:6px; animation:appear .38s var(--ease) }
-.stage-hover img { width:calc(33.33% - 3px); max-height:100%; object-fit:contain }
-.stage-hover b { position:absolute; bottom:4%; text-shadow:0 1px 5px #000; color:white; letter-spacing:.12em; font-weight:500 }
+.stage-spot:hover .over-icon { background:#17342ccc }
 .tracklist { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0 30px; margin-top:35px }
 .tracklist button {
   display:flex; align-items:center; border-bottom:1px solid var(--line); gap:12px; min-height:68px; text-align:left;
@@ -157,15 +158,18 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 #show-list .icon { margin-left:auto }
 #stage-detail { width:min(950px,95vw); max-height:95svh; border-radius:12px; overflow:auto }
 #stage-detail .close { background:#0a0e10bb }
-.performance-media { position:relative; background:#070a09; padding:6px; display:grid; grid-template-columns:minmax(0,1fr); place-items:center; min-height:min(350px,46svh) }
-.performance-still { width:min(100%,calc((90svh - 160px) * var(--ratio))); aspect-ratio:var(--ratio) }
-.clips { display:flex; max-width:100%; width:100%; align-items:center; justify-content:safe center; gap:8px; overflow:auto; scroll-snap-type:x mandatory; scrollbar-width:thin }
-.clips img { width:calc(33.33% - 6px); object-fit:contain; height:auto; max-height:calc(90svh - 160px); scroll-snap-align:center }
-.clip-toggle { display:inline-flex; align-items:center; gap:7px; padding:8px 14px; font-size:13px; letter-spacing:.03em; border-radius:30px; background:#071816cf; position:absolute; bottom:14px; left:14px; border:1px solid #fff4 }
-.clip-toggle .icon { width:15px }
-.performance-caption { flex-wrap:nowrap; padding:24px 32px }
+#stage-detail.vertical { width:min(95vw,max(400px,calc((94svh - 110px) * 9 / 16))) }
+.performance-media { background:#070a09; display:grid; grid-template-columns:minmax(0,1fr); place-items:center }
+.performance-media video { width:100%; max-height:calc(94svh - 118px); aspect-ratio:16 / 9; object-fit:contain; background:#000 }
+.vertical .performance-media video { aspect-ratio:9 / 16 }
+.performance-still { width:min(100%,calc((94svh - 118px) * var(--ratio))); aspect-ratio:var(--ratio) }
+.clip-toggle { flex:none; padding:8px 12px; font-size:13px; letter-spacing:.03em; border-radius:30px; border:1px solid #fff5; margin-left:auto }
+.clip-toggle:hover { background:#fff2 }
+.performance-caption { flex-wrap:nowrap; padding:18px 22px; gap:14px }
 .performance-caption p { font-size:13px; letter-spacing:.08em; color:var(--moss) }
-.performance-caption h2 { font-size:clamp(21px,2.1vw,32px); margin-top:3px }
+.performance-caption h2 { font-size:clamp(20px,2.1vw,30px); margin-top:3px; line-height:1.35 }
+.vertical .performance-caption h2 { font-size:19px }
+.performance-caption .controls { flex:none; gap:6px }
 
 /* Campaign prints retain each original aspect ratio. */
 #posters {
@@ -254,7 +258,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   .performance-caption h2 { font-size:19px; line-height:1.5 }
   .performance-caption .controls { gap:6px }
   .performance-caption .circle { width:37px; height:37px }
-  .clips img { flex:none; width:73%; max-height:62svh }
+  .clip-toggle { padding:7px 10px }
   .poster-photo { height:clamp(295px,89vw,395px); min-width:0 }
   .poster-label { margin-top:16px }
   .poster-label strong { font-size:20px }
@@ -267,4 +271,9 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   .range-num { display:none }
   .facts dd { letter-spacing:0 }
   .tracklist button { font-size:13px }
+  .performance-caption { display:grid; grid-template-columns:1fr auto; padding:10px 16px 14px; gap:8px }
+  .performance-caption > div:first-child { grid-column:1/-1 }
+  .performance-caption h2 { line-height:1.25 }
+  .clip-toggle { margin:0; justify-self:start }
+  .performance-media video { max-height:calc(94svh - 126px) }
 }

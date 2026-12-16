@@ -89,20 +89,25 @@ export async function runDesktop(page) {
   await click('#stage-filter [data-group="stage"]');
   await count('#tracklist button',10);
   await decode('#stages .long-image');
+  assert.deepEqual(await get('#stages img').first().evaluate(img=>[img.naturalWidth,img.naturalHeight]),[976,16369]);
+  const seconds=[8.31,8.41,9.82,8.92,11.77,10.01,8.10,8.75,12.42,11.22];
   for(let i=0;i<10;i++) {
     await click('[data-track="'+i+'"]');
     assert.equal(await label('#performance-title'),await label('[data-track="'+i+'"] span'));
+    await page.waitForFunction(()=>{const v=document.querySelector('#stage-detail video');return v&&!v.paused&&v.currentTime>0;});
+    const video=get('#stage-detail video');
+    assert(await video.evaluate((v,i)=>v.controls&&v.playsInline&&!v.muted&&(v.videoWidth>v.videoHeight)===(i===0),i));
+    assert(Math.abs(await video.evaluate(v=>v.duration)-seconds[i])<.06);
+    await click('.clip-toggle');
+    await count('#stage-detail video',0);
     await decode('.performance-still img');
-    if([1,2,9].includes(i)) {
+    if(i===0){
       await click('.clip-toggle');
-      await count('.clips img',3);
-      await decode('.clips img');
-      await click('.clip-toggle');
-      await count('.clips img',0);
+      await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
     }
     await escape();
   }
-  console.log('All 34 works, 21 television and concert listings, 10 stages, 9 highlights checked.');
+  console.log('All 34 works, 21 television and concert listings, 10 stage videos and photos checked.');
   await decode('.poster img');
   await count('.poster',15);
   await click('#poster-next');
@@ -239,11 +244,10 @@ export async function runMobile(page) {
   await click('#nav [href="#stage"]');
   assert.equal(await get('#menu-button').getAttribute('aria-expanded'),'false');
   await click('[data-track="2"]');
-  await click('.clip-toggle');
-  await decode('.clips img');
-  assert(await get('.clips').evaluate(el=>el.scrollWidth>el.clientWidth));
+  await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
   await click('#stage-detail .next');
   await text('#performance-title','惊鸿一面');
+  await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
   await click('#stage-detail .close');
   await click('#search-button');
   await get('#query').fill('乘风总决赛');

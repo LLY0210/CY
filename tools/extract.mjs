@@ -22,16 +22,18 @@ function asset(name, url) {
   return path;
 }
 
-const [forest, roles, portrait, stage] = [...html.matchAll(/<img\b[^>]*\bsrc="(data:image\/jpeg;base64,[^"]+)"/g)].map(m => m[1]);
+const [forest, roles, portrait] = [...html.matchAll(/<img\b[^>]*\bsrc="(data:image\/jpeg;base64,[^"]+)"/g)].map(m => m[1]);
 const media = {
   forest: asset('photos/forest', forest),
   portrait: asset('photos/portrait', portrait),
   roles: asset('photos/roles', roles),
-  stage: asset('photos/stage', stage),
+  stage: 'assets/photos/stage.jpg',
   music: 'assets/audio/aini.mp3',
 };
-// Keep the reviewed cut when refreshing the archive from the original export.
-hashes[media.music] = createHash('sha256').update(readFileSync(media.music)).digest('hex');
+// Keep the replacement panorama and trimmed recording on archive refresh.
+for (const path of [media.stage, media.music]) {
+  hashes[path] = createHash('sha256').update(readFileSync(path)).digest('hex');
+}
 const items = readConst('SEED').map(entry => {
   const record = {};
   for (const [k,v] of Object.entries(entry)) {

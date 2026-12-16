@@ -85,7 +85,9 @@ if (existsSync('template')) {
   }
   const binary = [...html.matchAll(/data:(?:image\/jpeg|audio\/mpeg);base64,[A-Za-z0-9+/=]+/g)];
   ['forest','music','roles','portrait','stage'].forEach((key,i) => {
-    if (key === 'music') {
+    if (key === 'stage') {
+      assert.equal(sha(Buffer.from(binary[i][0].split(',')[1], 'base64')), '62c37d0b889b3f63ec20db8907d7003ec0449e99d4582e292ee77b70d5c917ce');
+    } else if (key === 'music') {
       // The template includes the spoken outro. The site uses the trimmed MP3.
       assert.equal(sha(Buffer.from(binary[i][0].split(',')[1], 'base64')), 'b074ced6866ba5d10e08cc95630491a369d5f66c7797c9ed777e819f28c7d1cb');
     } else checkEmbedded(binary[i][0],media[key]);

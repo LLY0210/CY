@@ -126,42 +126,76 @@
   $('#work-next').onclick=()=>turnPage(1);
   renderWorks();
   const stageDialog=$('#stage-detail');
-  let activeStage=0;
+  const bgm=$('#audio');
+  let activeStage=0, resumeMusic=false;
+  function stopStage(){
+    const video=$('video',stageDialog);
+    if(!video)return;
+    video.onerror=null;
+    video.pause();
+    video.removeAttribute('src');
+    video.load();
+  }
   function showStage(index) {
+    if(!stageDialog.open)resumeMusic=!bgm.paused;
+    bgm.pause();
+    stopStage();
     activeStage=(index+stages.length)%stages.length;
-    const it=stages[activeStage];
+    const it=stages[activeStage], number=pad(activeStage+1);
     const [x,,w]=it.spot.split(',').map(Number);
     const still='<div class="performance-still" style="--ratio:'+w/100*16369/976+'">'+slice('stage',x,x+w,it.title)+'</div>';
     const controls='<div class="controls"><button class="circle prev" aria-label="上一个舞台">'+icon('left')+'</button>'+
       '<button class="circle next" aria-label="下一个舞台">'+icon('right')+'</button></div>';
     stageDialog.innerHTML=closeButton+'<div class="performance-media"></div>'+
-      '<div class="performance-caption"><div><p>'+esc(it.sub)+'　/　'+pad(activeStage+1)+'</p><h2 id="performance-title">'+esc(it.title)+'</h2></div>'+controls+'</div>';
-    const box=$('.performance-media',stageDialog);
-    const fill = play => {
-      box.innerHTML= play ? '<div class="clips">'+it.gifs.map((g,i)=>'<img src="'+asset(g)+'" alt="'+esc(it.title)+'，高光动图 '+(i+1)+'">').join('')+'</div>' : still;
-      if (!it.gifs) return;
-      const button=document.createElement('button');
-      button.className='clip-toggle';
-      button.innerHTML=icon(play?'pause':'play')+(play?'切回写真':'播放动图');
-      button.onclick=()=>fill(!play);
-      box.append(button);
+      '<div class="performance-caption"><div><p>'+esc(it.sub)+'　/　'+number+'</p><h2 id="performance-title">'+esc(it.title)+'</h2></div>'+
+      '<button class="clip-toggle"></button>'+controls+'</div>';
+    const box=$('.performance-media',stageDialog), toggle=$('.clip-toggle',stageDialog);
+    const photo=error=>{
+      stopStage();
+      stageDialog.classList.remove('vertical');
+      box.innerHTML=still;
+      toggle.textContent=error?'重试视频':'看视频';
+      toggle.onclick=play;
     };
-    fill(it.gifs && !reduced.matches);
+    function play(){
+      const video=document.createElement('video');
+      stageDialog.classList.toggle('vertical',activeStage!==0);
+      video.controls=true;
+      video.playsInline=true;
+      video.setAttribute('aria-label',it.title+' · 舞台视频');
+      video.onerror=()=>photo(true);
+      video.src=asset('assets/stage/'+number+'.mp4');
+      box.replaceChildren(video);
+      toggle.textContent='看写真';
+      toggle.onclick=()=>photo(false);
+      video.play().catch(error=>{
+        if(error.name==='NotAllowedError'&&video.isConnected){
+          video.muted=true;
+          video.play().catch(()=>{}); // Native controls remain available.
+        }
+      });
+    }
     $('.prev',stageDialog).onclick=()=>showStage(activeStage-1);
     $('.next',stageDialog).onclick=()=>showStage(activeStage+1);
     modal(stageDialog);
+    play();
   }
-  stageDialog.onclose=()=>stageDialog.replaceChildren();
-  stageDialog.onkeydown=e=>{
-    if (e.key==='ArrowRight') showStage(activeStage+1);
-    if (e.key==='ArrowLeft') showStage(activeStage-1);
+  stageDialog.onclose=()=>{
+    if(stageDialog.open)return;
+    stopStage();
+    stageDialog.replaceChildren();
+    if(resumeMusic)bgm.play().catch(()=>{});
+    resumeMusic=false;
   };
-  swipe(stageDialog,dir=>{
-    if (!$('.clips',stageDialog)) showStage(activeStage+dir);
-  });
+  stageDialog.onkeydown=e=>{
+    if(e.target.tagName==='VIDEO')return;
+    if(e.key==='ArrowRight')showStage(activeStage+1);
+    if(e.key==='ArrowLeft')showStage(activeStage-1);
+  };
+  swipe(stageDialog,dir=>showStage(activeStage+dir));
   panorama($('#stages'),'stage',stages,showStage);
   $('#tracklist').innerHTML=stages.map((it,i)=>'<button data-track="'+i+'"><small>'+pad(i+1)+'</small><span>'+esc(it.title)+'</span>'+
-    (it.gifs?icon('play'):icon('out'))+'</button>').join('');
+    icon('play')+'</button>').join('');
   $$('#tracklist button').forEach((btn,i)=>btn.onclick=()=>showStage(i));
   const groups = [['stage','乘风 2026'],['variety','综艺'],['gala','晚会盛典'],['concert','演唱会']];
   drawFilters($('#stage-filter'),groups,value=>{

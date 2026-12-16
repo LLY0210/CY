@@ -16,7 +16,13 @@ const cover='assets/photos/forest-hd.webp';
 payload[cover]=['image/webp',readFileSync(cover,'base64')];
 for(const name of ['ai-ni','snow','heart','ten-seconds']){
   const path='assets/story/'+name+'.mp4';
-  payload[path]=['video/mp4',readFileSync(path,'base64')];
+  const source=name==='ai-ni'?'assets/offline/ai-ni.mp4':path;
+  payload[path]=['video/mp4',readFileSync(source,'base64')];
+}
+// Keep all ten performances playable offline within the single-file size limit.
+for(let i=1;i<=10;i++){
+  const name=String(i).padStart(2,'0')+'.mp4';
+  payload['assets/stage/'+name]=['video/mp4',readFileSync('assets/offline/'+name,'base64')];
 }
 for(const name of ['opening','meal-note','meal-award']){
   const path='assets/story/'+name+'.m4a';

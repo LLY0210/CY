@@ -21,10 +21,11 @@ assert(html.equals(readFileSync(file)));
 const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
-for(const dir of ['assets/story','assets/room']){
+for(const dir of ['assets/story','assets/room','assets/stage']){
   for(const name of readdirSync(dir).filter(name=>/\.(mp4|m4a)$/.test(name))){
     const path=dir+'/'+name;
-    manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
+    const source=dir==='assets/stage'||name==='ai-ni.mp4'?'assets/offline/'+name:path;
+    manifest[path]=createHash('sha256').update(readFileSync(source)).digest('hex');
   }
 }
 
@@ -105,10 +106,9 @@ async function movement(page) {
   await page.waitForFunction(()=>document.querySelector('#stages .strip').scrollLeft>8);
   await get('#stages .strip').hover();
   await get('.stage-spot[data-stage="1"]').first().hover();
-  await count('.stage-hover img',3);
-  await decode('.stage-hover img');
   await get('.stage-spot[data-stage="1"]').first().click();
-  await decode('.clips img');
+  await page.waitForFunction(()=>document.querySelector('#stage-detail video')?.currentTime>0);
+  assert.equal(await get('#performance-title').textContent(),'霍元甲');
   await escape();
   await page.emulateMedia({reducedMotion:'reduce'});
   await page.waitForFunction(()=>document.querySelector('#stages .toggle').getAttribute('aria-pressed')==='false');

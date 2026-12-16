@@ -1,7 +1,7 @@
 'use strict';
 // A single, native, horizontally scrollable strip stays usable without animation.
 Site.panorama = function (root, key, stages=[], openStage) {
-  const { $, $$, asset, media, reduced, icon, escape } = Site;
+  const { $, $$, asset, media, reduced, icon } = Site;
   const strip = $('.strip',root);
   const title = key==='roles'?'角色长卷':'舞台长卷';
   const height = key==='roles'?272:976;
@@ -17,9 +17,9 @@ Site.panorama = function (root, key, stages=[], openStage) {
     // The accessible song list follows the moving image.
     spot.tabIndex=-1;
     spot.dataset.stage=i;
-    spot.setAttribute('aria-label',it.title+(it.gifs?'，查看高光动图':'，查看舞台写真'));
+    spot.setAttribute('aria-label','播放《'+it.title+'》舞台视频');
     spot.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%;';
-    spot.innerHTML='<span class="over-icon">'+icon(it.gifs?'play':'expand')+'</span>';
+    spot.innerHTML='<span class="over-icon">'+icon('play')+'</span>';
     band.append(spot);
   });
   const repeat = band.cloneNode(true);
@@ -121,20 +121,6 @@ Site.panorama = function (root, key, stages=[], openStage) {
     if (dragging) return;
     const spot=event.target.closest('.stage-spot');
     if (spot) openStage(+spot.dataset.stage);
-  });
-  strip.addEventListener('pointerover',e=>{
-    const spot=e.target.closest('.stage-spot');
-    if(e.pointerType!=='mouse' || reduced.matches || !spot || spot.contains(e.relatedTarget)) return;
-    const it=stages[+spot.dataset.stage];
-    if (!it.gifs) return;
-    const holder=document.createElement('span');
-    holder.className='stage-hover';
-    holder.innerHTML=it.gifs.map(src=>'<img alt="" src="'+asset(src)+'">').join('')+'<b>'+escape(it.title)+'</b>';
-    spot.append(holder);
-  });
-  strip.addEventListener('pointerout',e=>{
-    const spot=e.target.closest('.stage-spot');
-    if (spot && !spot.contains(e.relatedTarget)) $$('.stage-hover',spot).forEach(el=>el.remove());
   });
   display();
 };
