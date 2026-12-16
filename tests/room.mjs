@@ -59,6 +59,9 @@ async function audit(page) {
 }
 async function desktop(page){
   const {get,click,text}=helpers(page);
+  // Let Chromium finish painting each hash navigation (including its local
+  // favicon request) before immediately navigating away or reloading.
+  const painted=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
   await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'});
   await get('#visitor-form').waitFor();
   await audit(page);
@@ -103,8 +106,10 @@ async function desktop(page){
   }
   await get('#visitor.complete').waitFor();
   await click('#leave-room');
+  await painted();
   await page.goBack();
   await get('#lounge[open][data-view=play]').waitFor();
+  await painted();
   await page.reload();
   await text('#room-guide','6 / 6');
   await text('#edit-visitor','露珠七仔');
@@ -114,6 +119,7 @@ async function desktop(page){
   await get('#ear').waitFor();
   await click('#nav [href="#calendar"]');
   await page.waitForURL('**#calendar');
+  await painted();
   await page.reload();
   assert.equal(await get('#lounge').isVisible(),false);
 }
@@ -220,23 +226,32 @@ async function activities(page){
   await page.waitForURL('**#room');
   await text('#room-guide','0 / 6');
   await tap('.room-controls .open-games');
-  await tap('[data-game=fruit]');
+  await tap('[data-game=dabao]');
+  await text('#arcade-title','合成大宝');
+  await get('#dabao-faces').evaluate(img=>img.decode());
+  assert(await get('#dabao-faces').evaluate(img=>img.naturalWidth===7*img.naturalHeight));
+  assert.match(await get('#dabao-order').getAttribute('aria-label'),/棕帽口罩、鼓脸、白蝴蝶结、双丸子头、米色开衫、小粉帽、大宝。当前最高第 1 级/);
+  await shot('dabao-start');
   await tap('#game-start');await audit(page);
   await tap('#game-board');
   await page.waitForTimeout(700);
   await tap('#game-board');
   await page.waitForFunction(()=>Number(document.querySelector('#game-score').textContent)>0);
   await text('#game-best','2');
+  assert.match(await get('#dabao-order').getAttribute('aria-label'),/当前最高第 2 级/);
   await tap('#game-pause');await text('#game-start','继续游戏');
   await tap('#game-start');
-  await shot('basket');
+  await shot('dabao');
   await tap('#to-games');await tap('#arcade [data-close]');
   await tap('#leave-room');
   await tap('#header .open-games');
-  await tap('[data-game=fruit]');await text('#game-best','2');
+  await tap('[data-game=dabao]');await text('#game-best','2');
   await tap('#to-games');
   await page.clock.install();
   await tap('[data-game=mole]');await tap('#game-start');
+  await get('#mole-face').evaluate(img=>img.decode());
+  assert(await get('#mole-face').evaluate(img=>img.naturalWidth===img.naturalHeight));
+  assert(!await get('#dabao-order').isVisible());
   await page.waitForTimeout(180);
   await shot('meadow');
   for(const n of '123456789')await page.keyboard.press(n);
@@ -251,12 +266,50 @@ async function activities(page){
   await page.keyboard.press('Escape');
   assert.equal(await get('#arcade').isVisible(),false);
 }
+async function dabao(page){
+  const {get,click,text}=helpers(page);
+  await page.evaluate(()=>location.hash='dabao');
+  await get('#game-start').waitFor();
+  await get('#dabao-faces').evaluate(img=>img.decode());
+  const visible=await get('#arcade').evaluate(d=>{
+    const r=d.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=innerHeight&&d.scrollHeight===d.clientHeight;
+  });
+  assert(visible);
+  await page.clock.install({time:new Date('2026-03-08T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-03-08T12:00:03Z'));
+  // Always queue the highest available starter and let the real drops settle.
+  await page.evaluate(()=>{Math.random=()=>.99;});
+  await click('#game-start');
+  const progress=new Set();
+  for(let i=0;i<20;i++){
+    await page.keyboard.press('Space');
+    await page.clock.runFor(1050);
+    progress.add((await get('#dabao-order').getAttribute('aria-label')).match(/第 (\d) 级/)[1]);
+  }
+  assert.equal([...progress].join(''),'1234567');
+  await text('#game-cover strong','合出大宝啦');
+  await page.screenshot({path:shots+'/dabao-won.jpg',quality:94});
+  const best=await get('#game-best').innerText();
+  // Alternating sizes in the same column eventually reach the dotted line.
+  await page.evaluate(()=>{let n=0;Math.random=()=>n++%2?.01:.99;});
+  await click('#game-start');await text('#game-score','0');
+  for(let i=0;i<15&&await get('#game-cover').isHidden();i++){
+    await page.keyboard.press('Space');
+    await page.clock.runFor(1220);
+  }
+  await text('#game-cover strong','堆过线');
+  assert.equal(await get('#game-best').innerText(),best);
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**#welcome');
+}
 export async function checkRoom(browser,file){
   await checkBackdrop(browser,file,false);
   if(file==='index.html')await checkBackdrop(browser,file,true);
   await inspect(browser,file,{name:'room-walk',width:1440,height:900,room:true,reducedMotion:'no-preference'},desktop);
   await inspect(browser,file,{name:'room-touch',width:390,height:844,room:true,mobile:true},touch);
   await inspect(browser,file,{name:'activities',width:390,height:844,room:true,mobile:true},activities);
+  await inspect(browser,file,{name:'dabao',width:1366,height:768,room:true},dabao);
 }
 if(import.meta.url===pathToFileURL(process.argv[1]).href){
   const browser=await launch();

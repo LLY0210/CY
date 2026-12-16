@@ -51,7 +51,7 @@
 #cinema-credit { margin-top:12px; font-size:12px; color:#ffe9ce; text-align:center; font-weight:600 }
 #cinema-fans { width:min(94%,43dvh,390px); padding:0; background:transparent; border:0 }
 #cinema-fans canvas { width:100%; height:auto; display:block }
-#cinema[data-clip=heart] #cinema-fans { width:min(21dvh,52%,180px); cursor:auto; opacity:1 }
+#cinema:is([data-clip=heart],[data-clip=snow]) #cinema-fans { width:min(21dvh,52%,180px); cursor:auto; opacity:1 }
 #flying-heart {
   font:bold clamp(36px,6dvh,62px)/1 Arial; position:absolute; color:#ff81a7; text-shadow:0 2px #ffeff1,0 -2px #ffeff1,2px 0 #ffeff1,-2px 0 #ffeff1,0 0 14px #f33567;
   pointer-events:none; z-index:2;
@@ -65,9 +65,9 @@
   #cinema-side { position:relative; gap:12px; width:min(100%,520px) }
   #cinema-side section { padding:18px 12px 13px }
   #cinema-fans { width:min(120px,32vw); position:absolute; top:14px; left:5px; z-index:1 }
-  #cinema[data-clip=heart] #cinema-fans { width:64px; left:14px; top:11px }
+  #cinema:is([data-clip=heart],[data-clip=snow]) #cinema-fans { width:64px; left:14px; top:11px }
   #cinema-line { margin-left:min(114px,31vw); font-size:15px; min-height:4.65em; display:flex; align-items:center }
-  #cinema[data-clip=heart] #cinema-line { margin-left:78px }
+  #cinema:is([data-clip=heart],[data-clip=snow]) #cinema-line { margin-left:78px }
   #cinema-actions { margin-top:5px }
   #cinema .room-pill { height:38px; font-size:14px; padding:0 11px }
   #cinema-list { padding:18px 14px; gap:10px }
@@ -95,4 +95,40 @@
   #cinema-credit { font-size:10px }
   #cinema-list { gap:6px; padding:14px 20px }
   #cinema-list button { height:44px }
+}
+
+/* Keep the tap target on the recorded hand when the phone rotates. */
+#cinema[data-clip=snow] {
+  background:radial-gradient(circle,#fff9 1px,transparent 2px) 12px 9px / 89px 81px,
+    radial-gradient(circle,#fff6 1.5px,transparent 3px) 22px 0 / 127px 117px,
+    radial-gradient(ellipse at 42% 38%,#99b7d3ed,#314369f5 84%);
+}
+#snow-frame { position:relative; width:min(100cqw,55cqh); aspect-ratio:9/16 }
+#cinema #snow-frame video { width:100%; height:100% }
+#snow-touch {
+  position:absolute; left:41.5%; top:74%; transform:translate(-50%,-50%); isolation:isolate;
+  width:max(44px,25%); aspect-ratio:1; border-radius:50%; border:3px dashed #fff;
+  background:#ffaac622; box-shadow:0 0 0 2px #bf3769,inset 0 0 0 2px #bf3769,0 0 12px #fff3f6;
+}
+#snow-touch::after {
+  content:'♥'; display:grid; place-items:center; position:absolute; right:-8%; top:-12%;
+  background:#bc3660; color:white; border:2px solid white; font:700 19px/1 Arial;
+  width:29px; height:29px; border-radius:50%;
+}
+#snow-touch:disabled { opacity:1; border-color:transparent; background:transparent; box-shadow:none }
+#snow-touch:disabled::after { top:15%; right:15%; transform:scale(1.35) }
+@media(prefers-reduced-motion:no-preference) {
+  #snow-touch:enabled { animation:snow-ring 1s ease-in-out infinite alternate }
+  #snow-touch:disabled::after { animation:snow-bump .74s ease-out both }
+}
+@keyframes snow-ring { to { box-shadow:0 0 0 3px #be4265,0 0 0 10px #ffcfde99 } }
+@keyframes snow-bump {
+  0% { transform:translate(24px,24px) scale(.8) }
+  30% { transform:translate(-8px,-6px) scale(1.6) }
+  100% { transform:translate(0,-55px) scale(1.1); opacity:0 }
+}
+@media(min-aspect-ratio:1/1) and (max-height:420px) {
+  #cinema-list { padding:8px 12px; gap:4px }
+  #cinema-list h3 { font-size:16px; margin:0 }
+  #cinema-list button { height:clamp(34px,11dvh,44px); font-size:14px }
 }

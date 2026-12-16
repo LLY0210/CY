@@ -16,6 +16,8 @@ export async function checkStory(browser,file){
       await get('#cinema[open][data-clip="'+id+'"]').waitFor();
       await page.waitForFunction(()=>document.querySelector('#cinema video')?.readyState>=2);
       assert(Math.abs(await video.evaluate(v=>v.duration)-seconds)<.2);
+      assert.equal(await get('#cinema-credit').isVisible(),id==='ai-ni');
+      if(id==='ai-ni')await text('#cinema-credit','@江江要开心-_');
       assert(await get('#audio').evaluate(a=>a.paused));
     }
     const seek=t=>video.evaluate((v,t)=>{v.currentTime=t;},t);
@@ -131,8 +133,23 @@ export async function checkStory(browser,file){
       await press('[data-place=brands]');
       await text('#dream-text','0104');
       for(let n=0;n<6;n++)await next();
-      await get('#dream-actions button').last().click();
-      await text('#dream-text','拖鞋');await next();
+      await text('#dream-heading','第二场雪');
+      await text('#dream-text','初雪那天');await next();
+      await text('#dream-text','没那么在意');await next();
+      await text('#dream-text','补给七仔的初雪');await next();
+      await text('#dream-text','第二次下雪');await next();
+      await checkClip('snow',12.03);
+      await seek(11.45);
+      await get('#snow-touch').waitFor();
+      assert(await video.evaluate(v=>v.paused&&Math.abs(v.currentTime-11.2)<.05));
+      await shot('snow');
+      await press(mobile?'#snow-touch':'#cinema-main');
+      await get('#cinema-main').filter({hasText:'下一句'}).waitFor();
+      for(const line of ['冻紫','哪能样样都知道','后来她知道七仔想看','不再因为一次没等到']){
+        await text('#cinema-line',line);await press('#cinema-main');
+      }
+      await text('#cinema-line','快把手揣回兜里');
+      await text('#cinema-main','回她一颗心');await press('#cinema-main');
       await checkClip('heart',34.32);
       await seek(25.6);
       await page.getByRole('button',{name:'当然满意！'}).waitFor();

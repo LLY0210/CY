@@ -1,5 +1,5 @@
 'use strict';
-// A single player serves the three memories and their direct replay links.
+// A single player serves the memories and their direct replay links.
 // No MP4 is attached until a reader opens that chapter or selects a film.
 const Cinema=(()=>{
   const {$,asset,reduced}=Site;
@@ -8,11 +8,25 @@ const Cinema=(()=>{
   const primary=$('#cinema-main'),extra=$('#cinema-extra'),heart=$('#flying-heart'),audio=$('#audio');
   const clips={
     'ai-ni':['第三章 · 《爱你》','舞台视频　微博 @江江要开心-_','那两个音符响起来的时候，我好像又回到了台下。'],
-    heart:['第四章 · 送给七仔的心','送给七仔的心　@无孩爱猫女研制中','按下红心，相机里多了一段录像。她手里拿着什么？'],
-    'ten-seconds':['终章 · 陪我倒回去十秒','舞台视频　微博 @木青山海','你说的也是她转过身来笑的那一下？来，坐我旁边。']
+    snow:['第四章 · 第二场雪','','相机里有一段十二秒的录像，叫「补给七仔的初雪」。'],
+    heart:['第四章 · 送给七仔的心','','按下红心，相机里多了一段录像。她手里拿着什么？'],
+    'ten-seconds':['终章 · 陪我倒回去十秒','','你说的也是她转过身来笑的那一下？来，坐我旁边。']
   };
   const has=id=>id==='screenings'||Object.hasOwn(clips,id);
-  const smile=25.77;
+  const smile=25.77,fist=11.2;
+  const snowIntro=[
+    ['我','初雪那天，我刷了好多次手机。好想看瑶瑶拍雪啊。'],
+    ['我','一直没等到。那时候我还偷偷想过，她是不是没那么在意我们呀？'],
+    ['相机','收藏夹里还有一段十二秒的录像。文件名叫「补给七仔的初雪」。'],
+    ['我','咦？这天……已经是第二次下雪了。']
+  ];
+  const snowNotes=[
+    '碰！……等一下，你的手怎么都冻紫了呀。',
+    '我那天光顾着等了。可我们想看什么，她哪能样样都知道呀？',
+    '后来她知道七仔想看。你看，雪又下了，她就跑去给我们拍了。',
+    '下次想看什么，我就大大方方告诉她。也不再因为一次没等到，就怀疑她对我们的喜欢了。',
+    '瑶瑶，雪我收到啦。快把手揣回兜里！'
+  ];
   let cleanup;
   function stop(){
     cleanup?.();cleanup=null;dialog.close();
@@ -30,8 +44,8 @@ const Cinema=(()=>{
   }
   function open(id,avatar,done,continueLabel){
     const [heading,credit,intro]=clips[id];
-    const pair=id==='ten-seconds',gift=id==='heart';
-    if(!gift){canvas.width=720;canvas.height=520;}
+    const pair=id==='ten-seconds',gift=id==='heart',snow=id==='snow',solo=gift||snow;
+    if(!solo){canvas.width=720;canvas.height=520;}
     const video=document.createElement('video');
     const wasPlaying=!audio.paused;
     audio.pause();
@@ -39,19 +53,29 @@ const Cinema=(()=>{
     const finish=continueLabel||'回放映室';
     list.hidden=true;screening.hidden=false;
     dialog.dataset.clip=id;
-    $('#cinema-credit').textContent=credit;
-    fans.disabled=gift;fans.setAttribute('aria-label',gift?'七仔的表情':'挥一挥应援棒');
+    const creditLine=$('#cinema-credit');
+    creditLine.hidden=!credit;creditLine.textContent=credit;
+    fans.disabled=solo;fans.setAttribute('aria-label',solo?'七仔的表情':'挥一挥应援棒');
     video.preload='metadata';video.controls=true;video.playsInline=true;
     video.setAttribute('aria-label',heading);
-    screen.replaceChildren(video);
+    let touch,noteIndex=0;
+    if(snow){
+      const wrapper=document.createElement('div');
+      wrapper.id='snow-frame';
+      touch=document.createElement('button');
+      touch.id='snow-touch';touch.type='button';touch.hidden=true;
+      touch.setAttribute('aria-label','点她伸出的手碰拳');
+      touch.onclick=bump;
+      wrapper.append(video,touch);screen.replaceChildren(wrapper);
+    }else screen.replaceChildren(video);
     function say(who,words,mood=0){
       const line=$('#cinema-line');
       if(line.textContent===words)return;
       $('#cinema-speaker').textContent=who;line.textContent=words;
-      if(gift)Visitor.draw(canvas,mood);
+      if(solo)Visitor.draw(canvas,mood);
     }
     function cheer(n){
-      if(gift||n===wave)return;
+      if(solo||n===wave)return;
       stopFans?.();wave=n;
       stopFans=playCheer(canvas,avatar,{pair,lit:true,wave:n,guest:false});
     }
@@ -69,8 +93,20 @@ const Cinema=(()=>{
     }
     function rewind(){start('rewind',smile-10);}
     function answer(){phase='answered';play();}
+    function bump(){
+      if(phase!=='fist')return;
+      phase='bumped';touch.disabled=true;primary.focus({preventScroll:true});
+      say('我',snowNotes[0],1);play();
+    }
+    function snowPage(){
+      say('我',snowNotes[noteIndex],[1,3,0,0,2][noteIndex]);
+      if(noteIndex<snowNotes.length-1)buttons('下一句　›',()=>{noteIndex++;snowPage();});
+      else buttons('回她一颗心',()=>{stop();done('heart');},'再看一遍',()=>start('first',0));
+    }
     function prompt(){
-      if(phase==='question')buttons('当然满意！',answer);
+      if(phase==='fist')buttons('和瑶瑶碰个拳',bump);
+      else if(phase==='snow-note')snowPage();
+      else if(phase==='question')buttons('当然满意！',answer);
       else if(phase==='smile')buttons('倒回去 10 秒',rewind,'从头看',()=>start('all',0));
       else if(phase==='together')buttons('从头看　▶',()=>start('all',0),'再倒十秒',rewind);
       else if(phase==='end'&&gift)buttons('回她一颗心',reply,'再看一遍',()=>start('first',0));
@@ -78,23 +114,24 @@ const Cinema=(()=>{
       else if(phase==='ready')buttons(pair?'一起看　▶':'开始播放　▶',()=>start('first',pair?18:0));
       else {
         const toggle=()=>video.paused?play():video.pause();
-        buttons(video.paused?'继续播放':'暂停',toggle,pair&&phase!=='all'?'从头看':gift?'':'挥一挥',
+        buttons(video.paused?'继续播放':'暂停',toggle,pair&&phase!=='all'?'从头看':solo?'':'挥一挥',
           pair&&phase!=='all'?()=>start('all',0):fans.onclick);
       }
     }
     function start(next,time){
-      phase=gift?'first':next;
+      phase=solo?'first':next;
+      if(snow){touch.hidden=true;touch.disabled=false;noteIndex=0;}
       video.controls=true;heart.hidden=true;
       video.currentTime=time;
       if(pair){
         if(next==='rewind')say('来客','哎，倒多了。');
         else if(next==='all')say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
         else say('来客','嘘……就快到她转身的地方啦。');
-      }else if(!gift)say('我','瑶瑶！这次，我也要跟着台下一起挥。');
+      }else if(!solo)say('我','瑶瑶！这次，我也要跟着台下一起挥。');
       play();
     }
     function play(){
-      video.controls=true;
+      video.controls=phase!=='bumped';
       video.play().catch(error=>{
         if(!ended&&!video.error&&error.name!=='AbortError')buttons('点击播放　▶',play);
       });
@@ -119,7 +156,16 @@ const Cinema=(()=>{
     function sync(){
       const t=video.currentTime;
       if(ended||video.seeking||phase==='ready'||phase==='error')return;
-      if(gift){
+      if(snow&&phase==='first'){
+        if(t>=fist){
+          hold('fist',fist);touch.hidden=false;
+          say('我','她把拳头伸过来啦。点一下，跟她碰个拳！',1);
+        }else if(!continueLabel){
+          // A direct replay includes the context normally shown by the camera.
+          const line=t<3.6?0:t<8?1:3;
+          say(...snowIntro[line],line===1?3:avatar);
+        }else say('我','这是瑶瑶补给七仔的初雪。',avatar);
+      }else if(gift){
         moveHeart(t);
         if(phase==='reply'||phase==='end')return;
         if(t<6.45)say('我','咦，她手里那张卡片，是个飞吻？',1);
@@ -154,7 +200,7 @@ const Cinema=(()=>{
       if(phase==='end'||phase==='reply')phase=gift?'first':'all';
       audio.pause();prompt();cheer(1);
       cancelAnimationFrame(frame);
-      if(gift||pair)tick();
+      if(solo||pair)tick();
     };
     video.onpause=()=>{
       cancelAnimationFrame(frame);
@@ -165,6 +211,12 @@ const Cinema=(()=>{
       if(pair&&phase==='ready')video.currentTime=18;
     };
     video.onended=()=>{
+      if(ended)return;
+      if(snow){
+        if(phase==='first'){sync();return;}
+        if(phase==='fist')return;
+        phase='snow-note';touch.hidden=true;video.controls=false;snowPage();return;
+      }
       phase='end';video.controls=false;
       if(gift){moveHeart(video.duration);say('我','我终于知道，为什么每看一遍，都想点一下红心了。',0);}
       else if(pair)say('104光年','去年许的愿，今年有人敲门来答了。');
@@ -177,7 +229,7 @@ const Cinema=(()=>{
     }
     video.onerror=()=>{
       if(ended)return;
-      phase='error';heart.hidden=true;
+      phase='error';heart.hidden=true;if(snow)touch.hidden=true;
       say('放映室','视频加载失败。可以重试，或先继续故事。',3);
       buttons('重新加载',()=>{load();start('first',pair?18:0);},finish,leave);
     };
@@ -194,5 +246,5 @@ const Cinema=(()=>{
     cheer(0);load();
     if(continueLabel)start('first',pair?18:0);
   }
-  return {has,stop,menu,open};
+  return {has,stop,menu,open,snowIntro};
 })();

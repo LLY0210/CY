@@ -384,7 +384,7 @@
     stop();guide.close();note('');story.leave();Leisure.close();
     rename();progress();
     const route=location.hash.slice(1);
-    const id=route==='games'||Cinema.has(route)?'welcome':route;
+    const id=['games','dabao','mole'].includes(route)||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining';
     const activity=id==='sofa'||id==='meal';
     const inRoom=id==='room'||id==='dining'||activity||owner;
@@ -423,7 +423,7 @@
       viewport.scrollLeft=0;
       sizePorch();
       if(route==='screenings')Cinema.menu(id=>navigate(id,true),()=>navigate('welcome',true));
-      else if(Cinema.has(route))Cinema.open(route,avatar,()=>navigate('screenings',true));
+      else if(Cinema.has(route))Cinema.open(route,avatar,next=>navigate(next||'screenings',true));
     }
     const label=homeButton.dataset.entered?.startsWith('story')?'继续故事':homeButton.dataset.entered==='dining'?'回餐厅':homeButton.dataset.entered?'回客厅':'互动客厅';
     homeButton.querySelector('span').textContent=label;

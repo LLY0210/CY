@@ -12,7 +12,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       note:'拖动查阅全文，点击图片切换大小',focus:[.64,.195],detail:[.55,.28]}]);
   }
   record.onclick=enlargeRecord;
-  const chapters=[['first','初见'],['music','心动'],['film','快乐'],['dinner','生活'],['identity','自己']];
+  const chapters=[['first','初见'],['music','心动'],['film','回应'],['dinner','生活'],['identity','自己']];
   const key='dream.v1';
   const saved=storage.read(key,null);
   let state=saved?.awake===true?saved:{};
@@ -294,14 +294,15 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
         ['录像里的我','完了，光顾着鼓掌了。什么都没拍着！'],
         ['我','哈哈哈哈……嗝。连笑到打嗝都一模一样。'],
         ['我','原来给我出题的那个声音……是我自己啊。']
-      ],()=>show({title:'录像 0104 · 00:12',prop:'film',who:'我',words:'这么糊，难怪要特别标一颗红心。',
-        options:[['♥  保留红心',watch],['再看一遍',()=>tell('第四章 · 再看一遍','film',[
-          ['我','这次我就看这只拖鞋。……噗，怎么还是这么好笑！']
-        ],watch,'♥  保留红心')]]}));
+      ],snow,'翻到下一段');
+    }
+    function snow(){
+      tell('第四章 · 第二场雪','film',Cinema.snowIntro,
+        ()=>Cinema.open('snow',avatar(),watch,'看送心录像'),'看她补的初雪');
     }
     function watch(){Cinema.open('heart',avatar(),finish,'收好这份记忆');}
     function finish(){
-      award('film','拍得挺好的，至少拍到了我有多开心。\n'+(state.dinner?'去拆茶几上的信吧。':'肚子咕噜叫了。去餐厅吃点东西吧。'));
+      award('film','她给了我们一场雪，我也回了她一颗心。\n'+(state.dinner?'去拆茶几上的信吧。':'肚子咕噜叫了。去餐厅吃点东西吧。'));
     }
     tell('第四章 · 一段舍不得删的录像','film',[
       ['相机收藏','一整排照片里，有一段黑乎乎的录像被标了红心。\n「0104　千万别删」']
