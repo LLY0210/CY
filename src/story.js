@@ -232,7 +232,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(!state.music)return 'stage';
     return returning();
   }
-  const labels={back:'回客厅',bedroom:'去卧室',bed:'滚两圈',coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
+  const labels={back:'回客厅',bedroom:'去卧室',bed:'滚两圈',coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'电子相框',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
   function update(){
     const goal=target(),count=completed();
     $('.visitor-tag span').textContent=state.identity?nickname():'？？？';
@@ -387,7 +387,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   }
   function piano(){
     function watch(){
-      Cinema.open('ai-ni',avatar(),()=>lightsticks(false,()=>award('music','今年，你还喜欢陈瑶吗？\n相机里有一段收藏的录像，餐厅的灯也亮了。先去哪儿呢？')),'看看琴凳下');
+      Cinema.open('ai-ni',avatar(),()=>lightsticks(false,()=>award('music','今年，你还喜欢陈瑶吗？\n电子相框里有一段收藏的录像，餐厅的灯也亮了。先去哪儿呢？')),'看看琴凳下');
     }
     tell('第三章 · 先想起来的名字','piano',[
       ['琴谱','《爱你》。两个琴键上，贴着金色的小星星。','弹第一颗星',()=>pianoNote(392)],
@@ -420,7 +420,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       words:pair?'对了，这支粉色应援棒给你。看看手柄上贴的小纸条。':'两支粉色应援棒滚了出来。一支贴着「我的」，另一支贴着「给坐在我旁边的你」。',
       options:[[pair?(guest?'接过应援棒':'递出应援棒'):'点亮应援棒',light]]});
   }
-  function camera(){
+  function photoFrame(){
     function replay(){
       tell('第四章 · 一段舍不得删的录像','film',[
         ['录像 0104','电视刚亮起来，镜头突然一歪。画面里只剩半只拖鞋和一条桌腿。'],
@@ -439,7 +439,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       award('film','她给了我们一场雪，我也回了她一颗心。\n'+(state.dinner?'去拆茶几上的信吧。':'肚子咕噜叫了。去餐厅吃点东西吧。'));
     }
     tell('第四章 · 一段舍不得删的录像','film',[
-      ['相机收藏','一整排照片里，有一段黑乎乎的录像被标了红心。\n「0104　千万别删」']
+      ['相框收藏夹','一整排照片里，有一段黑乎乎的录像被标了红心。\n「0104　千万别删」']
     ],replay,'▶  播放录像');
   }
   const reactions={
@@ -460,7 +460,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
           ['餐桌旁','你很自然地把对面的椅子拉了出来。这才看见，桌上有两双筷子。'],
           ['我','我在等谁来吃饭吗？椅背上还挂着一张纸……','展开纸条'],
           ['纸条','今年的愿望，写在给明年的信里了。信在客厅茶几上，粉色的那封。']
-        ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看相机里那段什么都没拍着的录像吧。'));
+        ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看电子相框里那段什么都没拍着的录像吧。'));
       };
       show({title:chapter,who:'我',words:reactions[dish.id][bite-1],dishDone:bite===3?dish.done:'',
         options:[[bite<3?'继续吃饭':'看看对面',afterBite]]});
@@ -554,7 +554,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(id==='about'){rabbit();return;}
     if(id==='works'&&state.rabbit){album();return;}
     if(id==='stage'&&state.first){piano();return;}
-    if(id==='brands'&&state.music){camera();return;}
+    if(id==='brands'&&state.music){photoFrame();return;}
     if(id==='meal'&&state.music){dinner();return;}
     if(id==='letters'&&state.dinner&&state.film){readLetter();return;}
     hint(({

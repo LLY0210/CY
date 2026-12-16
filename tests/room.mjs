@@ -166,6 +166,8 @@ async function activities(page){
   await tap('#to-bed');
   await page.waitForURL('**#bedroom');
   await get('#sleepy-cat').waitFor();
+  const catBox=await get('#sleepy-cat').boundingBox();
+  assert(catBox.x>=0&&catBox.x+catBox.width<=page.viewportSize().width,'小呼应完整出现在手机首屏');
   assert(await get('#home-tv').evaluate(v=>v.paused));
   await audit(page);await shot('bedroom');
   await tap('[data-place=bed]');
@@ -257,7 +259,7 @@ async function activities(page){
   await tap('#stand-up');
   await page.waitForURL('**#dining');
   assert(!await get('#visitor img').isVisible());
-  for(const [id,message] of [['coffee','咖啡'],['juice','橙汁']]){
+  for(const [id,message] of [['coffee','咖啡'],['coconut','椰汁']]){
     await tap('[data-place='+id+']');
     await text('#room-note',message);
   }
@@ -276,6 +278,7 @@ async function activities(page){
   await tap('#order-toast');
   await text('#table-title','蛋奶烤吐司');
   await tap('#take-bite');
+  await text('#sip','喝椰汁');
   await tap('#sip');
   await text('#table-title','1 / 3');
   assert(!await get('#cake-memory').isVisible());

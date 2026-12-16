@@ -9,7 +9,7 @@ const Cinema=(()=>{
   const clips={
     'ai-ni':['第三章 · 《爱你》','舞台视频　微博 @江江要开心-_','那两个音符响起来的时候，我好像又回到了台下。'],
     snow:['第四章 · 第二场雪','','就是这段了。十二秒，我按下播放。'],
-    heart:['第五章 · 送给七仔的心','','按下红心，相机里多了一段录像。她手里拿着什么？'],
+    heart:['第五章 · 送给七仔的心','','按下红心，电子相框里多了一段录像。她手里拿着什么？'],
     'ten-seconds':['终章 · 陪我倒回去十秒','','就是她转过身来笑的那一下。准备好了吗？']
   };
   const has=id=>id==='screenings'||Object.hasOwn(clips,id);
@@ -17,7 +17,7 @@ const Cinema=(()=>{
   const snowIntro=[
     ['我','初雪那天，我刷了好多次手机。好想看瑶瑶拍雪啊。'],
     ['我','一直没等到。那时候我还偷偷想过，她是不是没那么在意我们呀？'],
-    ['相机','收藏夹里还有一段十二秒的录像，是她拍给七仔看的雪。'],
+    ['电子相框','收藏夹里还有一段十二秒的录像，是她拍给七仔看的雪。'],
     ['我','咦？这天……已经是第二次下雪了。']
   ];
   const snowNotes=[
@@ -169,7 +169,7 @@ const Cinema=(()=>{
           hold('fist',fist);touch.hidden=false;
           say('我','她把拳头伸过来啦。点一下，跟她碰个拳！',1);
         }else if(!continueLabel){
-          // A direct replay includes the context normally shown by the camera.
+          // A direct replay includes the context normally shown by the photo frame.
           const line=t<3.6?0:t<8?1:3;
           say(...snowIntro[line],line===1?3:avatar);
         }else say('我','这是瑶瑶拍给七仔看的雪。',avatar);

@@ -14,7 +14,7 @@
   const draw=()=>Visitor.draw(sprite,avatar,Leisure.heldDessert?'down':dir,stride,blink);
   const path=[];
   const keys=new Set();
-  const locations={room:{x:825,y:858},dining:{x:650,y:828},bedroom:{x:1040,y:863}};
+  const locations={room:{x:825,y:858},dining:{x:666,y:910},bedroom:{x:1210,y:863}};
   let area='room', here=locations.room;
   const switchRoom=$('#switch-room');
   let goal=null, nearby=null, frame, lastTime, started, timer;
@@ -27,30 +27,30 @@
   // World coordinates refer to the unscaled illustration. Each object has
   // a separate hit area and a reachable place to stand beside it.
   const chapters=[
-    ['about','白兔玩偶','关于陈瑶',212,470,168,112,469,868],
-    ['works','书架','影视作品',755,220,246,199,983,520],
-    ['stage','钢琴','综艺舞台',415,291,200,158,732,766],
-    ['brands','相机','品牌代言',99,630,166,107,114,858],
-    ['calendar','挂历','瑶七日历',175,215,140,119,255,921],
-    ['letters','茶几信封','七仔来信',664,578,184,111,707,720],
+    ['about','白兔玩偶','关于陈瑶',267,444,160,119,467,912],
+    ['works','书架','影视作品',564,213,322,205,953,555],
+    ['stage','钢琴','综艺舞台',303,264,180,129,811,737],
+    ['brands','电子相框','品牌代言',102,739,147,104,170,922],
+    ['calendar','挂历','瑶七日历',144,177,128,139,255,921],
+    ['letters','茶几信封','七仔来信',703,566,165,106,733,735],
   ];
   const living=[
-    ['sofa','黑色沙发','躺下玩手机',361,732,326,211,562,890],
-    ['bedroom','卧室过道','去卧室 →',1251,482,172,119,1221,534],
-    ['dining','过道','去餐厅 →',1061,321,204,147,1061,412],
+    ['sofa','黑色沙发','躺下玩手机',320,705,290,245,565,879],
+    ['bedroom','卧室过道','去卧室 →',872,218,156,187,1065,492],
+    ['dining','过道','去餐厅 →',1140,310,204,165,1152,390],
   ];
   const bedroom=[
-    ['back','门口','← 回客厅',427,577,181,160,441,609],
-    ['bed','小呼趴着的床','在床上滚两圈',1061,499,574,244,1050,760],
+    ['back','门口','← 回客厅',575,679,190,154,563,659],
+    ['bed','小呼趴着的床','在床上滚两圈',1220,517,552,233,1130,797],
   ];
   const kitchen=[
-    ['room','门口','← 回客厅',1286,823,185,90,1250,823],
-    ['meal','圆餐桌','坐下吃饭',767,556,453,175,768,795],
-    ['cake','冰箱上层','拿块拿破仑',333,193,201,96,331,612],
-    ['toast','冰箱中层','拿蛋奶烤吐司',333,305,201,96,331,665],
-    ['juice','冰箱下层','拿杯橙汁',333,417,201,96,331,725],
-    ['coffee','咖啡机','冲杯咖啡',101,352,155,185,185,767],
-    ['recipes','桌边的书','丫之菜谱',603,458,134,100,532,795],
+    ['room','门口','← 回客厅',1173,831,190,110,1170,852],
+    ['meal','圆餐桌','坐下吃饭',815,540,292,166,775,873],
+    ['cake','冰箱上层','拿块拿破仑',493,270,180,99,479,635],
+    ['toast','冰箱中层','拿蛋奶烤吐司',493,382,180,99,466,711],
+    ['coconut','冰箱下层','拿椰汁',476,502,147,99,460,805],
+    ['coffee','手冲咖啡壶','冲杯咖啡',151,462,180,141,327,869],
+    ['recipes','桌边的书','丫之菜谱',639,454,119,99,550,829],
   ];
   function makePlace([id,item,label,x,y,w,h,footX,footY],section,daily){
     const button=document.createElement('button');
@@ -78,7 +78,8 @@
   let places=[];
   function selectRoom(next){
     area=next;
-    here=locations[area];
+    // Re-enter the bedroom facing the bed, even after leaving via the far door.
+    here=area==='bedroom'?{...locations.bedroom}:locations[area];
     lounge.dataset.area=area;
     const roomName={room:'客厅',dining:'餐厅',bedroom:'卧室'}[area];
     lounge.setAttribute('aria-label','104光年 · 瑶瑶的'+roomName);
@@ -147,13 +148,15 @@
   // Free floor, excluding the sofas, coffee table, pouf and plants.
   function free(x,y){
     if(y<364||y>925||x<98||x>1430)return false;
-    if(area==='bedroom')return y>=753||(x>380&&x<550&&y>540);
+    if(area==='bedroom')return x>348&&(y>=776||(x>468&&x<720&&y>579));
     if(area==='dining'){
-      if(y>=754)return true;
-      return y>=582&&((x>=310&&x<=356)||(x>=1180&&x<=1340));
+      if(x<264||x>1220||y<617)return false;
+      if(x<422&&y<838)return false;
+      if(x>504&&x<1043&&y<788)return false;
+      return (x<655||x>898||y>=854)&&(x<=1100||y>=796);
     }
-    if((x<610&&y<855)||(x<420&&x>198&&y<916)||(x<690&&y<824))return false;
-    if((x<965&&y<697)||(x>1277&&y<727))return false;
+    if((x<537&&y<903)||(x<660&&y<840)||(x<800&&y<720))return false;
+    if((x<1050&&y<547)||(x>1230&&y<590)||(x>1290&&y<844))return false;
     return true;
   }
   // Breadth-first search on a small floor grid. For taps on obstacles,
@@ -219,7 +222,7 @@
     stop();
     if(place.id==='recipes'){RecipeBook.show();return;}
     if(place.id==='bed'){
-      viewport.scrollLeft=world.clientWidth*1060/1536-viewport.clientWidth/2;
+      viewport.scrollLeft=world.clientWidth*1175/1536-viewport.clientWidth/2;
       note('');Home.roll(avatar,note);return;
     }
     if(place.id==='cake'||place.id==='toast'){
@@ -229,9 +232,9 @@
       note((place.id==='cake'?'香草拿破仑':'蛋奶烤吐司')+'拿好啦，去餐桌坐下吃吧！');
       return;
     }
-    if(place.id==='coffee'||place.id==='juice'){
+    if(place.id==='coffee'||place.id==='coconut'){
       Leisure.setDrink(place.id);
-      note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':story.active?'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
+      note(place.id==='coconut'?'椰汁拿好啦，去餐桌吃饭吧！':story.active?'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
       return;
     }
     if(story.active){story.visit(place.id);return;}
@@ -317,10 +320,11 @@
     if(dragged && e.detail){e.stopPropagation();dragged=false;}
   },true);
   world.addEventListener('click',e=>{
-    if(!playing()||e.target.closest('button'))return;
+    // A room change can replace the tapped label before the click bubbles here.
+    if(!playing()||e.composedPath().some(node=>node.tagName==='BUTTON'))return;
     const rect=world.getBoundingClientRect();
     const x=(e.clientX-rect.x)*1536/rect.width,y=(e.clientY-rect.y)*1024/rect.height;
-    if(area==='room'&&x>797&&x<945&&y>502&&y<643){
+    if(area==='room'&&x>453&&x<551&&y>351&&y<479){
       note('哞～ 小蓝牛送你一颗爱心！ ♥');
       return;
     }

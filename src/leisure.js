@@ -22,7 +22,7 @@ const Leisure=(()=>{
     const stacked=w<=h,sofa=mode==='sofa';
     const scale=sofa?(stacked?2.54:2.02):(stacked?Math.min(1.65,w/W*4.25):1.9);
     const zoom=Math.max(scale,1.05);
-    const focusX=sofa?321:768, focusY=sofa?706:420;
+    const focusX=sofa?264:776, focusY=sofa?690:430;
     const compact=(!sofa||!!scene)&&!stacked&&h<=530;
     const destX=compact ? .205 : sofa&&!stacked ? .28 : .5;
     const destY=sofa ? (scene?.rest ? .36 : stacked ? .235 : .48) : stacked||h<750 ? .268 : .315;
@@ -168,7 +168,7 @@ const Leisure=(()=>{
   let sipping=0,sipStart=0,held='';
   function resetSip(){
     clearTimeout(sipping);sipping=0;
-    sipButton.disabled=false;sipText.textContent='喝椰子';
+    sipButton.disabled=false;sipText.textContent='喝椰汁';
   }
   sipButton.onclick=()=>{
     if(sipping||chewing)return;

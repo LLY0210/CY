@@ -5,6 +5,13 @@ const Home=(()=>{
   const tv=$('#home-tv'),bed=$('#bed-scene'),cat=$('#sleepy-cat'),hero=$('#tumbler');
   // Add a site-relative MP4 here and include it in tools/build.mjs for offline use.
   const films=['assets/story/heart.mp4','assets/story/snow.mp4'];
+  // Project a 512 × 288 picture onto the angled screen in the illustration.
+  // Its left edge spans y=160..448 and the right edge spans y=121..609.
+  new ResizeObserver(([{contentRect:{width}}])=>{
+    if(!width)return;
+    const ratio=288/488;
+    tv.style.transform=`matrix3d(${128*ratio/512},${-39*ratio/512},0,${(ratio-1)/width},0,1,0,0,0,0,1,0,0,0,0,1)`;
+  }).observe(tv);
   let channel=0,retry;
   function tune(){
     if(tv.hidden||document.hidden)return;
@@ -75,7 +82,7 @@ const Home=(()=>{
   const pos=(node,x,y)=>{node.style.left=x/15.36+'%';node.style.top=y/10.24+'%';};
   let anim,idle,busy=false;
   function rest(){
-    pos(cat,1178,476);cat.hidden=false;drawCat(0);
+    pos(cat,1282,481);cat.hidden=false;drawCat(0);
     if(!reduced.matches)idle=setInterval(()=>{if(!document.hidden)drawCat(performance.now());},130);
   }
   function roll(avatar,note){
@@ -90,15 +97,15 @@ const Home=(()=>{
       const progress=turn*turn*(3-2*turn);
       const jump=Math.min(1,elapsed/380);
       const run=Math.min(1,Math.max(0,(elapsed-2120)/1260));
-      const x=still?965:897+progress*143;
-      const y=still?475:705-230*jump-100*Math.sin(jump*Math.PI)-14*Math.abs(Math.sin(progress*4*Math.PI));
+      const x=still?1075:991+progress*153;
+      const y=still?490:715-225*jump-100*Math.sin(jump*Math.PI)-14*Math.abs(Math.sin(progress*4*Math.PI));
       pos(hero,x,y);
       hero.style.transform='translate(-50%,-50%) rotate('+(still?0:720*progress)+'deg)';
       drawCat(elapsed,run>0,turn>.35);
       if(run){
         const leap=Math.min(1,run*2.7);
         if(still)cat.hidden=true;
-        else pos(cat,1178-160*leap-1130*Math.max(0,(run-.37)/.63),476+303*leap-146*Math.sin(leap*Math.PI)-Math.abs(Math.sin(run*28))*13);
+        else pos(cat,1282-144*leap-1310*Math.max(0,(run-.37)/.63),481+335*leap-146*Math.sin(leap*Math.PI)-Math.abs(Math.sin(run*28))*13);
       }
       if(run<1){anim=requestAnimationFrame(frame);return;}
       bed.classList.remove('rolling');cat.hidden=hero.hidden=true;busy=false;

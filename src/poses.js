@@ -247,12 +247,6 @@ const Poses=(()=>{
       oval(72,54,4,4,'#b9daca');rect(68,50,9,5,'#b9daca');
       oval(72,50,5,2,cream);oval(72,50,4,1,'#78432e');
       for(const x of [70,73])line(x,46-sway,1,-4,'#fff5da');
-    }else{
-      rect(68,46,10,13,dark);rect(69,47,8,11,'#fffbd9');
-      rect(69,49,8,8,drink==='juice'?'#ff9b23':'#9cd9df');
-      rect(70,50,1,5,white);rect(72,50,2,2,cream);rect(74,53,2,2,cream);
-      if(drink==='juice'){oval(77,47,3,3,'#f07e2c');oval(77,47,2,2,'#ffde69');}
-      line(74,51,-2,-9,'#d76c65');rect(70,42,3,1,'#d76c65');
     }
     if(finished||reach>10||lift>.7)heart(65,24-sway,'#ef4e64');
     if(finished)heart(30,18+sway,'#ff864e');
