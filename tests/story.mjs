@@ -215,6 +215,7 @@ export async function checkStory(browser,file){
     if(!mobile)await film();
     await press('[data-place=dining]');
     await page.waitForURL('**#story-dining');
+    assert(!await get('#guest-recipes').isVisible());
     await shot('dining');
     const beforeReading=await page.evaluate(()=>localStorage.getItem('qizai.dream.v1'));
     await press('[data-place=recipes]');
@@ -251,6 +252,9 @@ export async function checkStory(browser,file){
     assert.equal(await msg.count(),0);
     await page.waitForFunction(()=>!document.querySelector('#audio').paused);
     await next();
+    await press('#table-recipes');
+    await get('#recipe-book[open]').waitFor();
+    await press('#recipe-book [data-close]');
     await get('#dishes button').nth(mobile?1:3).click();
     for(let i=0;i<3;i++){
       await press('#take-bite');

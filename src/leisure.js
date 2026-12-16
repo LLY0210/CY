@@ -154,11 +154,14 @@ const Leisure=(()=>{
   });
 
   const choice=$('#dishes'),title=$('#table-title'),biteButton=$('#take-bite'),again=$('#new-meal');
+  const recipes=$('#table-recipes');
+  recipes.onclick=()=>RecipeBook.show();
   let dish=null,left=3,chewing=0,biteStart=0;
   function menu(){
     clearTimeout(chewing);chewing=0;dish=null;left=3;
     title.textContent='今天吃点什么？';
     choice.hidden=false;$('#eating').hidden=true;
+    recipes.disabled=false;
     paint();
   }
   function plate(){
@@ -167,6 +170,7 @@ const Leisure=(()=>{
     $('#bites').textContent='♥'.repeat(count)+'♡'.repeat(left);
     biteButton.hidden=!left;
     biteButton.disabled=!!chewing;
+    recipes.disabled=!!chewing;
     again.textContent=left?'换一道':'再来一份';
     paint();
   }
@@ -190,7 +194,7 @@ const Leisure=(()=>{
     }
     if(reduced.matches){finish();return;}
     biteStart=performance.now();
-    biteButton.disabled=true;
+    biteButton.disabled=recipes.disabled=true;
     chewing=setTimeout(finish,670);
     paint();
   }

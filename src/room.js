@@ -79,6 +79,7 @@
     $('#guide-title').textContent=area==='room'?'客厅探索手册':'餐厅探索手册';
     $('#guide p').hidden=$('#guide-list').hidden=area!=='room';
     $('#room-guide span').hidden=area!=='room';
+    $('#guest-recipes').hidden=area!=='dining';
     const door=places.find(p=>p.id===(area==='room'?'dining':'room'));
     switchRoom.textContent=door.label;
     switchRoom.onclick=()=>walkTo(door,door);
@@ -195,7 +196,7 @@
     if(nearby!==next) {
       nearby?.button.classList.remove('near');
       nearby=next;
-      interact.hidden=!nearby;
+      interact.hidden=!nearby||nearby.id==='recipes';
       if(nearby){
         nearby.button.classList.add('near');
         interact.textContent=(nearby.storyLabel||nearby.label)+'　E ↵';
@@ -326,6 +327,7 @@
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur',stop);
   interact.onclick=()=>{if(nearby)enter(nearby);};
+  $('#guest-recipes').onclick=()=>{stop();RecipeBook.show();};
   $('#room-guide').onclick=()=>{stop();guide.showModal();};
   for(const opener of lounge.querySelectorAll('.open-games'))opener.addEventListener('click',stop);
 

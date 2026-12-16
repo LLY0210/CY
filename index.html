@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="src/letters.css">
   <link rel="stylesheet" href="src/room.css?v=4">
   <link rel="stylesheet" href="src/leisure.css?v=3">
-  <link rel="stylesheet" href="src/recipes.css?v=1">
+  <link rel="stylesheet" href="src/recipes.css?v=2">
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css?v=4">
   <link rel="stylesheet" href="src/warm.css?v=1">
@@ -31,13 +31,13 @@
   <script defer src="src/search.js"></script>
   <script defer src="src/visitor.js?v=4"></script>
   <script defer src="src/poses.js?v=5"></script>
-  <script defer src="src/leisure.js?v=4"></script>
+  <script defer src="src/leisure.js?v=5"></script>
   <script defer src="src/mementos.js?v=2"></script>
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=4"></script>
   <script defer src="src/story.js?v=7"></script>
   <script defer src="src/recipes.js?v=1"></script>
-  <script defer src="src/room.js?v=9"></script>
+  <script defer src="src/room.js?v=10"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/arcade.js?v=4"></script>
 </head>
@@ -440,11 +440,13 @@
         <button class="room-pill" id="take-bite">吃一口</button>
         <button class="room-pill" id="new-meal">换一道</button>
       </div>
+      <button id="table-recipes" class="room-pill recipe-shortcut" aria-haspopup="dialog" aria-controls="recipe-book">丫之菜谱 <small>查看五道食谱 ›</small></button>
     </section>
     <div class="room-controls">
       <button id="memory-book" class="room-pill" hidden></button>
       <button id="next-clue" class="room-pill" hidden></button>
       <button id="room-guide" class="room-pill" aria-haspopup="dialog"><svg class="icon"><use href="#room-star"/></svg>探索手册 <span></span></button>
+      <button id="guest-recipes" class="room-pill recipe-shortcut" aria-haspopup="dialog" aria-controls="recipe-book" hidden>丫之菜谱</button>
       <button id="switch-room" class="room-pill"></button>
       <button class="room-pill open-games"><svg class="icon"><use href="#pad"/></svg>小游戏</button>
       <div class="room-hints">

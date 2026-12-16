@@ -196,6 +196,9 @@ async function activities(page){
   await tap('#switch-room');
   await page.waitForURL('**#dining');
   await audit(page);
+  await tap('#guest-recipes');
+  await count('#recipe-list button',5);
+  await tap('#recipe-book [data-close]');
   await tap('[data-place=recipes]');
   await text('#recipe-title','丫之菜谱');
   await audit(page);
@@ -223,6 +226,11 @@ async function activities(page){
     await text('#room-note',message);
   }
   await tap('[data-place=meal]');
+  await tap('#table-recipes');
+  await get('#recipe-list button').last().tap();
+  await text('#recipe-pages article:visible','红糖醪糟汤圆');
+  await tap('#recipe-book [data-close]');
+  assert(page.url().endsWith('#meal'));
   await audit(page);
   const menu=['麻婆豆腐','抄手','水煮鱼','辣子鸡'];
   assert.deepEqual(await get('#dishes button').allTextContents(),menu);
@@ -237,6 +245,12 @@ async function activities(page){
       await text('#table-title',name+'　'+n+' / 3');
       portions.add(await get('#activity-actor').evaluate(c=>c.toDataURL()));
       await tap('#take-bite');
+      if(i===0&&n===0){
+        await tap('#table-recipes');
+        await count('#recipe-book[open]',1);
+        await page.keyboard.press('Escape');
+        await text('#table-title',name+'　1 / 3');
+      }
     }
     assert.equal(portions.size,3,name+' should shrink with each bite');
     await text('#table-title',name);

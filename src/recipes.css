@@ -1,5 +1,5 @@
 /* A little red hardback by the place mat, in the same coordinates as the table. */
-.place[data-place=recipes]::before, #recipe-title::before {
+.place[data-place=recipes]::before, #recipe-title::before, .recipe-shortcut::before {
   content:""; display:block; width:38px; aspect-ratio:32/23;
   background:center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 23' shape-rendering='crispEdges'%3E%3Cpath fill='%23a74330' stroke='%2350281b' stroke-width='2' d='M1 4h30v17H18v1h-4v-1H1Z'/%3E%3Cpath fill='%23efbd7e' d='M3 4h26v14H18v1h-4v-1H3Z'/%3E%3Cpath fill='%23fff0c8' stroke='%23754a2b' d='M3 1h10v1h3v14h-3v-1H3Zm26 0H19v1h-3v14h3v-1h10Z'/%3E%3Cpath fill='%23d05a3e' d='M6 6h2V5h2v1h2v4h-1v1H7v-1H6Zm15 7h3v8l-1-1h-1l-1 1Z'/%3E%3Cpath stroke='%2334634b' d='M9 5V3h2m8 3h7m-7 3h6'/%3E%3C/svg%3E");
 }
@@ -10,6 +10,26 @@
 .place.daily[data-place=recipes] { z-index:4 }
 .place[data-place=recipes] .place-label { top:43% }
 #guide-daily button:last-child:nth-child(odd) { grid-column:1/-1 }
+#lounge[data-story] #guest-recipes { display:none }
+#lounge[data-area=dining] .room-controls { flex-wrap:wrap }
+.recipe-shortcut {
+  color:#fff9de; background:#326349; box-shadow:inset 0 2px #729473,inset 0 -3px #1f4636,0 3px #522d22;
+}
+.recipe-shortcut::before { width:27px }
+#table-recipes { width:100%; margin-top:16px; padding:0 14px; font-size:15px }
+#table-recipes small { margin-left:auto; color:#fff0c8; font-size:13px }
+@media (max-height:610px) {
+  #table-recipes { margin-top:10px; height:36px; font-size:13px }
+}
+@media (max-width:520px) {
+  #lounge[data-area=dining] .room-controls { gap:6px; padding-inline:4px }
+  #lounge[data-area=dining] .room-controls .room-pill { padding-inline:7px; font-size:13px }
+  #lounge[data-area=dining] .room-controls .open-games { font-size:0; gap:0 }
+  #guest-recipes::before { width:21px }
+}
+@media (max-width:360px) {
+  #guest-recipes::before { display:none }
+}
 #recipe-book {
   width:min(884px,94vw); height:min(714px,91dvh); max-width:none; max-height:none;
   margin:auto; overflow:hidden; background:#fff8e6; border:3px solid #502b20;
