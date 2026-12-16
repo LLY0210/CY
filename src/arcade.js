@@ -33,10 +33,10 @@
     box(c,x-1.5*s,y+s,s,s,ink);box(c,x+s/2,y+s,s,s,ink);
   }
   // Frames follow the supplied order, from the brown cap to the baby.
-  const faces=$('#dabao-faces'),order=$('#dabao-order'),example=$('#dabao-example');
+  const faces=$('#dabao-faces'),order=$('#dabao-order'),example=$('#game-example');
   const levels=[
     [20,'#b5784c','棕帽口罩'],[25,'#ea668b','鼓脸'],[31,'#9969cc','白蝴蝶结'],
-    [38,'#528ed6','双丸子头'],[47,'#389e87','米色开衫'],[58,'#ef7445','小粉帽'],[72,'#e8a128','大宝']
+    [38,'#528ed6','双丸子头'],[47,'#389e87','米色开衫'],[58,'#ef7445','小粉帽'],[72,'#e8a128','幸福大王']
   ];
   const finalLevel=levels.length-1;
   function disc(c,x,y,r,color){
@@ -76,7 +76,10 @@
   function drawExample(){
     const c=example.getContext('2d');
     c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,210,90);
-    if(state==='finished'){
+    if(kind==='mole'){
+      heart(c,52,22,17,'#eb4977');heart(c,157,31,14,'#f77b92');
+      cheeks(c,105,47,false,1,true);
+    }else if(state==='finished'){
       portrait(c,105,53,finalLevel,35);crown(c,105,23);
     }else{
       portrait(c,30,51,0,24);text(c,'+',63,58,21,'#a02850');
@@ -107,27 +110,60 @@
     oval(c,-6,-7,2,2,'#fff3c9');face(c,0,1,2,'#e77064');
   }
   const smile=$('#mole-face');
-  function mole(c,x,y,gold){
-    disc(c,x,y+1,33,'#71343c');
-    disc(c,x,y,32,gold?'#ffbf2c':'#f1859f');
-    disc(c,x,y,29,'#fff5db');
-    if(smile.naturalWidth)c.drawImage(smile,x-27,y-27,54,54);
-    else face(c,x,y,4,'#ed7893');
-    if(gold){
-      c.save();c.translate(x,y-27);c.scale(.85,.85);crown(c,0,0);c.restore();
-      for(const d of [-1,1])text(c,'✦',x+d*32,y-17,15,'#fff5a6');
-    }
-    for(const d of [-1,1]){
-      disc(c,x+22*d,y+24,8,'#703838');
-      disc(c,x+22*d,y+23,6,gold?'#ffc82e':'#ffe6e4');
-    }
+  function heart(c,x,y,size,fill){
+    c.save();c.translate(x,y);c.scale(size/20,size/20);
+    c.fillStyle=fill;c.beginPath();c.moveTo(0,9);
+    c.bezierCurveTo(-17,-2,-8,-14,0,-6);
+    c.bezierCurveTo(8,-14,17,-2,0,9);
+    c.fill();c.restore();
   }
-  function moleIcon(){
+  // Draw one cream mitten in profile. The index finger and thumb close
+  // around a cheek, mirrored for the other side of the smile.
+  function mitten(c,side,amount){
+    c.save();c.scale(side,1);c.translate(27-9*amount,7);
+    c.fillStyle='#fffcf4';c.strokeStyle='#9d4160';c.lineWidth=1.8;c.lineJoin='round';
+    const gap=8-5*amount;
+    c.beginPath();c.moveTo(22,0);
+    c.bezierCurveTo(16,-9,10,-gap-5,3,-gap-4);
+    c.bezierCurveTo(-3,-gap-4,-3,-gap+3,2,-gap+3);
+    c.lineTo(9,-gap+3);c.lineTo(9,gap);
+    c.bezierCurveTo(4,gap+1,1,gap-3,-2,gap);
+    c.bezierCurveTo(-5,gap+5,4,13,12,13);
+    c.lineTo(22,12);c.closePath();c.fill();c.stroke();
+    c.beginPath();c.roundRect(16,-1,8,16,3);c.fillStyle='#ffb9cf';c.fill();c.stroke();
+    c.restore();
+  }
+  function cheeks(c,x,y,gold,pinch=0,hands=false){
+    c.save();c.translate(x,y);
+    disc(c,0,1,36,'#973c57');
+    disc(c,0,0,35,gold?'#ffbf2c':'#f1859f');
+    disc(c,0,0,32,'#fff5db');
+    if(smile.naturalWidth)c.drawImage(smile,-30,-30,60,60);
+    else face(c,0,0,4,'#ed7893');
+    if(gold){
+      c.save();c.translate(0,-29);c.scale(.85,.85);crown(c,0,0);c.restore();
+      for(const d of [-1,1])text(c,'✦',d*34,-18,15,'#cb7626');
+    }
+    if(hands)for(const d of [-1,1]){
+      c.fillStyle='#ff597e88';c.beginPath();
+      c.ellipse(d*(18-4*pinch),6,5+pinch,3+pinch,0,0,Math.PI*2);c.fill();
+      mitten(c,d,pinch);
+    }
+    c.restore();
+  }
+  function pinchIcon(){
     const icon=$('[data-game=mole] canvas'),c=icon.getContext('2d');
     icon.width=icon.height=160;c.scale(2,2);
-    box(c,0,0,80,80,'#ccd978');oval(c,40,67,46,13,'#68392d');mole(c,40,37);
+    box(c,0,0,80,80,'#ffd9e5');
+    heart(c,11,14,13,'#ec4f78');heart(c,67,10,10,'#ec4f78');
+    c.save();c.translate(40,42);c.scale(.91,.91);
+    cheeks(c,0,0,false,1,true);c.restore();
   }
-  moleIcon();smile.addEventListener('load',moleIcon);
+  pinchIcon();
+  smile.addEventListener('load',()=>{
+    pinchIcon();
+    if(kind==='mole'&&!example.hidden)drawExample();
+  });
   const card=$('[data-game=pairs] canvas');
   card.width=card.height=80;
   const cardCtx=card.getContext('2d');
@@ -168,22 +204,30 @@
     return bg;
   }
 
-  function meadowField(){
+  function cloudField(spots){
     const bg=document.createElement('canvas');
     bg.width=720;bg.height=864;
     const c=bg.getContext('2d');c.scale(2,2);
-    box(c,0,0,360,432,'#96dcec');
-    for(const x of [22,139,297]){
-      oval(c,x,40,35,12,'#fff9de');oval(c,x+12,29,19,15,'#fff9de');
+    const sky=c.createLinearGradient(0,0,0,432);
+    sky.addColorStop(0,'#ffcee0');sky.addColorStop(.58,'#ffe9df');sky.addColorStop(1,'#ffdbdd');
+    box(c,0,0,360,432,sky);
+    for(let i=0;i<16;i++)for(let j=0;j<10;j++)
+      disc(c,j*39+6+(i%2)*18,i*29+12,1.7,'#fff8ed');
+    for(const x of [36,324]){
+      heart(c,x,34,19,'#fff8eb');
+      text(c,'✦',x+(x<180?18:-18),56,16,'#e47897');
     }
-    for(let x=-15;x<400;x+=35)oval(c,x,79,34,21+(x%12),'#88b853');
-    box(c,0,75,360,357,'#bcda70');
-    for(let i=0;i<95;i++){
-      const x=random(352),y=85+random(336);
-      box(c,x,y,9,3,'#9cc359');box(c,x+4,y-4,2,6,'#9cc359');
-      if(i%5===0){
-        box(c,x-2,y-6,12,4,'#fffeed');box(c,x+2,y-10,4,12,'#fffdea');box(c,x+2,y-6,4,4,'#f29237');
-      }
+    const cloud=new Path2D('M-28 29 C-56 29 -60 -4 -36 -11 C-34 -28 -20 -35 -8 -29 C6 -47 31 -35 32 -17 C55 -14 59 20 34 26 Q21 36 7 30 Q-12 40 -28 29Z');
+    for(const [i,s] of spots.entries()){
+      c.save();c.translate(s.x,s.y+16);
+      c.fillStyle='#ec9da7';c.fill(cloud);c.translate(0,-4);
+      c.fillStyle='#fff9eb';c.strokeStyle='#e99da9';c.lineWidth=1.7;
+      c.fill(cloud);c.stroke(cloud);
+      c.save();c.scale(.91,.88);c.setLineDash([3,4]);c.strokeStyle='#f9c9b9';c.stroke(cloud);c.restore();
+      heart(c,0,0,21,'#ffd5d8');
+      disc(c,0,33,12,'#fcafbc');disc(c,0,32,10,'#fff6ee');
+      text(c,i+1,0,37,14,'#923651');
+      c.restore();
     }
     return bg;
   }
@@ -265,7 +309,7 @@
       while(dt>0){
         const t=Math.min(dt,1/120);
         step(t);
-        if(highest===finalLevel)return '合出大宝啦！';
+        if(highest===finalLevel)return '合出幸福大王啦！';
         const high=balls.some(a=>a.y-a.r<80&&a.age>.95);
         overflow=high?overflow+t:0;
         if(overflow>1)return '小圆脸堆过线啦';
@@ -306,61 +350,79 @@
     }
     return {draw,update,move,drop,key,refreshOrder,get won(){return highest===finalLevel;}};
   }
-  function meadow(){
-    const bg=meadowField();
-    const holes=Array.from({length:9},(_,i)=>({x:64+116*(i%3),y:151+110*Math.floor(i/3),until:0,hit:0}));
-    let time=0,spawn=0,lastHole=-1;
+  function pinchGame(){
+    const spots=Array.from({length:9},(_,i)=>({x:64+116*(i%3),y:115+110*Math.floor(i/3),until:0}));
+    const bg=cloudField(spots);
+    let time=0,spawn=0,lastSpot,held;
     function update(dt){
       time+=dt;
-      if(time>=30){time=30;return '时间到！';}
+      if(time>=30){time=30;return '时间到啦！';}
       if(time>=spawn){
-        const choices=holes.filter((h,i)=>h.until<=time && h.hit<=time && i!==lastHole);
-        const h=choices[random(choices.length)];
-        if(h){
-          lastHole=holes.indexOf(h);
-          h.start=time;h.until=time+1.23-time*.017;h.gold=random(6)===0;
+        const choices=spots.filter(s=>s.until<=time&&s!==lastSpot);
+        const s=choices[random(choices.length)];
+        if(s){
+          lastSpot=s;s.start=time;s.until=time+1.4-time*.017;
+          s.gold=random(6)===0;s.pinched=false;
         }
         spawn=time+.78-time*.014;
       }
     }
-    const lift=h=>reduced.matches?1:clamp(Math.min(time-h.start,h.until-time)*10,0,1);
-    function tap(h){
-      if(h.until<=time)return;
-      h.until=0;h.hit=time+.34;
-      points(h.gold?3:1);
+    // A quick tap plays a full pinch. A longer press keeps both hands
+    // on the cheeks until release. Each smile gives hearts only once.
+    function pinch(s,hold){
+      if(!s||s.pinched||s.until<=time)return false;
+      s.pinched=true;s.pressed=time;s.release=time+.32;
+      s.until=hold?Infinity:s.release+.56;
+      if(hold)held=s;
+      points(s.gold?3:1);
+      return true;
+    }
+    function release(){
+      if(!held)return;
+      held.release=Math.max(held.release,time);
+      held.until=held.release+.56;
+      held=null;
     }
     function draw(){
       ctx.drawImage(bg,0,0,360,432);
-      box(ctx,73,18,214,40,'#fff6d5');text(ctx,'剩余 '+Math.ceil(30-time)+' 秒',180,43,20);
-      box(ctx,73,55,214,6,'#804732');box(ctx,73,55,Math.ceil(214*(1-time/30)),6,time<25?'#38855c':'#ea5440');
-      holes.forEach((h,i)=>{
-        const {x,y}=h;
-        oval(ctx,x,y+5,48,20,'#946036');oval(ctx,x,y+2,49,20,'#ecad57');
-        oval(ctx,x,y,43,16,'#7b402e');oval(ctx,x,y-2,39,12,'#462533');
-        if(h.until>time){
-          ctx.save();ctx.beginPath();ctx.rect(x-40,y-77,80,84);ctx.clip();
-          mole(ctx,x,y+38-64*lift(h),h.gold);ctx.restore();
-        }else if(h.hit>time){
-          text(ctx,h.gold?'+3':'+1',x,y-32,26,'#713520');
-          for(const d of [-1,1])text(ctx,'✦',x+d*32,y-35,20,'#fff9df');
+      ctx.fillStyle='#fffbec';ctx.beginPath();ctx.roundRect(81,13,198,48,21);ctx.fill();
+      text(ctx,'剩余 '+Math.ceil(30-time)+' 秒',180,38,19,'#86304c');
+      box(ctx,103,46,154,5,'#ffd3cf');
+      box(ctx,103,46,Math.ceil(154*(1-time/30)),5,'#d64973');
+      for(const s of spots){
+        if(s.until<=time)continue;
+        const {x,y,gold,pinched}=s;
+        const t=reduced.matches?1:clamp(Math.min((time-s.start)/.16,(s.until-time)/.2),0,1);
+        ctx.save();ctx.globalAlpha=t;
+        if(!pinched)cheeks(ctx,x,y+6*(1-t),gold);
+        else{
+          const age=time-s.pressed,relax=s===held?0:Math.max(0,time-s.release);
+          const squeeze=reduced.matches?1:Math.sin(Math.PI/2*clamp(Math.min(age/.14,1-relax/.21),0,1));
+          const spring=reduced.matches?0:Math.sin(Math.PI*clamp(relax/.28,0,1));
+          cheeks(ctx,x,y-4*spring,gold,squeeze,relax<.21);
+          const rise=reduced.matches?0:clamp(relax/.4,0,1)*11;
+          heart(ctx,x+35,y-30-rise,32,'#bc2657');
+          text(ctx,gold?'+3':'+1',x+35,y-27-rise,12,'white');
+          heart(ctx,x-32,y-34-rise,15,'#ed4a78');
+          heart(ctx,x-43,y-22-rise*.65,9,'#fe839e');
         }
-        text(ctx,i+1,x,y+36,14,'#5b402c');
-      });
+        ctx.restore();
+      }
     }
     return {
-      draw,update,
-      hit(x,y){const h=holes.find(h=>Math.abs(x-h.x)<=54&&y>=h.y-73&&y<h.y+34);if(h)tap(h);},
-      key(k){if(!/^[1-9]$/.test(k))return false;tap(holes[Number(k)-1]);return true;}
+      draw,update,release,
+      press(x,y){return pinch(spots.find(s=>Math.hypot(x-s.x,y-s.y)<=48),true);},
+      key(k){if(!/^[1-9]$/.test(k))return false;pinch(spots[Number(k)-1],false);return true;}
     };
   }
   const descriptions={
-    dabao:['合成大宝','相同头像碰在一起就会升级。合出第七张宝宝照就赢啦！','滑动瞄准，松手投放。别让头像堆过虚线。'],
-    mole:['打地鼠','点中笑脸得 1 分，戴皇冠的得 3 分。限时 30 秒！','点冒头的笑脸，或按洞口对应的数字键 1–9。']
+    dabao:['合成幸福大王','相同头像碰在一起就会升级。合出幸福大王就赢啦！','滑动瞄准，松手投放。别让头像堆过虚线。'],
+    mole:['捏捏大宝','轻捏脸颊收爱心。普通笑脸送 1 颗，戴皇冠的送 3 颗。','轻点或按住笑脸捏一捏 · 键盘 1–9']
   };
   function overlay(mode,heading,info,action){
-    cancelAnimationFrame(frame);state=mode;pointer=null;
+    cancelAnimationFrame(frame);game.release?.();state=mode;pointer=null;
     pause.disabled=true;board.tabIndex=-1;
-    example.hidden=kind!=='dabao'||!(mode==='ready'||mode==='finished'&&game.won);
+    example.hidden=!(mode==='ready'||mode==='finished'&&(game.won||kind==='mole'));
     if(!example.hidden)drawExample();
     $('strong',cover).textContent=heading;$('p',cover).textContent=info;
     play.textContent=action;cover.hidden=false;play.focus({preventScroll:true});
@@ -371,11 +433,11 @@
     last=now;
     const result=game.update(kind==='dabao'?Math.min(dt,.1):dt);
     game.draw();
-    if(result)overlay('finished',result,'本局 '+score+' 分，最高 '+best+' 分','再玩一局');
+    if(result)overlay('finished',result,kind==='mole'?'收到了 '+score+' 颗爱心，最高 '+best+' 颗':'本局 '+score+' 分，最高 '+best+' 分','再玩一局');
     else frame=requestAnimationFrame(tick);
   }
   function reset(){
-    game=kind==='dabao'?dabao():meadow();score=0;
+    game=kind==='dabao'?dabao():pinchGame();score=0;
     best=Number(storage.read('best.'+kind,0))||0;
     $('#game-best').textContent=best;
     points(0);game.draw();
@@ -390,13 +452,15 @@
     $('#game-round').hidden=false;
     const photo=id==='dabao';
     order.hidden=!photo;
+    board.classList.toggle('pinching',!photo);
+    $('#score-label').textContent=photo?'得分':'爱心';
     board.width=720;board.height=864;
     ctx.setTransform(2,0,0,2,0,0);
     ctx.imageSmoothingQuality='high';
     const [label,info,instruction]=descriptions[id];
     title.textContent=label;help.textContent=photo&&matchMedia('(pointer:fine)').matches?'点击投放，或用 ← → 瞄准、空格投放。':instruction;
     board.setAttribute('aria-label',label);
-    reset();overlay('ready',photo?'小圆脸，碰一碰':label,info,'开始游戏');
+    reset();overlay('ready',photo?'小圆脸，碰一碰':'来捏捏脸吧',info,photo?'开始游戏':'开始捏捏');
   }
   function menu(){
     cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
@@ -419,7 +483,7 @@
     frame=requestAnimationFrame(tick);
   };
   function suspend(){
-    if(state==='playing')overlay('paused','休息一下','当前得分 '+score,'继续游戏');
+    if(state==='playing')overlay('paused','休息一下',kind==='mole'?'已收集 '+score+' 颗爱心':'当前得分 '+score,'继续游戏');
   }
   pause.onclick=suspend;
   document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
@@ -432,8 +496,9 @@
     if(state!=='playing'||e.button!==0||pointer!==null)return;
     const [x,y]=coords(e);
     board.focus({preventScroll:true});
-    if(kind==='mole')game.hit(x,y);
-    else {pointer=e.pointerId;board.setPointerCapture(pointer);game.move(x);}
+    if(kind==='mole'&&!game.press(x,y))return;
+    pointer=e.pointerId;board.setPointerCapture(pointer);
+    if(kind==='dabao')game.move(x);
   };
   board.onpointermove=e=>{
     if(state==='playing'&&kind==='dabao'&&(pointer===e.pointerId||pointer===null&&e.pointerType==='mouse'))
@@ -442,9 +507,14 @@
   board.onpointerup=e=>{
     if(pointer!==e.pointerId)return;
     pointer=null;
-    if(state==='playing'&&kind==='dabao'){game.move(coords(e)[0]);game.drop();}
+    if(state!=='playing')return;
+    if(kind==='dabao'){game.move(coords(e)[0]);game.drop();}
+    else game.release();
   };
-  board.onlostpointercapture=board.onpointercancel=e=>{if(pointer===e.pointerId)pointer=null;};
+  board.onlostpointercapture=board.onpointercancel=e=>{
+    if(pointer!==e.pointerId)return;
+    pointer=null;game?.release?.();
+  };
   board.onkeydown=e=>{
     if(state!=='playing'||e.metaKey||e.altKey||e.ctrlKey)return;
     if(e.repeat&&!e.key.startsWith('Arrow')){e.preventDefault();return;}

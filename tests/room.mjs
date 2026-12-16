@@ -227,10 +227,10 @@ async function activities(page){
   await text('#room-guide','0 / 6');
   await tap('.room-controls .open-games');
   await tap('[data-game=dabao]');
-  await text('#arcade-title','合成大宝');
+  await text('#arcade-title','合成幸福大王');
   await get('#dabao-faces').evaluate(img=>img.decode());
   assert(await get('#dabao-faces').evaluate(img=>img.naturalWidth===7*img.naturalHeight));
-  assert.match(await get('#dabao-order').getAttribute('aria-label'),/棕帽口罩、鼓脸、白蝴蝶结、双丸子头、米色开衫、小粉帽、大宝。当前最高第 1 级/);
+  assert.match(await get('#dabao-order').getAttribute('aria-label'),/棕帽口罩、鼓脸、白蝴蝶结、双丸子头、米色开衫、小粉帽、幸福大王。当前最高第 1 级/);
   await shot('dabao-start');
   await tap('#game-start');await audit(page);
   await tap('#game-board');
@@ -247,22 +247,48 @@ async function activities(page){
   await tap('#header .open-games');
   await tap('[data-game=dabao]');await text('#game-best','2');
   await tap('#to-games');
-  await page.clock.install();
-  await tap('[data-game=mole]');await tap('#game-start');
+  await text('[data-game=mole]','捏捏大宝');
+  await page.clock.install({time:new Date('2026-03-08T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-03-08T12:00:03Z'));
+  await tap('[data-game=mole]');
+  await text('#arcade-title','捏捏大宝');
+  await text('#game-help','按住笑脸');
+  await text('#score-label','爱心');
+  await page.evaluate(()=>{Math.random=()=>.5;});
+  await tap('#game-start');
   await get('#mole-face').evaluate(img=>img.decode());
   assert(await get('#mole-face').evaluate(img=>img.naturalWidth===img.naturalHeight));
   assert(!await get('#dabao-order').isVisible());
-  await page.waitForTimeout(180);
-  await shot('meadow');
-  for(const n of '123456789')await page.keyboard.press(n);
-  assert(Number(await get('#game-score').textContent())>0);
+  await page.clock.runFor(250);
+  const board=await get('#game-board').boundingBox();
+  const x=board.x+board.width/2,y=board.y+225*board.height/432;
+  await page.touchscreen.tap(x,y);
+  await page.clock.runFor(190);
+  await shot('pinch');
+  await page.keyboard.press('5');
+  assert.equal(await get('#game-score').textContent(),'1');
+  // The next smile wears a crown. It stays under the fingers until release,
+  // even when the ordinary display interval has elapsed.
+  await page.evaluate(()=>{Math.random=()=>0;});
+  await page.clock.runFor(550);
+  await page.mouse.move(board.x+64*board.width/360,board.y+115*board.height/432);
+  await page.mouse.down();await page.clock.runFor(1650);
+  await page.keyboard.press('1');
+  assert.equal(await get('#game-score').textContent(),'4');
+  await shot('pinch-hold');
+  await page.mouse.up();await page.clock.runFor(245);
+  await shot('pinch-release');
+  await page.keyboard.press('2');
+  assert.equal(await get('#game-score').textContent(),'7');
   await click('#game-pause');
   await page.clock.fastForward(31000);
   await text('#game-start','继续游戏');
   await click('#game-start');
   await page.clock.fastForward(31000);
   await text('#game-cover strong','时间到');
+  await text('#game-cover p','7 颗爱心');
   await click('#game-start');await text('#game-score','0');
+  await text('#game-best','7');
   await page.keyboard.press('Escape');
   assert.equal(await get('#arcade').isVisible(),false);
 }
@@ -288,7 +314,7 @@ async function dabao(page){
     progress.add((await get('#dabao-order').getAttribute('aria-label')).match(/第 (\d) 级/)[1]);
   }
   assert.equal([...progress].join(''),'1234567');
-  await text('#game-cover strong','合出大宝啦');
+  await text('#game-cover strong','合出幸福大王啦');
   await page.screenshot({path:shots+'/dabao-won.jpg',quality:94});
   const best=await get('#game-best').innerText();
   // Alternating sizes in the same column eventually reach the dotted line.
