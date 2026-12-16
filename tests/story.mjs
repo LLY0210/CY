@@ -14,11 +14,16 @@ export async function checkStory(browser,file){
     const video=get('#cinema video');
     async function checkClip(id,seconds){
       await get('#cinema[open][data-clip="'+id+'"]').waitFor();
-      await page.waitForFunction(()=>document.querySelector('#cinema video')?.readyState>=2);
+      await page.waitForFunction(()=>document.querySelector('#cinema video')?.readyState>=1);
       assert(Math.abs(await video.evaluate(v=>v.duration)-seconds)<.2);
       assert.equal(await get('#cinema-credit').isVisible(),id==='ai-ni');
       if(id==='ai-ni')await text('#cinema-credit','@江江要开心-_');
       assert(await get('#audio').evaluate(a=>a.paused));
+      const opening={'ai-ni':'那两个音符响起来的时候',snow:'十二秒，我按下播放',heart:'按下红心','ten-seconds':'准备好了吗'};
+      await text('#cinema-line',opening[id]);
+      assert(await video.evaluate(v=>v.paused));
+      await press('#cinema-main');
+      await page.waitForFunction(()=>!document.querySelector('#cinema video').paused);
     }
     const seek=t=>video.evaluate((v,t)=>{v.currentTime=t;},t);
     const clue=()=>press('#next-clue');
@@ -213,13 +218,51 @@ export async function checkStory(browser,file){
     await shot('dining');
     await press('[data-place=coffee]');await text('#room-note','外卖买的咖啡豆');
     await press('[data-place=juice]');await text('#room-note','拿破仑');
-    await clue();await finish();
+    await press('#room-music');
+    await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+    await clue();
+    const msg=get('#meal-player audio');
+    const playing=()=>page.waitForFunction(()=>{
+      const a=document.querySelector('#meal-player audio');
+      return a&&!a.paused&&a.currentTime>.08;
+    });
+    await playing();
+    assert(await msg.evaluate(a=>Math.abs(a.duration-7)<.1));
+    assert(await get('#audio').evaluate(a=>a.paused));
+    await text('#dream-text','我希望自己可以三餐按时吃饭，照顾好自己。');
+    await text('#dream-text','也希望大家在工作之余照顾好自己哦。');
+    await shot('meal-note');await audit();
+    await press('#meal-player');assert(await msg.evaluate(a=>a.paused));
+    await press('#meal-player');await playing();
+    await press('#dream-exit');assert.equal(await msg.count(),0);
+    await next();await playing();
+    await msg.evaluate(a=>{a.currentTime=6.85;});
+    await get('#meal-player').filter({hasText:'再听一遍'}).waitFor();
+    await press('#meal-player');await playing();
+    await next();await text('#dream-text','这人怎么连我打算干什么都知道');
+    assert.equal(await msg.count(),0);
+    await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+    await next();
     await get('#dishes button').nth(mobile?1:3).click();
     for(let i=0;i<3;i++){
       await press('#take-bite');
       if(!i){await text('#dream-text',mobile?'一、二、三':'第一筷子');await shot('meal');}
-      await finish();
+      if(i<2){await finish();continue;}
+      await text('#meal-finish',mobile?'最后一只抄手也吃完啦':'只剩辣椒啦');
+      await next();await text('#dream-text','两双筷子');await next();await next();await next();
+      await text('#dream-text',mobile?'什么都没拍着的录像':'桌上多出来的那双筷子');
+      await text('#dream-voice','三餐按时吃饭奖');await shot('meal-prize');
+      await press('#dream-actions button:last-child');await playing();
+      assert(await msg.evaluate(a=>Math.abs(a.duration-20)<.1));
+      await text('#dream-text','我要给自己颁的奖项是');
+      await msg.evaluate(a=>{a.currentTime=4.8;});
+      await get('#dream-text').filter({hasText:'三餐按时吃饭奖'}).waitFor();
+      await shot('meal-award');await audit();
+      await msg.evaluate(a=>{a.currentTime=17;});
+      await get('#dream-text').filter({hasText:'照顾好自己哦'}).waitFor();
+      await next();assert.equal(await msg.count(),0);await next();
     }
+    await press('#room-music');
     await text('#next-clue','回客厅');
     await clue();
     if(mobile)await film();

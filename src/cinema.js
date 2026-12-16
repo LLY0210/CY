@@ -123,12 +123,15 @@ const Cinema=(()=>{
       if(snow){touch.hidden=true;touch.disabled=false;noteIndex=0;}
       video.controls=true;heart.hidden=true;
       video.currentTime=time;
+      announce(next);
+      play();
+    }
+    function announce(next){
       if(pair){
         if(next==='rewind')say('访客','哎，倒多了。');
         else if(next==='all')say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
         else say('访客','嘘……就快到她转身的地方啦。');
       }else if(!solo)say('我','瑶瑶！这次，我也要跟着台下一起挥。');
-      play();
     }
     function play(){
       video.controls=phase!=='bumped';
@@ -196,7 +199,7 @@ const Cinema=(()=>{
       if(!ended&&!video.paused)frame=requestAnimationFrame(tick);
     }
     video.onplay=()=>{
-      if(phase==='ready')phase='first';
+      if(phase==='ready'){phase='first';announce(phase);}
       if(phase==='end'||phase==='reply')phase=gift?'first':'all';
       audio.pause();prompt();cheer(1);
       cancelAnimationFrame(frame);
@@ -243,8 +246,8 @@ const Cinema=(()=>{
       if(wasPlaying)audio.play().catch(()=>{});
     };
     show(heading,finish,done);
+    // Wait on the pre-play line in both story mode and the screening room.
     cheer(0);load();
-    if(continueLabel)start('first',pair?18:0);
   }
   return {has,stop,menu,open,snowIntro};
 })();

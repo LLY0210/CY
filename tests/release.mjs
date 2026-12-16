@@ -22,7 +22,7 @@ const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
 for(const dir of ['assets/story','assets/room']){
-  for(const name of readdirSync(dir).filter(name=>name.endsWith('.mp4'))){
+  for(const name of readdirSync(dir).filter(name=>/\.(mp4|m4a)$/.test(name))){
     const path=dir+'/'+name;
     manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
   }

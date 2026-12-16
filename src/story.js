@@ -30,7 +30,60 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   const synth=window.speechSynthesis;
   const localVoice=()=>synth?.getVoices().find(v=>v.localService&&/^zh[-_]CN/i.test(v.lang));
   let reading=false;
+  const player=$('#meal-player'),finishLine=$('#meal-finish');
+  const wish='我希望自己可以三餐按时吃饭，照顾好自己。';
+  const care='也希望大家在工作之余照顾好自己哦。';
+  const awardLines=[
+    [0,'我要给自己颁的奖项是……'],[2.65,'锵锵！'],[4.42,'三餐按时吃饭奖！'],
+    [7,'给自己颁这个奖项呢，是因为……'],[9.9,'呃，现在大家的工作节奏都越来越快。'],
+    [13.02,wish],[16.91,care]
+  ];
+  let stopMessage;
+  function playMessage(view){
+    const full=view.message==='award',duration=full?20:7;
+    const clip=new Audio(Site.asset('assets/story/meal-'+view.message+'.m4a'));
+    const label=$('span',player),time=$('time',player),caption=$('#dream-text');
+    let resumeMusic=false,closed=false;
+    const restore=()=>{
+      if(resumeMusic)audio.play().catch(()=>{});
+      resumeMusic=false;
+    };
+    function update(){
+      if(closed)return;
+      const t=clip.ended?duration:clip.currentTime;
+      const action=clip.error?'重新加载':clip.ended?'再听一遍':!clip.paused?'暂停':t?'继续听':'播放';
+      player.title=action+(full?'颁奖原声':'瑶瑶的语音便签');
+      if(label.textContent!==action)label.innerHTML=Site.icon(clip.paused?'play':'pause')+action;
+      time.textContent='0:'+Site.pad(Math.floor(t))+' / 0:'+Site.pad(duration);
+      player.style.setProperty('--played',Math.min(100,t/duration*100)+'%');
+      if(full){
+        const line=clip.error?awardLines.map(row=>row[1]).join(''):awardLines.filter(row=>row[0]<=t).at(-1)[1];
+        if(caption.textContent!==line)caption.textContent=line;
+      }
+    }
+    function play(){
+      if(clip.error)clip.load();
+      if(!audio.paused){resumeMusic=true;audio.pause();}
+      clip.play().catch(()=>{if(!closed){restore();update();}});
+    }
+    clip.onplay=clip.ontimeupdate=clip.onseeked=update;
+    clip.onended=clip.onerror=()=>{restore();update();};
+    clip.onpause=update;
+    player.onclick=()=>clip.paused?play():clip.pause();
+    player.append(clip);
+    stopMessage=()=>{
+      closed=true;
+      view.position=clip.ended?0:clip.currentTime;
+      view.autoplay=!clip.paused&&!clip.ended;
+      clip.onended=clip.onerror=clip.onpause=clip.onplay=clip.ontimeupdate=clip.onseeked=null;
+      clip.pause();clip.remove();player.onclick=null;restore();
+    };
+    if(view.position)clip.currentTime=view.position;
+    update();
+    if(view.autoplay!==false)play();
+  }
   function stopReading(){
+    stopMessage?.();stopMessage=null;
     if(reading)synth.cancel();
     reading=false;
   }
@@ -102,6 +155,10 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(!portrait.hidden)Visitor.draw(portrait,other?(avatar()+1)%Visitor.styles.length:avatar());
     $('span',voice).textContent=who||'104光年';
     $('#dream-text').textContent=words;
+    player.hidden=!view.message;
+    if(view.message)playMessage(view);
+    finishLine.hidden=!view.dishDone;
+    finishLine.textContent=view.dishDone||'';
     letter.hidden=!letterText;letter.textContent=letterText||'';
     record.hidden=prop!=='record';
     frame.hidden=prop!=='photo';
@@ -195,8 +252,14 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function award(id,words){
     state[id]=true;save();update();stopSong();
     const chapter=chapters.find(([key])=>key===id)[1];
-    show({title:'记忆碎片　'+completed()+' / 5',who:'✦  '+chapter,words,prop:'memory',
-      options:[['收好这份记忆',explore]]});
+    const card={title:'记忆碎片　'+completed()+' / 5',who:'✦  '+chapter,words,prop:'memory',
+      options:[['收好这份记忆',explore]]};
+    if(id==='dinner'){
+      card.who+=' · 三餐按时吃饭奖';
+      card.options.push(['听颁奖原声',()=>show({title:'三餐按时吃饭奖',who:'瑶瑶',prop:'memory',
+        message:'award',words:awardLines[0][1],options:[['返回记忆',()=>show(card)]]})]);
+    }
+    show(card);
   }
   function pause(){
     if(current?.menu){current.resume();return;}
@@ -363,19 +426,21 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function dinner(){
     const chapter='第六章 · 多出来的一双筷子';
     function onBite(dish,bite){
-      tell(chapter,null,[['我',reactions[dish][bite-1]]],()=>{
+      const afterBite=()=>{
         if(bite<3){close();$('#take-bite').focus({preventScroll:true});return;}
         tell(chapter,null,[
           ['餐桌旁','你很自然地把对面的椅子拉了出来。这才看见，桌上有两双筷子。'],
           ['我','我在等谁来吃饭吗？椅背上还挂着一张纸……','展开纸条'],
           ['纸条','今年的愿望，写在给明年的信里了。信在客厅茶几上，粉色的那封。']
         ],()=>award('dinner',state.film?'桌上多出来的那双筷子，会是给谁的呢？回客厅拆信吧。':'纸条背面还有一行字。去看看相机里那段什么都没拍着的录像吧。'));
-      },bite<3?'继续吃饭':'看看对面');
+      };
+      show({title:chapter,who:'我',words:reactions[dish.id][bite-1],dishDone:bite===3?dish.done:'',
+        options:[[bite<3?'继续吃饭':'看看对面',afterBite]]});
     }
-    tell(chapter,'meal',[
-      ['冰箱上的便签','记得好好吃饭！不许拿咖啡当晚饭！'],
-      ['我','这人怎么连我打算干什么都知道。']
-    ],()=>{close();Leisure.open('meal',avatar(),{onBite});},'坐下点菜');
+    const order=()=>{close();Leisure.open('meal',avatar(),{onBite});};
+    const reply=()=>tell(chapter,'meal',[['我','这人怎么连我打算干什么都知道。']],order,'坐下点菜');
+    show({title:chapter,prop:'meal',who:'冰箱上的便签',message:'note',words:wish+'\n'+care,
+      options:[['下一句  ›',reply]]});
   }
   function readLetter(){
     const pages=[

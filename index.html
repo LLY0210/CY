@@ -17,7 +17,7 @@
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css?v=4">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=5">
+  <link rel="stylesheet" href="src/story.css?v=6">
   <link rel="stylesheet" href="src/cinema.css?v=2">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=4"></script>
@@ -30,11 +30,11 @@
   <script defer src="src/search.js"></script>
   <script defer src="src/visitor.js?v=4"></script>
   <script defer src="src/poses.js?v=5"></script>
-  <script defer src="src/leisure.js?v=3"></script>
+  <script defer src="src/leisure.js?v=4"></script>
   <script defer src="src/mementos.js?v=2"></script>
   <script defer src="src/cheer.js"></script>
-  <script defer src="src/cinema.js?v=3"></script>
-  <script defer src="src/story.js?v=6"></script>
+  <script defer src="src/cinema.js?v=4"></script>
+  <script defer src="src/story.js?v=7"></script>
   <script defer src="src/room.js?v=8"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/arcade.js?v=4"></script>
@@ -484,7 +484,11 @@
     </div>
     <div id="dream-panel" class="wood">
       <div id="dream-voice"><canvas class="face-only" aria-hidden="true"></canvas><span></span></div>
+      <button id="meal-player" type="button" hidden>
+        <span></span><i aria-hidden="true"></i><time></time>
+      </button>
       <p id="dream-text" aria-live="polite"></p>
+      <p id="meal-finish" hidden></p>
       <div id="dream-actions"></div>
     </div>
   </dialog>

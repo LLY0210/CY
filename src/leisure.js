@@ -186,7 +186,7 @@ const Leisure=(()=>{
     function finish(){
       chewing=0;left--;plate();
       (left?biteButton:again).focus({preventScroll:true});
-      scene?.onBite?.(dish.id,3-left);
+      scene?.onBite?.(dish,3-left);
     }
     if(reduced.matches){finish();return;}
     biteStart=performance.now();

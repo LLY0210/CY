@@ -146,6 +146,27 @@ button.detail-role img { width:100%; display:block }
   box-shadow:4px 5px #bf8056,7px 9px #543124,0 15px 40px #2b0d1d99;
 }
 #dream-letter::before { content:'♥'; display:block; text-align:center; font:bold 24px/1.5 Arial; color:#c95355; margin-bottom:8px }
+#meal-player {
+  margin:8px 0 6px; background:#285740; color:#fff9de; border:2px solid #4d3023;
+  box-shadow:inset 0 2px #6b9356,0 2px #5e3626; border-radius:12px;
+  min-height:44px; width:min(100%,372px); display:flex; align-items:center;
+  gap:12px; padding:6px 12px; font-size:14px; font-weight:700;
+}
+#meal-player span { display:flex; gap:5px; align-items:center; min-width:5.7em }
+#meal-player time { font-size:12px; font-variant-numeric:tabular-nums }
+#meal-player i {
+  height:22px; flex:1; background:linear-gradient(90deg,#ffdf81 var(--played),#bad1ad var(--played));
+  mask:repeating-linear-gradient(90deg,#000 0 3px,transparent 3px 6px);
+  clip-path:polygon(0 41%,9% 12%,17% 36%,24% 4%,34% 30%,42% 14%,51% 39%,60% 4%,66% 32%,74% 13%,82% 36%,90% 15%,100% 43%,100% 57%,90% 85%,82% 64%,74% 87%,66% 68%,60% 96%,51% 61%,42% 86%,34% 70%,24% 96%,17% 64%,9% 88%,0 59%);
+}
+#meal-finish { margin-top:6px; color:#285740; font-weight:700 }
+#meal-finish::before { content:'♥ '; color:#a53842 }
+#meal-player:not([hidden]) + #dream-text { text-wrap:balance }
+#dream[data-speaker=瑶瑶] #dream-text { min-height:3.8em }
+@media (max-width:355px),(max-height:420px) {
+  #meal-player { margin:4px 0; gap:6px; padding:5px 8px; font-size:13px }
+  #meal-player time { font-size:11px }
+}
 #dream-panel { width:min(88vw,720px); padding:22px 30px 21px; position:relative }
 #dream-voice {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; position:absolute; left:5%; top:0; transform:translateY(-64%);

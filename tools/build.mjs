@@ -17,6 +17,10 @@ for(const name of ['ai-ni','snow','heart','ten-seconds']){
   const path='assets/story/'+name+'.mp4';
   payload[path]=['video/mp4',readFileSync(path,'base64')];
 }
+for(const name of ['note','award']){
+  const path='assets/story/meal-'+name+'.m4a';
+  payload[path]=['audio/mp4',readFileSync(path,'base64')];
+}
 for(const name of ['table','crown','pig']){
   const path='assets/room/warm-'+name+'.mp4';
   payload[path]=['video/mp4',readFileSync(path,'base64')];
