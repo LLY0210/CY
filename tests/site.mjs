@@ -7,6 +7,8 @@ export async function runDesktop(page) {
   assert.match(await page.title(),/104光年.*陈瑶/);
   await text('h1','陈瑶');
   await decode('#home img');
+  await count('#home .cover-photo',1);
+  await count('#slide-prev,#slide-next,#slide-index,.slide-position',0);
   assert.deepEqual(await get('#forest').evaluate(img=>[img.naturalWidth,img.naturalHeight]),[5088,3392]);
   assert(!await page.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('forest-original.jpg'))));
   await click('#expand-cover');
@@ -18,7 +20,11 @@ export async function runDesktop(page) {
   await click('.magnify');
   const framed=await get('#viewer img').boundingBox();
   assert(framed.width>1440 && framed.width<5088);
-  await click('.magnify');
+  await page.keyboard.press('0');
+  assert.equal(await get('.magnify').getAttribute('aria-pressed'),'false');
+  await count('#viewer .prev,#viewer .next',0);
+  await page.keyboard.press('ArrowLeft');
+  await text('#viewer','白开水女孩');
   await click('#viewer img');
   assert.equal(await get('#viewer img').evaluate(img=>img.clientWidth),5088);
   await escape();
@@ -33,22 +39,6 @@ export async function runDesktop(page) {
   assert(await get('audio').evaluate(a=>a.currentTime>18 && a.duration>215 && a.duration<217));
   await click('.record');
   assert(await get('#audio').evaluate(audio=>audio.paused));
-  await click('#slide-prev');
-  await page.waitForSelector('.spotlight img');
-  await decode('.spotlight img');
-  await text('#slide-index','03');
-  await click('#expand-cover');
-  await decode('#viewer img');
-  await click('.magnify');
-  assert((await get('#viewer .view-strip').boundingBox()).height>900);
-  await page.keyboard.press('0');
-  assert.equal(await get('.magnify').getAttribute('aria-pressed'),'false');
-  await page.keyboard.press('ArrowLeft');
-  await text('#viewer','午后暖阳');
-  await escape();
-  await click('#slide-next');
-  await get('#ear').waitFor();
-  await text('#slide-index','01');
   for(let i=0;i<7;i++) await get('.droplet').nth(i).click();
   await text('.surprise[open]','火锅');
   await escape();
@@ -197,10 +187,14 @@ async function touchscreenDrag(page,from,to,y,endY=y) {
 export async function runMobile(page) {
   const {get,click,label,count,text,escape,decode}=helpers(page);
   await touchscreenDrag(page,290,82,372);
-  await page.waitForSelector('#home[data-slide="1"]');
-  await text('#slide-index','02');
+  assert(await get('#forest').isVisible());
   await touchscreenDrag(page,72,270,372);
-  await page.waitForSelector('#home[data-slide="0"]');
+  assert(await get('#ear').isVisible());
+  await get('#expand-cover').tap();
+  await touchscreenDrag(page,290,82,372);
+  await count('#viewer .prev,#viewer .next',0);
+  await text('#viewer','白开水女孩');
+  await get('#viewer .close').tap();
   await click('#enlarge-month');
   await decode('#viewer img');
   await get('.magnify').tap();
@@ -309,12 +303,12 @@ export async function checkLayouts(page) {
       const nav=rect('#nav'), brand=rect('.brand'), tools=rect('.top-tools');
       if(nav.width && (nav.left<brand.right || nav.right>tools.left)) issues.push('header overlap');
       if(brand.right>tools.left) issues.push('brand collision');
-      if (rect('.player').right>rect('.slide-tools').left) issues.push('overlapping cover controls');
+      if (rect('.player').right>rect('#expand-cover').left) issues.push('overlapping cover controls');
       if (rect('.cover-copy').bottom>rect('.cover-bottom').top) issues.push('overlapping cover text');
       if (rect('.cover-bottom').bottom>innerHeight) issues.push('clipped player');
       if (rect('.cover-name').left<0 || rect('.cover-name').right>innerWidth) issues.push('name cropped');
       if (rect('#ear').width<40) issues.push('ear target');
-      for (const el of document.querySelectorAll('.droplet,#ear,.discover,#slide-next,#slide-prev,#expand-cover,.record')) {
+      for (const el of document.querySelectorAll('.droplet,#ear,.discover,#expand-cover,.record')) {
         const b=el.getBoundingClientRect();
         if(!el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)))
           issues.push('blocked '+(el.id || el.ariaLabel || el.className));

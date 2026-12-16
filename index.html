@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#193a34">
   <link rel="icon" href="assets/design/star.svg">
   <link rel="stylesheet" href="src/base.css">
-  <link rel="stylesheet" href="src/cover.css?v=2">
+  <link rel="stylesheet" href="src/cover.css?v=3">
   <link rel="stylesheet" href="src/archive.css">
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="src/cinema.css?v=2">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=3"></script>
-  <script defer src="src/cover.js?v=2"></script>
+  <script defer src="src/cover.js?v=3"></script>
   <script defer src="src/dew.js"></script>
   <script defer src="src/panorama.js"></script>
   <script defer src="src/archive.js"></script>
@@ -101,11 +101,7 @@
 
   <main>
     <section id="home" class="cover" aria-label="陈瑶写真">
-      <div class="cover-scene" data-scene="0">
-        <img id="forest" class="cover-photo" src="assets/photos/forest-hd.webp" width="5088" height="3392" fetchpriority="high" alt="绿叶间，陈瑶戴着白色耳机回眸">
-      </div>
-      <div class="cover-scene" data-scene="1" hidden></div>
-      <div class="cover-scene" data-scene="2" hidden></div>
+      <img id="forest" class="cover-photo" src="assets/photos/forest-hd.webp" width="5088" height="3392" fetchpriority="high" alt="绿叶间，陈瑶戴着白色耳机回眸">
       <div class="cover-shade"></div>
       <div id="dew" aria-label="水滴互动"></div>
       <button id="ear" data-music aria-label="点击耳机播放《爱你》" hidden>
@@ -133,12 +129,7 @@
           </div>
         </div>
         <a class="scroll-guide" href="#reel" aria-label="SCROLL 向下看角色长卷">SCROLL<span></span></a>
-        <div class="slide-tools" role="group" aria-label="切换写真">
-          <button id="expand-cover" title="查看写真大图" aria-label="查看写真大图" class="tool"><svg class="icon"><use href="#expand"/></svg></button>
-          <div class="slide-position" aria-live="polite"><span id="slide-index">01</span><i></i><span>03</span></div>
-          <button class="circle" id="slide-prev" aria-label="上一张写真"><svg class="icon"><use href="#left"/></svg></button>
-          <button class="circle" id="slide-next" aria-label="下一张写真"><svg class="icon"><use href="#right"/></svg></button>
-        </div>
+        <button id="expand-cover" title="查看写真大图" aria-label="查看写真大图" class="circle"><svg class="icon"><use href="#expand"/></svg></button>
       </div>
     </section>
     <section id="reel" aria-label="陈瑶历年角色长卷" class="panorama film">

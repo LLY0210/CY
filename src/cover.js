@@ -1,23 +1,20 @@
 'use strict';
 (() => {
-  const { $, $$, asset, media, icon, pad, swipe, gallery, slice, modal, toast } = Site;
+  const { $, $$, asset, media, icon, pad, gallery, modal, toast } = Site;
   const cover = $('#home');
   const ear = $('#ear');
   const forest = $('#forest');
   const audio = $('#audio');
   const seek = $('#seek');
   const musicButtons = $$('[data-music]');
-  const galleryItems = [
-    {image:forest, original:'assets/photos/forest-original.jpg', focus:[.36,.2], zoomArea:[.30,.43],
-      title:'白开水女孩', note:'生日写真', phrase:'“白开水”就是我的特点。'},
-    {src:media.portrait, title:'午后暖阳', note:'陈瑶写真', phrase:'在自己的节奏里，温柔又坚定。'},
-    {crop:['stage',92.16,96.2], title:'想见你想见你想见你', note:'乘风 2026', phrase:'伴你陈长，扶瑶而上。'}
-  ];
-  let slide = 0, requestedSlide = 0;
+  $('#expand-cover').onclick = () => gallery([{
+    image:forest, original:'assets/photos/forest-original.jpg', focus:[.36,.2], zoomArea:[.30,.43],
+    title:'白开水女孩', note:'生日写真'
+  }]);
 
   // Position the music target on the photographed earpiece after object-fit cropping.
   function positionEar() {
-    if (slide || !forest.naturalWidth) { ear.hidden = true; return; }
+    if (!forest.naturalWidth) { ear.hidden = true; return; }
     const {clientWidth:w, clientHeight:h} = forest;
     const scale = Math.max(w/forest.naturalWidth, h/forest.naturalHeight);
     const W = scale*forest.naturalWidth, H = scale*forest.naturalHeight;
@@ -30,45 +27,6 @@
   forest.addEventListener('load',positionEar);
   new ResizeObserver(positionEar).observe(cover);
   positionEar();
-  let ticket=0;
-  async function changeSlide(direction) {
-    const request = ++ticket;
-    requestedSlide = (requestedSlide + direction + galleryItems.length)%galleryItems.length;
-    const item = galleryItems[requestedSlide];
-    if (requestedSlide) {
-      const source = new Image();
-      source.src = asset(item.src || media.stage);
-      try { await source.decode(); } catch { /* The browser still has the image element as fallback. */ }
-    }
-    if (request!==ticket) return;
-    slide = requestedSlide;
-    cover.dataset.slide = slide;
-    $$('.cover-scene',cover).forEach((el,i) => {
-      el.hidden = i!==slide;
-      if (el.hidden || el.firstElementChild) return;
-      if (item.crop) {
-        el.innerHTML = '<div class="spotlight">'+slice(...item.crop,item.title)+'</div>';
-        $('img',el).loading='eager';
-      } else {
-        const img = new Image();
-        img.className = 'cover-photo';
-        img.src = asset(item.src);
-        img.alt = item.title;
-        el.append(img);
-      }
-    });
-    $('#slide-index').textContent = pad(slide+1);
-    $('.slide-position').style.setProperty('--offset',slide*100+'%');
-    $('#cover-quote').textContent = item.phrase;
-    positionEar();
-  }
-  $('#slide-prev').onclick = () => changeSlide(-1);
-  $('#slide-next').onclick = () => changeSlide(1);
-  $('#expand-cover').onclick = () => gallery(galleryItems, slide);
-  swipe(cover,changeSlide);
-  $('.slide-tools').addEventListener('keydown', e => {
-    if (e.key==='ArrowRight' || e.key==='ArrowLeft') changeSlide(e.key==='ArrowRight'?1:-1);
-  });
 
   // Short amplitude envelope sampled from the supplied 215.97 s MP3.
   const peaks = [7,3,6,2,7,4,8,9,5,8,13,13,8,11,8,5,12,10,3,10,7,7,9,13,13,21,15,13,18,15,16,15,14,11,14];

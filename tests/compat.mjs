@@ -39,12 +39,11 @@ async function play(page,allowBlobFallback=false) {
 async function navigate(page) {
   const { click,get,text,count,decode,escape }=helpers(page);
   await decode('img');
-  await click('#slide-prev');
-  await get('.spotlight').waitFor();
-  await decode('.spotlight img');
-  await text('#slide-index','03');
+  await count('#home .cover-photo',1);
   await click('#expand-cover');
   await decode('#viewer img');
+  await count('#viewer .prev,#viewer .next',0);
+  await text('#viewer','白开水女孩');
   await escape();
   await click('#theme');
   await page.reload();
