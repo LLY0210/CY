@@ -144,7 +144,21 @@ const Poses=(()=>{
     }else if(tap)heart(26,13,'#f94f72');
     else{rect(17,21,5,1,cream);rect(19,19,1,5,cream);}
   }
-  function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false){
+  // Cut portions from the same pastry, keeping the cream layers full-size.
+  function napoleon({c,oval,rect},image,left,bite){
+    oval(48,63,20,6,'#81412777');
+    oval(48,61,20,6,dark);oval(48,60,19,6,cream);
+    oval(48,60,17,4,'#e3ac6f');oval(48,60,16,3,'#ffebc2');
+    const remaining=left-(bite>.04?1:0);
+    if(remaining&&image.naturalWidth){
+      c.drawImage(image,0,0,image.naturalWidth*remaining/3,image.naturalHeight,30,50,12*remaining,12);
+    }
+    for(let i=remaining;i<3;i++){
+      rect(34+i*12,61,1.2,.7,'#c8792a');rect(38+i*12,59,1,.6,'#ad5919');
+      rect(36+i*12,62,.6,.8,'#ebac55');
+    }
+  }
+  function seated(canvas,id,t,dish,left,bite,drink,extraSetting=false,pastry){
     const p=pen(canvas,96,76,5),{c,rect,oval,line,heart}=p;
     const {body,arm}=mascot(c,id);
     const white=Visitor.styles[id].palette[4];
@@ -157,7 +171,14 @@ const Poses=(()=>{
     Visitor.draw(face,id,'down',0,finished||t%3700>3540,reach>10?'bite':'sit');
     c.drawImage(face,30,13+sway+(reach>8?2:0),36,32);
     body(55,51,3.3,2.65);
-    if(dish)food(p,48,59,dish,left);
+    if(dish==='cake'||(!dish&&!pastry.hidden))napoleon(p,pastry,left,bite);
+    else if(dish){
+      food(p,48,59,dish,left);
+      if(!pastry.hidden&&pastry.naturalWidth){
+        oval(21,56,10,3,dark);oval(21,55,10,3,cream);
+        c.drawImage(pastry,11,50,20,7);
+      }
+    }
     if(extraSetting)for(const x of [18,67]){
       for(const d of [0,3]){
         line(x+d,62,11,9,dark,2);line(x+d,62,11,9,'#d58b45');
@@ -166,7 +187,12 @@ const Poses=(()=>{
     }
     const hx=37+Math.round(reach*.36),hy=50-Math.round(reach*.65);
     arm(40,45,38,47,hx,hy);
-    if(dish&&!finished){
+    if(dish==='cake'){
+      if(bite>.04&&bite<.62&&pastry.naturalWidth){
+        const w=pastry.naturalWidth/3;
+        c.drawImage(pastry,w*(left-1),0,w,pastry.naturalHeight,hx-2,hy-5,10,7);
+      }
+    }else if(dish&&!finished){
       line(hx-3,hy-1,9,5,'#573341',2);line(hx-3,hy-1,9,5,cream);
       oval(hx+6,hy+4,3,2,'#71566c');oval(hx+6,hy+3,3,1,'#c7e1ee');
       if(reach>1){
@@ -176,14 +202,7 @@ const Poses=(()=>{
     }
     body(hx,hy,2.8,2.8);
     oval(73,58,8,2,'#9351265e');
-    if(drink==='cake'&&extraSetting){
-      oval(73,57,9,3,dark);oval(73,56,8,2,cream);
-      rect(66,47,14,10,dark);
-      for(const y of [48,51,54]){
-        rect(67,y,12,2,'#d38738');rect(67,y+1,12,1,cream);
-      }
-      rect(67,48,12,1,white);rect(70,45,5,3,red);rect(72,44,3,1,green);
-    }else if(drink==='coffee'){
+    if(drink==='coffee'){
       oval(77,53,4,4,dark);oval(77,53,3,3,cream);oval(77,53,2,2,'#d29965');
       oval(72,54,5,5,dark);rect(67,50,11,5,dark);
       oval(72,54,4,4,'#b9daca');rect(68,50,9,5,'#b9daca');

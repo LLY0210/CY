@@ -35,7 +35,7 @@ const Leisure=(()=>{
     if(!mode)return;
     const t=reduced.matches?0:performance.now();
     if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil,scene?.sleeping);
-    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene);
+    else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene,carried);
   }
   function open(activity,id,options=null){
     mode=activity;avatar=id;scene=options;
@@ -59,6 +59,7 @@ const Leisure=(()=>{
   }
   function close(){
     if(!mode)return;
+    memory.hidden=true;
     clearInterval(paintTimer);clearTimeout(chewing);chewing=0;
     mode='';tapUntil=0;scene=null;
     exit.hidden=actor.hidden=phone.hidden=table.hidden=true;
@@ -156,10 +157,20 @@ const Leisure=(()=>{
   const choice=$('#dishes'),title=$('#table-title'),biteButton=$('#take-bite'),again=$('#new-meal');
   const recipes=$('#table-recipes');
   recipes.onclick=()=>RecipeBook.show();
+  const dessert=$('#order-cake'),memory=$('#cake-memory');
+  const cake={name:'香草拿破仑',id:'cake',done:'最后一点酥皮也吃掉啦！'};
+  const carried=$('#napoleon').cloneNode();
+  carried.removeAttribute('id');
+  carried.hidden=true;
+  $('#visitor').append(carried);
+  carried.onload=paint;
+  function takeCake(){carried.hidden=false;}
+  function clearCake(){carried.hidden=true;}
   let dish=null,left=3,chewing=0,biteStart=0;
   function menu(){
     clearTimeout(chewing);chewing=0;dish=null;left=3;
-    title.textContent='今天吃点什么？';
+    memory.hidden=true;dessert.hidden=false;
+    title.textContent=carried.hidden?'今天吃点什么？':'拿破仑上桌啦，先吃哪样？';
     choice.hidden=false;$('#eating').hidden=true;
     recipes.disabled=false;
     paint();
@@ -174,21 +185,26 @@ const Leisure=(()=>{
     again.textContent=left?'换一道':'再来一份';
     paint();
   }
+  function serve(item){
+    dish=item;left=3;
+    dessert.hidden=choice.hidden=true;$('#eating').hidden=false;
+    plate();biteButton.focus({preventScroll:true});
+  }
+  dessert.onclick=()=>serve(cake);
   dishes.forEach(item=>{
     const button=document.createElement('button'),pic=document.createElement('canvas');
     Poses.thumbnail(pic,item.id);
     pic.setAttribute('aria-hidden','true');
     button.append(pic,item.name);choice.append(button);
-    button.onclick=()=>{
-      dish=item;left=3;
-      choice.hidden=true;$('#eating').hidden=false;
-      plate();biteButton.focus({preventScroll:true});
-    };
+    button.onclick=()=>serve(item);
   });
   function takeBite(){
     if(chewing||dish===null||!left)return;
+    if(dish===cake)memory.hidden=false;
     function finish(){
-      chewing=0;left--;plate();
+      chewing=0;left--;
+      if(dish===cake&&!left)clearCake();
+      plate();
       (left?biteButton:again).focus({preventScroll:true});
       scene?.onBite?.(dish,3-left);
     }
@@ -211,5 +227,5 @@ const Leisure=(()=>{
     app.hidden=!toArcade&&!$('#album-app').hidden;
     (toArcade?$('#memory-round'):phone).append(app);
   }
-  return {open,close,frameView,paint,movePairs,setDrink(value){drink=value;}};
+  return {open,close,frameView,paint,movePairs,takeCake,clearCake,get hasCake(){return !carried.hidden;},setDrink(value){drink=value;}};
 })();

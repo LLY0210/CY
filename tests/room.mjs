@@ -221,6 +221,28 @@ async function activities(page){
   await text('#recipe-pages article:visible','红烧豆腐');
   await tap('#recipe-book [data-close]');
   assert(page.url().endsWith('#dining'));
+  await tap('[data-place=cake]');
+  await text('#room-note','拿破仑');
+  await get('#visitor img').evaluate(img=>img.decode());
+  await tap('#interact');
+  await text('#table-title','拿破仑上桌');
+  await tap('#order-cake');
+  assert(!await get('#cake-memory').isVisible());
+  const cakePortions=new Set();
+  // file:// 下绘制外部图片后，浏览器会禁止导出画布，直接比对玩家看到的画面。
+  const plateShot=async()=> (await get('#activity-actor').screenshot({animations:'disabled'})).toString('base64');
+  for(let i=0;i<3;i++){
+    cakePortions.add(await plateShot());
+    await tap('#take-bite');
+    await get('#cake-memory img').waitFor();
+    await get('#cake-memory img').evaluate(img=>img.decode());
+  }
+  assert.equal(cakePortions.size,3);
+  await tap('#new-meal');
+  assert(!await get('#cake-memory').isVisible());
+  await tap('#stand-up');
+  await page.waitForURL('**#dining');
+  assert(!await get('#visitor img').isVisible());
   for(const [id,message] of [['coffee','咖啡'],['juice','橙汁']]){
     await tap('[data-place='+id+']');
     await text('#room-note',message);
@@ -243,7 +265,7 @@ async function activities(page){
     const portions=new Set();
     for(let n=0;n<3;n++){
       await text('#table-title',name+'　'+n+' / 3');
-      portions.add(await get('#activity-actor').evaluate(c=>c.toDataURL()));
+      portions.add(await plateShot());
       await tap('#take-bite');
       if(i===0&&n===0){
         await tap('#table-recipes');

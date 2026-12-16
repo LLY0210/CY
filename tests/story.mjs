@@ -226,7 +226,13 @@ export async function checkStory(browser,file){
     assert.equal(await page.evaluate(()=>localStorage.getItem('qizai.dream.v1')),beforeReading);
     assert(page.url().endsWith('#story-dining'));
     await press('[data-place=coffee]');await text('#room-note','外卖买的咖啡豆');
-    await press('[data-place=juice]');await text('#room-note','拿破仑');
+    await press('[data-place=cake]');await text('#room-note','拿破仑');
+    await get('#visitor img').waitFor();
+    const type=selector=>get(selector).evaluate(el=>getComputedStyle(el).font);
+    assert.equal(await type('#dream-text'),await type('#cinema-line'));
+    assert.equal(await type('#dream-text'),await type('#dream-letter'));
+    assert.equal(await type('#dream-heading'),await type('#cinema-title'));
+    assert.equal(await type('#dream-voice'),await type('#cinema-speaker'));
     await press('#room-music');
     await page.waitForFunction(()=>!document.querySelector('#audio').paused);
     await clue();

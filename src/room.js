@@ -11,7 +11,7 @@
   const nickname=()=>input.value.trim()||input.placeholder;
   const visited=new Set(Array.isArray(saved.visited)?saved.visited:[]);
   let dir='down', stride=0, blink=false, shownHint=false;
-  const draw=()=>Visitor.draw(sprite,avatar,dir,stride,blink);
+  const draw=()=>Visitor.draw(sprite,avatar,Leisure.hasCake?'down':dir,stride,blink);
   const path=[];
   const keys=new Set();
   const locations={room:{x:700,y:810},dining:{x:642,y:828}};
@@ -41,7 +41,8 @@
   const kitchen=[
     ['room','门口','← 回客厅',119,326,169,231,149,501],
     ['meal','圆餐桌','坐下吃饭',767,530,465,202,768,795],
-    ['juice','冰箱','拿杯橙汁',608,247,218,191,338,465],
+    ['cake','冰箱上层','拿块拿破仑',608,201,200,94,338,465],
+    ['juice','冰箱下层','拿杯橙汁',608,295,200,92,338,520],
     ['coffee','咖啡机','冲杯咖啡',837,207,129,114,1188,480],
     ['recipes','桌边的书','丫之菜谱',603,410,134,116,532,795],
   ];
@@ -199,7 +200,7 @@
       interact.hidden=!nearby||nearby.id==='recipes';
       if(nearby){
         nearby.button.classList.add('near');
-        interact.textContent=(nearby.storyLabel||nearby.label)+'　E ↵';
+        interact.textContent=(nearby.id==='cake'&&Leisure.hasCake?'去餐桌吃拿破仑':nearby.storyLabel||nearby.label)+'　E ↵';
       }
     }
   }
@@ -211,14 +212,15 @@
   function enter(place){
     stop();
     if(place.id==='recipes'){RecipeBook.show();return;}
+    if(place.id==='cake'){
+      Leisure.takeCake();draw();
+      interact.textContent='去餐桌吃拿破仑　E ↵';
+      note('香草拿破仑拿好啦，去餐桌坐下吃吧！');
+      return;
+    }
     if(place.id==='coffee'||place.id==='juice'){
-      if(story.active){
-        Leisure.setDrink(place.id==='juice'?'cake':'coffee');
-        note(place.id==='juice'?'冰箱里还有一块拿破仑。拿好啦，去餐桌吃饭吧！':'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！');
-        return;
-      }
       Leisure.setDrink(place.id);
-      note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
+      note(place.id==='juice'?'橙汁拿好啦，去餐桌吃饭吧！':story.active?'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
       return;
     }
     if(story.active){story.visit(place.id);return;}
@@ -321,12 +323,17 @@
       if(!keys.size)stop();
       keys.add(key);start();
     }else if(nearby && (key==='e'||(key==='enter'&&e.target===lounge))){
-      e.preventDefault();enter(nearby);
+      e.preventDefault();interact.click();
     }
   });
   window.addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
   window.addEventListener('blur',stop);
-  interact.onclick=()=>{if(nearby)enter(nearby);};
+  interact.onclick=()=>{
+    if(nearby?.id==='cake'&&Leisure.hasCake){
+      const table=places.find(p=>p.id==='meal');
+      walkTo(table,table);
+    }else if(nearby)enter(nearby);
+  };
   $('#guest-recipes').onclick=()=>{stop();RecipeBook.show();};
   $('#room-guide').onclick=()=>{stop();guide.showModal();};
   for(const opener of lounge.querySelectorAll('.open-games'))opener.addEventListener('click',stop);
@@ -395,6 +402,7 @@
     const route=location.hash.slice(1);
     const id=['games','dabao','mole','warm'].includes(route)||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining';
+    if(!['story-dining','dining','meal'].includes(id))Leisure.clearCake();
     const activity=id==='sofa'||id==='meal';
     const inRoom=id==='room'||id==='dining'||activity||owner;
     if(id && !inRoom && id!=='welcome'){

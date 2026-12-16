@@ -215,7 +215,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     if(!state.music)return 'stage';
     return returning();
   }
-  const labels={juice:'拿块拿破仑',coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
+  const labels={coffee:'用外卖咖啡豆冲一杯',about:'白兔玩偶',works:'红相册',stage:'钢琴',brands:'相机',calendar:'挂历',letters:'粉色信封',sofa:'黑色沙发',dining:'去餐厅',meal:'坐下吃饭',room:'回客厅'};
   function update(){
     const goal=target(),count=completed();
     $('.visitor-tag span').textContent=state.identity?nickname():'？？？';
@@ -418,6 +418,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     ],replay,'▶  播放录像');
   }
   const reactions={
+    cake:['咔嚓。刚咬下去，脑子里就蹦出她吃拿破仑的那张表情包。','她也是这样，捏着一角，张大嘴巴咬了一口。','最后一口了。盘子里的酥皮屑也要捡起来吃掉。'],
     tofu:['嘶，烫！','上回也是急着回去看她，烫到了舌头。','这回慢慢吃。反正我会倒回去看。'],
     wontons:['一、二、三……','怎么每次数到最后，都觉得碗里应该还有一只？','啊，藏在勺子底下！'],
     fish:['这片鱼好嫩。','等等，我是不是把花椒也咬了？','舌头麻了。还能喊她名字吗？瑶、瑶……嗯，能！'],
@@ -428,6 +429,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     function onBite(dish,bite){
       const afterBite=()=>{
         if(bite<3){close();$('#take-bite').focus({preventScroll:true});return;}
+        $('#cake-memory').hidden=true;
         tell(chapter,null,[
           ['餐桌旁','你很自然地把对面的椅子拉了出来。这才看见，桌上有两双筷子。'],
           ['我','我在等谁来吃饭吗？椅背上还挂着一张纸……','展开纸条'],

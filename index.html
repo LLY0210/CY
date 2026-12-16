@@ -13,13 +13,13 @@
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
   <link rel="stylesheet" href="src/room.css?v=4">
-  <link rel="stylesheet" href="src/leisure.css?v=3">
+  <link rel="stylesheet" href="src/leisure.css?v=4">
   <link rel="stylesheet" href="src/recipes.css?v=2">
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css?v=4">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=6">
-  <link rel="stylesheet" href="src/cinema.css?v=2">
+  <link rel="stylesheet" href="src/story.css?v=7">
+  <link rel="stylesheet" href="src/cinema.css?v=3">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=4"></script>
   <script defer src="src/cover.js?v=3"></script>
@@ -30,14 +30,14 @@
   <script defer src="src/letters.js"></script>
   <script defer src="src/search.js"></script>
   <script defer src="src/visitor.js?v=4"></script>
-  <script defer src="src/poses.js?v=5"></script>
-  <script defer src="src/leisure.js?v=5"></script>
+  <script defer src="src/poses.js?v=6"></script>
+  <script defer src="src/leisure.js?v=6"></script>
   <script defer src="src/mementos.js?v=2"></script>
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=4"></script>
-  <script defer src="src/story.js?v=7"></script>
+  <script defer src="src/story.js?v=8"></script>
   <script defer src="src/recipes.js?v=1"></script>
-  <script defer src="src/room.js?v=10"></script>
+  <script defer src="src/room.js?v=11"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/arcade.js?v=4"></script>
 </head>
@@ -432,6 +432,7 @@
         </div>
       </div>
     </section>
+    <div id="cake-memory" hidden><span><img src="assets/room/snack-memory.webp" alt="想起瑶瑶大口咬拿破仑的表情"></span></div>
     <section id="table-menu" class="wood" aria-label="用餐" hidden>
       <h3 id="table-title" aria-live="polite"></h3>
       <div id="dishes"></div>
@@ -440,7 +441,10 @@
         <button class="room-pill" id="take-bite">吃一口</button>
         <button class="room-pill" id="new-meal">换一道</button>
       </div>
-      <button id="table-recipes" class="room-pill recipe-shortcut" aria-haspopup="dialog" aria-controls="recipe-book">丫之菜谱 <small>查看五道食谱 ›</small></button>
+      <div class="table-extras">
+        <button id="order-cake" class="room-pill"><img id="napoleon" src="assets/room/napoleon.webp" alt="">香草拿破仑</button>
+        <button id="table-recipes" class="room-pill recipe-shortcut" aria-haspopup="dialog" aria-controls="recipe-book">丫之菜谱 <small>查看五道食谱 ›</small></button>
+      </div>
     </section>
     <div class="room-controls">
       <button id="memory-book" class="room-pill" hidden></button>
