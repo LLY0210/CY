@@ -8,8 +8,8 @@ const Cinema=(()=>{
   const primary=$('#cinema-main'),extra=$('#cinema-extra'),heart=$('#flying-heart'),audio=$('#audio');
   const clips={
     'ai-ni':['第三章 · 《爱你》','舞台视频　微博 @江江要开心-_','那两个音符响起来的时候，我好像又回到了台下。'],
-    snow:['第四章 · 第二场雪','','就是这段了。十二秒，我按下播放。'],
-    heart:['第五章 · 送给七仔的心','','按下红心，电子相框里多了一段录像。她手里拿着什么？'],
+    snow:['第四章 · 第二场雪','','就是这段了。十二秒的雪。'],
+    heart:['第五章 · 送给七仔的心','','电子相框里多了一段录像。她手里拿着什么？'],
     'ten-seconds':['终章 · 陪我倒回去十秒','','就是她转过身来笑的那一下。准备好了吗？']
   };
   const has=id=>id==='screenings'||Object.hasOwn(clips,id);
@@ -49,7 +49,7 @@ const Cinema=(()=>{
     const video=document.createElement('video');
     const wasPlaying=!audio.paused;
     audio.pause();
-    let ended=false,phase='ready',frame,stopFans,wave=-1;
+    let ended=false,phase='first',frame,stopFans,wave=-1;
     const finish=continueLabel||'回放映室';
     list.hidden=true;screening.hidden=false;
     dialog.dataset.clip=id;
@@ -116,7 +116,6 @@ const Cinema=(()=>{
       else if(phase==='together')buttons('从头看　▶',()=>start('all',0),'再倒十秒',rewind);
       else if(phase==='end'&&gift)buttons('回她一颗心',reply,'再看一遍',()=>start('first',0));
       else if(phase==='end'||phase==='reply')finishButtons();
-      else if(phase==='ready')buttons(pair?'一起看　▶':'开始播放　▶',()=>start('first',pair?18:0));
       else {
         const toggle=()=>video.paused?play():video.pause();
         buttons(video.paused?'继续播放':'暂停',toggle,pair&&phase!=='all'?'从头看':solo?'':'挥一挥',
@@ -128,21 +127,25 @@ const Cinema=(()=>{
       if(snow){touch.hidden=true;touch.disabled=false;noteIndex=0;}
       video.controls=true;heart.hidden=true;
       video.currentTime=time;
-      announce(next);
+      if(next==='first')say('我',intro,avatar);
+      else if(next==='rewind')say('访客','哎，倒多了。');
+      else if(pair)say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
       play();
     }
-    function announce(next){
-      if(pair){
-        if(next==='rewind')say('访客','哎，倒多了。');
-        else if(next==='all')say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
-        else say('访客','嘘……就快到她转身的地方啦。');
-      }else if(!solo)say('我','瑶瑶！这次，我也要跟着台下一起挥。');
-    }
-    function play(){
+    async function play(){
       video.controls=phase!=='bumped';
-      video.play().catch(error=>{
-        if(id!=='ai-ni'&&!ended&&!video.error&&error.name!=='AbortError')buttons('点击播放　▶',play);
-      });
+      try{
+        await video.play();
+      }catch(error){
+        if(ended||video.error||error.name==='AbortError')return;
+        // A shared link may open before the browser permits playback with sound.
+        if(error.name==='NotAllowedError'&&!video.muted){
+          video.muted=true;
+          return play();
+        }
+        video.controls=true;
+        if(id!=='ai-ni')buttons('继续播放',play);
+      }
     }
     // The heart follows the original gesture, including the playful take-back.
     function moveHeart(t){
@@ -163,7 +166,7 @@ const Cinema=(()=>{
     }
     function sync(){
       const t=video.currentTime;
-      if(ended||video.seeking||phase==='ready'||phase==='error')return;
+      if(ended||video.seeking||phase==='error')return;
       if(snow&&phase==='first'){
         if(t>=fist){
           hold('fist',fist);touch.hidden=false;
@@ -172,11 +175,12 @@ const Cinema=(()=>{
           // A direct replay includes the context normally shown by the photo frame.
           const line=t<3.6?0:t<8?1:3;
           say(...snowIntro[line],line===1?3:avatar);
-        }else say('我','这是瑶瑶拍给七仔看的雪。',avatar);
+        }else say('我',t<3?intro:'这是瑶瑶拍给七仔看的雪。',avatar);
       }else if(gift){
         moveHeart(t);
         if(phase==='reply'||phase==='end')return;
-        if(t<6.45)say('我','咦，她手里那张卡片，是个飞吻？',1);
+        if(t<3)say('我',intro,avatar);
+        else if(t<6.45)say('我','咦，她手里那张卡片，是个飞吻？',1);
         else if(t<12.5)say('我','七仔……是在叫我吗？',1);
         else if(t<17.45)say('我','等一下，她在掏什么？',3);
         else if(t<23.25)say('我','哎呀！快接住！',2);
@@ -195,8 +199,13 @@ const Cinema=(()=>{
           }else{
             hold('together',smile);say('两个人','……要不，从头看吧？');
           }
+        }else if(phase==='first'){
+          if(t<21)say('我',intro,avatar);
+          else say('访客','嘘……就快到她转身的地方啦。');
         }else if(phase==='rewind'&&t>=18.9)say('我','没事没事，这里也好看。');
         else if(phase==='all'&&t>23.25)say('两个人','快看快看，这次要一起笑！');
+      }else if(phase==='first'){
+        say('我',t<4?intro:'瑶瑶！这次，我也要跟着台下一起挥。');
       }
     }
     function tick(){
@@ -204,7 +213,7 @@ const Cinema=(()=>{
       if(!ended&&!video.paused)frame=requestAnimationFrame(tick);
     }
     video.onplay=()=>{
-      if(phase==='ready'){phase='first';announce(phase);}
+      if(ended)return;
       if(phase==='end'||phase==='reply')phase=gift?'first':'all';
       audio.pause();prompt();cheer(1);
       cancelAnimationFrame(frame);
@@ -215,9 +224,7 @@ const Cinema=(()=>{
       if(!ended&&phase!=='error')prompt();
     };
     video.onseeked=sync;
-    video.onloadedmetadata=()=>{
-      if(pair&&phase==='ready')video.currentTime=18;
-    };
+    if(id==='ai-ni')video.ontimeupdate=sync;
     video.onended=()=>{
       if(ended)return;
       if(snow){
@@ -232,14 +239,17 @@ const Cinema=(()=>{
       cheer(2);prompt();
     };
     function load(){
-      phase='ready';video.controls=true;say('我',intro,avatar);prompt();
+      buttons('',null);
       video.src=asset('assets/story/'+id+'.mp4');
+      // Start in the same gesture that opened the film. Avoid autoplay on
+      // the element itself so that the timed interactive pauses stay paused.
+      start('first',pair?18:0);
     }
     video.onerror=()=>{
       if(ended)return;
       phase='error';heart.hidden=true;if(snow)touch.hidden=true;
       say('放映室','视频加载失败。可以重试，或先继续故事。',3);
-      buttons('重新加载',()=>{load();start('first',pair?18:0);},finish,leave);
+      buttons('重新加载',load,finish,leave);
     };
     const resize=()=>{if(gift&&!heart.hidden)moveHeart(video.currentTime);};
     window.addEventListener('resize',resize);
@@ -251,7 +261,6 @@ const Cinema=(()=>{
       if(wasPlaying)audio.play().catch(()=>{});
     };
     show(heading,finish,done);
-    // Wait on the pre-play line in both story mode and the screening room.
     cheer(0);load();
   }
   return {has,stop,menu,open,snowIntro};

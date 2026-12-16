@@ -25,11 +25,6 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   let area='',current=null,played=false,guest=false,stopCheer;
   const original=places.map(p=>p.button.innerHTML);
   const completed=()=>chapters.filter(([id])=>state[id]).length;
-  // Only let a device-local Mandarin voice read fixed lines. Never send
-  // a nickname or recorded audio to a service.
-  const synth=window.speechSynthesis;
-  const localVoice=()=>synth?.getVoices().find(v=>v.localService&&/^zh[-_]CN/i.test(v.lang));
-  let reading=false;
   const player=$('#meal-player'),finishLine=$('#meal-finish');
   const wish='我希望自己可以三餐按时吃饭，照顾好自己。';
   const care='也希望大家在工作之余照顾好自己哦。';
@@ -98,17 +93,8 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     update();
     if(view.autoplay!==false)play();
   }
-  function stopReading(){
+  function stopRecordingPlayback(){
     stopMessage?.();stopMessage=null;
-    if(reading)synth.cancel();
-    reading=false;
-  }
-  function read(words){
-    const voice=localVoice();
-    if(!voice)return;
-    const message=new SpeechSynthesisUtterance(words);
-    message.voice=voice;message.lang=voice.lang;message.rate=.96;
-    reading=true;synth.speak(message);
   }
   function updateEntry(){
     $('#start-story small').textContent=state.finished?'情景模式 · 重温':state.awake?'继续故事 · '+completed()+'/5':'情景模式 · 醒来';
@@ -121,7 +107,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     played=false;
   }
   function close(){
-    stopReading();
+    stopRecordingPlayback();
     stopCheer?.();stopCheer=null;
     if(current?.prop==='record'||current?.prop==='photo')$('#viewer').close();
     current=null;
@@ -142,7 +128,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     });
   }
   function show(view){
-    stopReading();
+    stopRecordingPlayback();
     stopCheer?.();stopCheer=null;
     current=view;
     const {title,who,words,prop,options,letterText,menu,ending,cheer}=view;
@@ -188,7 +174,6 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     }
     $('#prop-frame').hidden=!prop||!albumPage.hidden;
     if(!$('#prop-frame').hidden)paintMemento(art,prop);
-    if(who==='录音')read(words);
     const keyLabel=options[0][0];
     starKey.hidden=prop!=='piano'||!keyLabel.startsWith('弹第');
     if(!starKey.hidden){
@@ -411,7 +396,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
         options:[[pair?(guest?'进屋玩耍':'请进'):'收好应援棒',done],['再挥一次',()=>wave(n===1?2:1)]]});
     }
     function light(){
-      pianoNote(784);
+      if(!pair)pianoNote(784);
       show({title,cheer:{pair,lit:true},who:pair?outside:'我',
         words:pair?'「给坐在我旁边的你」。那……我能坐你旁边吗？':'咔哒。两支都亮了。我还没想好怎么挥，手就自己举起来了。',
         options:[[pair?'一起挥一挥':'跟着音乐挥一挥',()=>wave(1)]]});
@@ -500,7 +485,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       ['我',nickname()+'……'],
       ['我','想起来了。我叫'+nickname()+'，是陈瑶的粉丝。大家叫我们七仔。']
     ],()=>tell('第八章 · 我想起来了','phone',[
-      ['录音','今年，你还喜欢她吗？','回答去年的我'],
+      ['去年的留言','今年，你还喜欢她吗？','回答去年的我'],
       ['我','喜欢啊。'],
       ['我','你知道吗？今天我把什么都忘了。可音乐一响，我还是一下就喊出了她的名字。'],
       ['我','所以，去年的我，你放心吧。'],

@@ -19,18 +19,19 @@ export async function checkStory(browser,file){
       assert.equal(await get('#cinema-credit').isVisible(),id==='ai-ni');
       if(id==='ai-ni')await text('#cinema-credit','@江江要开心-_');
       assert(await get('#audio').evaluate(a=>a.paused));
-      const opening={'ai-ni':'那两个音符响起来的时候',snow:'十二秒，我按下播放',heart:'按下红心','ten-seconds':'准备好了吗'};
-      await text('#cinema-line',opening[id]);
-      assert(await video.evaluate(v=>v.paused));
+      await page.waitForFunction(t=>{
+        const v=document.querySelector('#cinema video');
+        return v&&!v.paused&&!v.seeking&&v.currentTime>t;
+      },id==='ten-seconds'?18:0);
+      assert(await video.evaluate(v=>!v.muted&&v.playsInline));
+      if(id==='ai-ni')await text('#cinema-line','那两个音符响起来的时候');
       if(id==='ai-ni'){
         assert(!await get('#cinema-main').isVisible());
         assert(await video.evaluate(v=>v.controls));
-        await video.evaluate(v=>v.play());
         await video.evaluate(v=>v.pause());
         assert(!await get('#cinema-main').isVisible());
         await video.evaluate(v=>v.play());
-      }else await press('#cinema-main');
-      await page.waitForFunction(()=>!document.querySelector('#cinema video').paused);
+      }
     }
     const seek=t=>video.evaluate((v,t)=>{v.currentTime=t;},t);
     const clue=()=>press('#next-clue');
@@ -340,9 +341,14 @@ export async function checkStory(browser,file){
       if(await get(cheer).isVisible() && (await get('#dream-text').textContent()).includes('小纸条')){
         await text('#dream-actions','递出应援棒');
       }
+      if((await get('#dream-text').textContent())==='今年，你还喜欢她吗？'){
+        await text('#dream-voice','去年的留言');
+        assert(!await page.evaluate(()=>window.speechSynthesis?.speaking));
+      }
       lines.push(await get('#dream-text').textContent());
       await next();
     }
+    assert(lines.includes('今年，你还喜欢她吗？'));
     assert(lines.some(l=>l.includes('一直喜欢陈瑶')));
     assert(lines.some(l=>l.includes('隔世楼')));
     assert(!await get('#cinema video').count());
