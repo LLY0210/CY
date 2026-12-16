@@ -28,14 +28,14 @@
   new ResizeObserver(positionEar).observe(cover);
   positionEar();
 
-  // Short amplitude envelope sampled from the supplied 215.97 s MP3.
+  // Short amplitude envelope sampled from the supplied MP3.
   const peaks = [7,3,6,2,7,4,8,9,5,8,13,13,8,11,8,5,12,10,3,10,7,7,9,13,13,21,15,13,18,15,16,15,14,11,14];
   $('#waveform').innerHTML = peaks.map((v,i) =>
     '<rect x="'+(4*i+1)+'" width="1.8" y="'+(12-v*.5)+'" height="'+v+'" rx=".9" fill="currentColor"/>').join('');
   const bars = $$('#waveform rect');
   audio.volume = .55;
   let desired = null;
-  const duration = () => Number.isFinite(audio.duration) && audio.duration>0 ? audio.duration : 215.967;
+  const duration = () => Number.isFinite(audio.duration) && audio.duration>0 ? audio.duration : 214.52;
   const clock = seconds => pad(Math.floor(seconds / 60))+':'+pad(Math.floor(seconds%60));
   function updateTime() {
     const t = desired ?? audio.currentTime;
@@ -53,8 +53,9 @@
     $('.record .icon').outerHTML = icon(on?'pause':'play');
     $('.ear-tip').textContent = on?'暂停音乐':'听一听';
   }
+  const trackUrl = () => window.offlineAsset ? asset(media.music) : media.music+'?v=2';
   function ensureTrack() {
-    if (!audio.getAttribute('src')) audio.src = asset(media.music);
+    if (!audio.getAttribute('src')) audio.src = trackUrl();
     else if (audio.error) audio.load();
   }
   function unavailable() {
@@ -63,7 +64,7 @@
     updateTime();
     updateMusic();
     const help = $('#audio-help');
-    $('a',help).href = asset(media.music);
+    $('a',help).href = trackUrl();
     if (!help.open) modal(help);
   }
   audio.addEventListener('error',unavailable);

@@ -84,8 +84,13 @@ if (existsSync('template')) {
     checkEmbedded(images[m.month],m.image);
   }
   const binary = [...html.matchAll(/data:(?:image\/jpeg|audio\/mpeg);base64,[A-Za-z0-9+/=]+/g)];
-  ['forest','music','roles','portrait','stage'].forEach((key,i) => checkEmbedded(binary[i][0],media[key]));
-  console.log('Source: all 5 template files unchanged. Imported fields and media agree with the original.');
+  ['forest','music','roles','portrait','stage'].forEach((key,i) => {
+    if (key === 'music') {
+      // The template includes the spoken outro. The site uses the trimmed MP3.
+      assert.equal(sha(Buffer.from(binary[i][0].split(',')[1], 'base64')), 'b074ced6866ba5d10e08cc95630491a369d5f66c7797c9ed777e819f28c7d1cb');
+    } else checkEmbedded(binary[i][0],media[key]);
+  });
+  console.log('Source: all 5 template files unchanged. Verified the original media and archive fields.');
 } else {
   assert.equal(sha(archive.replaceAll('\r\n','\n')), 'b562cc70267f8d800214c60c8d0abbb4cc147bcff82d70d9b5934bd8e62b701c');
   console.log('Source files are external to Git. Checked the committed archive against its original digest.');

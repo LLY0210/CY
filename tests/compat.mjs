@@ -29,7 +29,7 @@ async function play(page,allowBlobFallback=false) {
   }
   await page.waitForFunction(()=>Number.isFinite(document.querySelector('#audio').duration));
   const duration=await get('#audio').evaluate(a=>a.duration);
-  assert(duration>215 && duration<217);
+  assert(Math.abs(duration-214.52)<.1);
   await click('.record');
   assert(await get('#audio').evaluate(a=>a.paused));
   assert.equal(await get('.record').getAttribute('aria-pressed'),'false');

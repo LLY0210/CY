@@ -28,8 +28,10 @@ const media = {
   portrait: asset('photos/portrait', portrait),
   roles: asset('photos/roles', roles),
   stage: asset('photos/stage', stage),
-  music: asset('audio/aini', html.match(/<audio\b[^>]*\bsrc="([^"]+)"/)[1]),
+  music: 'assets/audio/aini.mp3',
 };
+// Keep the reviewed cut when refreshing the archive from the original export.
+hashes[media.music] = createHash('sha256').update(readFileSync(media.music)).digest('hex');
 const items = readConst('SEED').map(entry => {
   const record = {};
   for (const [k,v] of Object.entries(entry)) {
