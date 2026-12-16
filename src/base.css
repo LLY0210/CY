@@ -69,7 +69,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-vis
 }
 .brand { display:inline-flex; align-items:center; gap:11px; font:600 23px/1.2 var(--serif); letter-spacing:.11em; white-space:nowrap }
 .brand .icon { width:41px; height:41px }
-#nav { display:flex; align-items:center; gap:clamp(24px,2.4vw,56px); position:absolute; left:50%; transform:translateX(-50%); white-space:nowrap }
+#nav { display:flex; align-items:center; gap:clamp(14px,4vw - 29px,56px); white-space:nowrap }
 #nav a { font-size:clamp(14px,1.05vw,17px); letter-spacing:.08em; position:relative; line-height:46px; transition:opacity .2s }
 #nav a::after {
   content:""; position:absolute; bottom:0; height:1px; left:50%; width:18px;
@@ -115,14 +115,13 @@ dialog[open] { animation:appear .24s var(--ease) }
 .view-caption small { display:block; font:13px/1.65 var(--sans); margin-top:6px; color:#d5dfd9 }
 @media (max-width:1250px) {
   :root { --gutter:3.6vw }
-  #nav { gap:2vw }
   #header.solid .today-link span { display:none }
   .tool-line { margin-inline:5px 10px }
 }
 @media (max-width:1080px) {
   :root { --bar:72px; --gutter:5vw }
   #menu-button { display:inline-grid; margin-right:-9px }
-  #nav { display:none; top:100%; flex-direction:column; width:100%; align-items:stretch; gap:0; max-height:calc(100dvh - var(--bar) - env(safe-area-inset-top)); overflow:auto; background:var(--paper); padding:12px var(--gutter) 26px; border-bottom:1px solid var(--line); box-shadow:0 25px 35px #0a2b2224 }
+  #nav { display:none; position:absolute; left:0; top:100%; flex-direction:column; width:100%; align-items:stretch; gap:0; max-height:calc(100dvh - var(--bar) - env(safe-area-inset-top)); overflow:auto; background:var(--paper); padding:12px var(--gutter) 26px; border-bottom:1px solid var(--line); box-shadow:0 25px 35px #0a2b2224 }
   #header.open #nav { display:flex }
   #nav a { font:500 20px/2.6 var(--serif); border-top:1px solid var(--line) }
   #nav a[aria-current] { color:var(--moss) }

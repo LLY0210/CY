@@ -83,7 +83,8 @@ async function narrow(page) {
   assert(await page.evaluate(()=>document.documentElement.scrollWidth===innerWidth));
   await click('#menu-button');
   await click('#nav [href="#works"]');
-  await get('.role-card').first().click();
+  await click('#work-prev');
+  await click('.role-card[aria-current=true]');
   await text('#archive-detail','岳绮罗');
   await escape();
   await click('#menu-button');

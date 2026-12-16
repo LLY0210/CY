@@ -88,10 +88,10 @@ export async function beijingBoundary(page) {
   await text('#date-meta','今天');
   await page.clock.setFixedTime(new Date('2026-12-19T15:59:00Z'));
   await click('[data-group="拍摄中"]');
-  await text('.work-row','待开机');
+  await text('.role-card','待开机');
   await page.clock.setFixedTime(new Date('2026-12-19T16:01:00Z'));
   await click('[data-group="拍摄中"]');
-  await text('.work-row','拍摄中');
+  await text('.role-card','拍摄中');
   await page.clock.setFixedTime(new Date('2026-12-31T16:01:00Z'));
   await page.reload();
   await text('.today-link','2026 年历');

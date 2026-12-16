@@ -1,7 +1,7 @@
 /* Shared editorial spacing and type */
 .page { width:var(--page); margin-inline:auto }
 .chapter { padding-block:clamp(72px,8vw,134px) }
-.chapter-head, .quote-head, .pagination, .performance-caption {
+.chapter-head, .quote-head, .performance-caption {
   display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
 }
 .chapter-head { margin:14px 0 clamp(30px,3.8vw,60px) }
@@ -12,7 +12,7 @@
 .eyebrow .icon { width:16px; height:16px }
 h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .controls { display:flex; align-items:center; gap:10px; flex:none }
-.range-num, #page-num, #quote-position {
+.range-num, #quote-position {
   font:15px/1.1 Georgia,serif; font-variant-numeric:lining-nums tabular-nums; letter-spacing:.1em;
   color:var(--subtle); white-space:nowrap; margin:0 6px;
 }
@@ -83,49 +83,274 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 #citation { font-size:13px; font-style:normal; line-height:1.75; color:var(--subtle); margin-top:10px; display:block; text-wrap:pretty }
 
 /* Screen archive */
-#works { background:var(--tint) }
-.films { display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.17fr); gap:min(6.6vw,112px) }
-.features { display:grid; grid-template-columns:1fr 1fr; gap:min(1.6vw,26px); align-self:center; padding-bottom:45px }
-.role-card { text-align:left; display:flex; flex-direction:column; gap:5px; align-self:flex-start; min-width:0 }
-.role-card:nth-child(2) { transform:translateY(45px) }
-.role-image { width:100%; display:block; aspect-ratio:.716; background:var(--line); position:relative; overflow:hidden }
-.role-image .slice { transition:transform .68s var(--ease) }
-.role-card:hover .slice { transform:scale(1.06) }
-.role-sign { position:absolute; inset:auto 0 0; display:flex; align-items:center; font:14px/1 Georgia,serif; letter-spacing:.12em; color:white; gap:8px; padding:38% 16px 16px; background:linear-gradient(transparent,#16271ad1) }
-.role-sign .icon { width:14px }
-.role-title { margin-top:8px; width:100%; font:520 clamp(21px,1.75vw,32px)/1.3 var(--serif); display:flex; justify-content:space-between; align-items:center; letter-spacing:.08em }
-.role-title .icon { width:17px }
-.role-show { font-size:14px; color:var(--subtle); margin-left:-.48em }
-.film-index { display:flex; flex-direction:column; min-height:452px }
-.work-row {
-  display:grid; width:100%; text-align:left; grid-template-columns:58px 1.4fr 1fr auto 20px; gap:10px;
-  min-height:64px; padding:10px 0; border-bottom:1px solid var(--line); align-items:center;
+#works {
+  overflow:clip; padding-block:clamp(54px,5vw,84px);
+  background:radial-gradient(ellipse at 50% 35%,#fffdf1 0%,transparent 65%),linear-gradient(125deg,#dce8df,#f0f3e8 50%,#dae8df);
 }
-.work-list, #show-list { border-top:1px solid var(--line) }
-.work-row time, #show-list time, .honors time, .poster time {
+:root[data-theme=dark] #works { background:radial-gradient(ellipse at 50% 45%,#29473d,#102620) }
+#works .chapter-head { margin:8px 0 18px }
+#status-filter button { background:none; border-radius:0; position:relative }
+#status-filter button:is(:hover,[aria-pressed=true]) { color:var(--ink) }
+#status-filter button[aria-pressed=true] { font-weight:600 }
+#status-filter button[aria-pressed=true]::after {
+  content:""; position:absolute; bottom:0; left:24%; width:52%; height:2px; background:var(--moss);
+}
+.work-stage { position:relative; isolation:isolate; container-type:inline-size }
+.work-sky { position:absolute; width:100%; height:100%; color:var(--moss); opacity:.7; pointer-events:none }
+.work-list {
+  --card:25cqw; position:relative; height:calc(var(--card)*1.62); touch-action:pan-y pinch-zoom;
+  user-select:none; -webkit-user-select:none; cursor:grab; transform:translateX(var(--pull,0)); transition:transform .4s var(--ease);
+}
+.work-list.dragging { transition:none; cursor:grabbing }
+.role-card {
+  --x:0%; --y:0%; --angle:0deg; --scale:1;
+  position:absolute; top:5%; left:50%; width:var(--card); aspect-ratio:.716; z-index:3;
+  transform:translate(calc(-50% + var(--x)),var(--y)) rotate(var(--angle)) scale(var(--scale));
+  box-shadow:0 22px 35px -14px #0f241d4d,0 3px 7px #193d3321;
+  transition:transform .54s var(--ease),opacity .32s,visibility .32s; color:#fffef4;
+  border-radius:9px; background:#fffef4; padding:clamp(4px,.48cqw,7px);
+}
+.role-card:is([data-slot="-1"],[data-slot="1"]) { --scale:.89; --y:3%; z-index:2 }
+.role-card:is([data-slot="-2"],[data-slot="2"]) { --scale:.78; --y:7%; z-index:1 }
+.role-card[data-slot="-1"] { --x:-81%; --angle:-5deg }
+.role-card[data-slot="1"] { --x:81%; --angle:5deg }
+.role-card[data-slot="-2"] { --x:-148%; --angle:-10deg }
+.role-card[data-slot="2"] { --x:148%; --angle:10deg }
+.role-card[inert] { --scale:.65; --y:10%; visibility:hidden; opacity:0; z-index:0; pointer-events:none }
+.role-card[data-slot="-3"] { --x:-183%; --angle:-14deg }
+.role-card[data-slot="3"] { --x:183%; --angle:14deg }
+.role-card:focus-visible { outline-color:var(--moss) }
+.work-list.dragging .role-card { cursor:grabbing }
+.role-image, .role-art { display:block; width:100%; height:100%; overflow:hidden }
+.role-image { position:relative; border-radius:5px; background:#1b332f; container-type:inline-size }
+.role-art>img, .landscape svg { width:100%; height:100%; object-fit:cover; object-position:50% 32% }
+.role-image::after {
+  content:""; position:absolute; inset:0;
+  background:linear-gradient(180deg,#091813c4,transparent 26%,transparent 50%,#07181255 65%,#071712f2);
+}
+.role-sign,.role-title,.role-open { position:absolute; z-index:1 }
+.role-sign { inset:6% 0 auto; display:flex; justify-content:center; align-items:center; gap:9px; font:500 max(13px,5cqw) var(--serif); letter-spacing:.12em; text-shadow:0 1px 5px #000a }
+.role-sign i { width:18px; height:1px; background:#fffc }
+.role-title { bottom:7%; inset-inline:7%; display:grid; justify-items:center; gap:6px; text-shadow:0 1px 6px #0006 }
+.role-title b { font:550 10.4cqw/1.26 var(--serif); letter-spacing:.08em; text-wrap:balance }
+.role-show { font:400 max(14px,5.3cqw)/1.5 var(--serif); letter-spacing:.12em }
+.role-card:not([aria-current=true]) .role-title b { font-size:9.6cqw }
+.role-card[data-slot="-1"] .role-title { right:21% }
+.role-card[data-slot="1"] .role-title { left:21% }
+.role-card[data-slot="-2"] .role-title { right:32% }
+.role-card[data-slot="2"] .role-title { left:32% }
+.role-title, .role-sign { transition:opacity .28s, left .48s var(--ease), right .48s var(--ease) }
+.role-open { display:grid; place-items:center; right:6%; top:4%; width:13cqw; aspect-ratio:1; border-radius:50%; border:1px solid #fff9; background:#132c2450; opacity:0; transition:opacity .25s }
+.role-open .icon { width:7cqw; height:7cqw }
+.role-card[aria-current=true] .role-open { opacity:1 }
+@media (hover:hover) {
+  .work-list:not(.dragging) .role-card:hover { transform:translate(calc(-50% + var(--x)),calc(var(--y) - 3%)) rotate(var(--angle)) scale(var(--scale)) }
+}
+.work-controls { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:12px }
+.work-controls .circle { width:46px; height:46px; border-color:color-mix(in srgb,var(--moss) 48%,transparent) }
+#work-total,#page-num { font:16px/1 Georgia,serif; color:var(--subtle); letter-spacing:.06em; margin:0; font-variant-numeric:tabular-nums }
+#page-num { font-size:23px; color:var(--ink) }
+#work-progress {
+  appearance:none; width:clamp(105px,14vw,208px); height:36px; margin:0; cursor:pointer;
+  background:linear-gradient(to right,var(--moss) var(--played),var(--line) var(--played)) center/100% 1px no-repeat;
+}
+#work-progress::-webkit-slider-thumb { appearance:none; width:14px; height:16px; background:var(--moss); clip-path:polygon(50% 0,62% 36%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 36%) }
+#work-progress::-moz-range-thumb { width:10px; height:10px; background:var(--moss); border:none; transform:rotate(45deg); border-radius:0 }
+@media(min-width:981px) and (max-height:820px) {
+  #works { padding-block:40px }
+  #works .chapter-head { margin-bottom:10px }
+  .work-list { --card:min(25cqw,max(232px,35svh)) }
+}
+@media(max-width:980px) {
+  .work-list { --card:min(34cqw,285px) }
+  .role-card:is([data-slot="-2"],[data-slot="2"]) :is(.role-title,.role-sign) { opacity:0 }
+}
+@media(max-width:680px) {
+  #works .chapter-head { margin:8px 0 12px; gap:10px }
+  .work-list { --card:min(67cqw,290px); height:calc(var(--card)*1.69) }
+  .role-card { top:7% }
+  .role-card:not([aria-current=true]) :is(.role-title,.role-sign) { opacity:0 }
+  .role-card[data-slot="-1"] { --x:-73%; --angle:-7deg }
+  .role-card[data-slot="1"] { --x:73%; --angle:7deg }
+  .work-controls { gap:clamp(9px,3vw,16px); margin-top:10px }
+  .work-controls .circle { width:42px; height:42px }
+  #work-progress { width:25vw }
+  .work-sky { width:210%; max-width:none; left:-55% }
+}
+.detail.work-detail { width:min(840px,92vw); max-height:90svh; padding:0; border-radius:12px }
+.detail.work-detail[open] { display:grid; grid-template-columns:42% minmax(0,1fr) }
+.work-detail .detail-role { position:relative; min-width:0; background:var(--tint) }
+.work-detail button.detail-role { cursor:zoom-in }
+.detail-role .role-art { position:absolute; inset:0 }
+.detail-role .role-art>img { transform:scale(1.055); transform-origin:top }
+.detail-role .over-icon { position:absolute; right:14px; bottom:14px }
+.work-content { padding:clamp(28px,3vw,44px); text-align:left }
+.work-content h2 { font-size:clamp(28px,2.4vw,39px); margin:10px 0 22px; text-wrap:balance }
+.work-content h3 { font:550 17px/1.5 var(--serif); letter-spacing:.1em; display:flex; align-items:center; gap:14px; margin-bottom:12px }
+.work-content h3::after { content:""; height:1px; background:var(--line); flex:1 }
+.work-content section+section { margin-top:22px }
+.work-content .item-date { margin:0 }
+.work-content .item-role,.work-content .item-note,.work-content .item-intro { margin-top:7px; padding:0; border:0 }
+.work-content .related-date { margin-top:10px; font-size:13px }
+.highlight {
+  background:radial-gradient(ellipse at 50% 140%,#416151,#122e28 88%); border-radius:5px; overflow:hidden;
+  color:#f0e9ce; font-size:13px; letter-spacing:.15em;
+}
+.highlight span { position:relative; display:grid; place-content:center; justify-items:center; gap:8px; min-height:128px }
+.highlight span::before,.highlight span::after {
+  content:""; position:absolute; top:7px; left:0; width:100%; height:5px;
+  background:repeating-linear-gradient(90deg,transparent 0 6px,#fff8d42b 6px 13px);
+}
+.highlight span::after { top:auto; bottom:7px }
+.highlight video { width:100%; max-height:52svh; display:block; background:black }
+@media(max-width:680px) {
+  .detail.work-detail[open] { display:block; width:min(420px,92vw) }
+  .work-detail .detail-role { width:100%; height:clamp(150px,27svh,260px); display:block }
+  .detail-role .slice img { top:60% }
+  .work-detail .close { background:#091e19a8; color:white }
+  .work-content { padding:20px 24px 24px }
+  .work-content h2 { font-size:26px; margin:4px 0 14px }
+  .work-content h3 { margin-bottom:8px; font-size:16px }
+  .work-content section+section { margin-top:14px }
+  .work-content .item-role { font-size:17px }
+  .highlight span { min-height:100px }
+}
+@media(max-width:680px) and (max-height:730px) {
+  #works { padding-block:36px }
+  .work-content { padding:16px 20px }
+  .work-content h2 { margin-bottom:8px }
+  .highlight span { min-height:84px }
+  .work-detail .detail-role { height:24svh; min-height:140px }
+}
+#show-list { border-top:1px solid var(--line) }
+#show-list time, .poster time {
   font:16px/1.4 Georgia,var(--serif); color:var(--subtle); font-variant-numeric:lining-nums;
 }
-.work-row b, #show-list b { font:560 18px/1.6 var(--serif); letter-spacing:.02em; text-wrap:pretty }
-.work-row small, #show-list small { font-size:13px; color:var(--subtle) }
-.status { font-size:12px; color:var(--gold); letter-spacing:.04em; border:1px solid var(--line); border-radius:3px; padding:1px 7px; justify-self:start }
-.status.past { border-color:transparent; color:var(--subtle) }
-.work-row .icon, #show-list .icon { width:17px; opacity:.72; transition:transform .3s }
-.work-row:hover .icon, #show-list button:hover .icon { opacity:1; transform:translate(3px,-3px) }
-.work-row:hover b, #show-list button:hover b { color:var(--moss) }
-.pagination { font-size:14px; color:var(--subtle); padding-top:22px; margin-top:auto }
-.pagination .circle { width:41px; height:41px; color:var(--ink) }
+#show-list b { font:560 18px/1.6 var(--serif); letter-spacing:.02em; text-wrap:pretty }
+#show-list small { font-size:13px; color:var(--subtle) }
+#show-list .icon { width:17px; opacity:.72; transition:transform .3s }
+#show-list button:hover .icon { opacity:1; transform:translate(3px,-3px) }
+#show-list button:hover b { color:var(--moss) }
 .detail { width:min(600px,92vw); max-height:86svh; border-radius:10px; padding:clamp(26px,4.4vw,58px) }
 .detail .close, #stage-detail .close { position:absolute; top:12px; right:12px; z-index:2 }
 .detail h2 { font-size:clamp(25px,2.1vw,36px); margin-top:14px; letter-spacing:.05em }
-.honors { margin-top:25px }
-.honors li { display:grid; grid-template-columns:96px 1fr; gap:15px; border-top:1px solid var(--line); padding:15px 0; line-height:1.8 }
-.honors time { font-size:15px; line-height:1.8 }
-.honors small { display:block; color:var(--subtle) }
-.detail-role { width:min(75%,230px); aspect-ratio:4/5; margin-top:22px }
 .item-date { color:var(--subtle); font-size:14px; margin-top:12px; letter-spacing:.04em }
 .item-role { font:500 19px/1.5 var(--serif); margin-top:1em }
 .item-note { margin-top:16px; border-top:1px solid var(--line); padding-top:16px }
 .related-date { margin-top:20px }
+
+/* Honors */
+#awards {
+  --laurel:#ae8b53;
+  padding-block:clamp(54px,5vw,86px);
+  background:radial-gradient(ellipse at 50% 0%,#edcb7730,transparent 58%),var(--paper);
+}
+:root[data-theme=dark] #awards { --laurel:#d6b87f }
+.honors-heading { display:flex; justify-content:center; align-items:center; gap:clamp(10px,1.8vw,32px); text-align:center }
+.laurel { width:clamp(38px,4.6vw,78px); color:var(--laurel) }
+.laurel:last-child { transform:scaleX(-1) }
+.honors-heading .eyebrow { color:var(--gold); justify-content:center; margin-bottom:9px }
+.honors-heading .eyebrow .icon { width:12px; height:12px }
+/* A single shared photograph, framed separately for each award. */
+.award-showcase { margin:10px 0 0; text-align:center }
+#award-portraits {
+  position:relative; isolation:isolate; display:flex; align-items:stretch; justify-content:space-between;
+  overflow:auto hidden; scrollbar-width:none; overscroll-behavior-x:contain; padding:32px 0 10px;
+  --portrait-width:19%; user-select:none;
+}
+#award-portraits::-webkit-scrollbar { display:none }
+#award-portraits button {
+  position:relative; min-width:0; flex:0 0 var(--portrait-width); display:flex; flex-direction:column;
+  align-items:center; gap:18px; scroll-snap-align:center; outline-offset:-2px;
+}
+.award-figure {
+  width:100%; aspect-ratio:.86; display:flex; align-items:end; justify-content:center;
+  position:relative; isolation:isolate; pointer-events:none; transition:transform .35s var(--ease);
+}
+.award-figure::before {
+  content:""; position:absolute; inset:6% 3% 0; border-radius:50% 50% 0 0 / 42% 42% 0 0;
+  background:linear-gradient(180deg,#c59f562b,transparent);
+  border:1px solid #b1935729; border-bottom:none; z-index:-1;
+  mask-image:linear-gradient(black,transparent 95%);
+}
+.award-figure::after {
+  content:""; position:absolute; bottom:-1px; left:0; height:1px; width:100%;
+  background:linear-gradient(90deg,transparent,var(--laurel),transparent);
+}
+.award-figure svg,.award-figure img {
+  position:absolute; bottom:0; width:100%; height:90%; max-width:none; object-fit:contain; object-position:bottom;
+  mask-image:linear-gradient(black 74%,#000a 88%,transparent 99%);
+}
+.award-caption { display:grid; justify-items:center; gap:8px; width:100% }
+.award-caption time { font:16px/1.3 Georgia,serif; color:var(--gold); letter-spacing:.12em }
+.award-caption b { font:550 clamp(16px,1.32vw,20px)/1.5 var(--serif); text-wrap:balance; letter-spacing:.035em }
+#award-portraits button[aria-pressed=true] .award-figure { transform:scale(1.09); transform-origin:bottom }
+#award-portraits button:nth-child(3) .award-figure svg { width:114%; height:100% }
+#award-portraits button[aria-pressed=true] .award-figure::before {
+  border-color:var(--laurel);
+  background:radial-gradient(ellipse at 50% 65%,#f8cb7275,transparent 68%),linear-gradient(180deg,#d9af6244,transparent);
+}
+#award-portraits button[aria-pressed=true] .award-caption b { color:var(--gold) }
+#award-portraits button[aria-pressed=true] time::before,
+#award-portraits button[aria-pressed=true] time::after { content:"✦"; font-size:12px; margin:0 10px }
+@media(hover:hover) {
+  #award-portraits button[aria-pressed=false]:hover .award-figure { transform:translateY(-7px) }
+}
+#selected-award { color:var(--subtle); line-height:1.75; margin:12px auto 24px; text-wrap:balance }
+#award-archive summary {
+  display:flex; align-items:center; margin:auto; gap:14px; cursor:pointer; padding:10px 24px;
+  color:var(--ink); width:max-content; border:1px solid var(--line); border-radius:30px; letter-spacing:.06em;
+}
+#award-archive summary::-webkit-details-marker { display:none }
+#award-archive summary:hover { background:var(--tint) }
+#award-archive summary .icon { width:17px }
+#award-archive[open] summary .icon { transform:rotate(180deg) }
+.detail.award-player { width:min(820px,94vw); padding:clamp(24px,3vw,40px) }
+.award-player .highlight { margin-top:20px }
+@media (max-width:980px) {
+  #award-portraits {
+    --portrait-width:clamp(198px,48vw,235px); gap:18px; margin-inline:calc(-1 * var(--gutter));
+    padding-inline:calc((100vw - var(--portrait-width)) / 2); scroll-snap-type:x mandatory;
+  }
+  #award-portraits button[aria-pressed=false] .award-caption { opacity:0 }
+  .award-caption { transition:opacity .25s }
+  #selected-award { min-height:3.5em; margin:8px auto 16px; font-size:14px }
+}
+#award-filter { justify-content:center; margin:clamp(18px,1.8vw,30px) auto clamp(26px,3vw,48px) }
+#award-filter button { font-variant-numeric:tabular-nums; letter-spacing:.04em; word-spacing:.35em }
+.honors {
+  list-style:none; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),auto); grid-auto-flow:column; column-gap:min(6vw,100px);
+}
+.honors li {
+  --marker:color-mix(in srgb,var(--laurel) 45%,transparent);
+  display:grid; grid-template-columns:72px 14px minmax(0,1fr); align-items:center; gap:clamp(14px,1.4vw,25px);
+  border-radius:6px; outline:none;
+}
+.honors li:focus { background:color-mix(in srgb,var(--laurel) 15%,transparent); box-shadow:0 0 0 5px color-mix(in srgb,var(--laurel) 15%,transparent) }
+.honors time { text-align:center; font:23px/1.2 Georgia,serif; color:var(--gold); font-variant-numeric:lining-nums }
+.honors time small { display:block; font:12px/1.5 var(--sans); letter-spacing:.1em; margin-top:4px; color:var(--subtle) }
+.honor-mark { display:grid; justify-items:center; grid-template-rows:1fr auto 1fr; gap:5px; align-self:stretch }
+.honor-mark::before,.honor-mark::after { content:""; width:1px; background:var(--marker) }
+.honor-mark .icon { width:14px; height:14px; color:var(--laurel) }
+.honors li>div { padding:15px 0 }
+.honors h3 { font:550 clamp(18px,1.38vw,23px)/1.45 var(--serif); letter-spacing:.045em; text-wrap:pretty }
+.honors h3 span { display:inline-block; margin-left:10px; padding:1px 7px; color:var(--gold); font:13px/1.45 var(--sans); vertical-align:2px; border:1px solid var(--marker); border-radius:3px }
+.honors p { margin-top:5px; font-size:14px; color:var(--subtle); text-wrap:pretty }
+.honors p span { display:inline-block; color:var(--moss) }
+@media(max-width:900px) {
+  .honors { display:block; width:min(580px,100%); margin:auto }
+}
+@media(max-width:680px) {
+  .honors-heading h2 { font-size:clamp(27px,7.8vw,34px) }
+  .honors li { grid-template-columns:48px 12px minmax(0,1fr); gap:12px }
+  .honors time { font-size:18px }
+  .honors time small { font-size:11px; letter-spacing:.02em }
+  .honors h3 { font-size:17px }
+  .honors p { font-size:13px; margin-top:4px }
+  .honors li>div { padding-block:13px }
+  #award-filter button { padding-inline:12px; word-spacing:.15em }
+}
 
 /* Performances */
 .night {
@@ -209,19 +434,12 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   .facts { gap:8px; font-size:14px }
   .facts dt { font-size:13px; min-width:4.2em }
   #bio { font-size:15px }
-  .films { gap:4vw; grid-template-columns:.68fr 1fr }
-  .work-row { grid-template-columns:46px 1.4fr 1fr auto 16px; gap:6px }
-  .work-row b { font-size:16px }
   .tracklist { grid-template-columns:repeat(3,minmax(0,1fr)) }
 }
 @media (max-width:880px) {
   .profile-grid { grid-template-columns:1fr; width:min(640px,100% - 2*var(--gutter)); gap:50px }
   .portrait { width:70%; justify-self:center }
   .profile-text .chapter-head { margin-bottom:22px }
-  .films { grid-template-columns:1fr; gap:42px }
-  .features { justify-self:center; width:min(470px,100%); gap:24px; padding-bottom:24px }
-  .role-card:nth-child(2) { transform:translateY(24px) }
-  .work-row b { font-size:18px }
   #show-list { grid-template-columns:1fr }
   #show-list button { height:80px }
 }
@@ -248,17 +466,6 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   .facts dt { margin-bottom:1px }
   #bio { margin:18px 0 22px; line-height:1.9 }
   .personal-quote { padding-top:12px }
-  .features { gap:18px }
-  .role-sign { font-size:13px; padding:30% 11px 9px }
-  .role-sign .icon { width:11px }
-  .work-row { grid-template-columns:42px 1fr auto 18px; column-gap:8px; row-gap:0; min-height:70px }
-  .work-row b { font-size:17px }
-  .work-row time { font-size:14px }
-  .work-row small { grid-column:2/4; grid-row:2; margin-top:3px }
-  .work-row small:empty { display:none }
-  .film-index { min-height:0 }
-  .honors li { grid-template-columns:1fr; gap:3px }
-  .honors time { font-size:13px }
   .detail .close { top:9px; right:9px }
   #stages { --height:clamp(222px,34svh,320px) }
   .tracklist { grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 16px; margin-top:18px }

@@ -11,6 +11,8 @@ const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(pat
 const refs = new Map(), payload = {};
 const manifest = JSON.parse(text('data/assets.json'));
 payload['assets/room/xiaohu.m4a']=['audio/mp4',readFileSync('assets/room/xiaohu.m4a','base64')];
+const honors='assets/photos/honors.jpg';
+payload[honors]=['image/jpeg',readFileSync(honors,'base64')];
 // The standalone gallery shares the cover's full-resolution WebP.
 const cover='assets/photos/forest-hd.webp';
 payload[cover]=['image/webp',readFileSync(cover,'base64')];

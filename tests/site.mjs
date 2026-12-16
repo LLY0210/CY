@@ -47,11 +47,7 @@ export async function runDesktop(page) {
   await click('#theme');
   await click('.discover');
   await page.waitForSelector('#header.solid');
-  await click('#awards-button');
-  await count('.honors li',11);
   await text('.facts','2017');
-  await text('.honors','荣曜青年剧集女演员');
-  await escape();
   for (const q of ['火锅店','过程','白开水']) {
     await click('#next-quote');
     await text('#quote',q);
@@ -59,26 +55,91 @@ export async function runDesktop(page) {
   await click('#reel .go-right');
   assert(await get('#reel .strip').evaluate(e=>e.scrollLeft>100));
   await decode('#reel .long-image');
-  console.log('Cover, audio seek/pause, bubble surprise, portrait, 11 honors and 3 quotes checked.');
+  console.log('Cover, audio seek/pause, bubble surprise, portrait and 3 quotes checked.');
 
   await click('#nav [href="#works"]');
-  await count('.role-card',2);
-  await get('.role-card').first().click();
+  await count('.role-card',34);
+  await decode('#work-list img');
+  const current='.role-card[aria-current="true"]';
+  await text(current,'九门');
+  await get('.role-card[data-slot="-1"]').click();
   await text('#archive-detail','岳绮罗');
+  await text('#archive-detail','基本介绍');
+  await text('#archive-detail','高光片段');
+  await text('.highlight','片段待补充');
+  await count('.highlight video',0);
+  await decode('.detail-role img');
+  await click('.detail-role');
+  await decode('#viewer img');
+  await click('#viewer .close');
   await escape();
-  const workTitles=new Set();
+  await text(current,'无心法师');
+  await click('#work-next');
+  await text('#page-num','01');
+  await text(current,'九门');
   for(const [status,total] of [['已播',27],['待播',6],['拍摄中',1],['全部',34]]) {
     await click('#status-filter [data-group="'+status+'"]');
-    await text('#work-total',String(total));
-    if(status!=='全部') continue;
-    for(let i=0;i<6;i++) {
-      for(const title of await get('.work-row b').allTextContents()) workTitles.add(title);
-      if (i<5) await click('#work-next');
-    }
-    assert(await get('#work-next').isDisabled());
+    await text('#work-total',String(total).padStart(2,'0'));
+    await count('.role-card',total);
+    await count(current,1);
+    assert.equal(await get('#work-prev').isDisabled(),total===1);
+    assert.equal(await get('#work-next').isDisabled(),total===1);
+    assert.equal(await get('#work-progress').isDisabled(),total===1);
   }
+  const workTitles=new Set(await get('.role-title b').allTextContents());
+  await click('#work-next');
+  await text('#page-num','02');
+  await text(current,'灼华录');
+  await get('#work-progress').fill('6');
+  await text('#page-num','06');
+  await click(current);
+  await text('#detail-title',Array.from(workTitles)[5]);
+  await count('#archive-detail .landscape svg',1);
+  await count('#archive-detail img',0);
+  await escape();
+  await get(current).press('End');
+  await text('#page-num','34');
+  await page.keyboard.press('Home');
+  await text('#page-num','01');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
+  await text('#detail-title','无心法师2');
+  assert(await get('.detail-role img').evaluate(img=>img.width>img.parentElement.clientWidth*10));
+  await escape();
   assert.equal(workTitles.size,34);
   assert(workTitles.has('九门') && workTitles.has('少女大人'));
+  await count('#works + #awards + #stage',1);
+  await click('#nav [href="#awards"]');
+  await page.waitForSelector('#nav [href="#awards"][aria-current]');
+  await count('#awards-button, dialog[open]',0);
+  await count('#award-portraits button',5);
+  await text('#selected-award','文荣奖');
+  for(const [i,name] of ['网络剧单项奖最佳女演员','年度网络实力演员','荣曜青年剧集女演员','年度魅力演员','年度时尚潜力艺人'].entries()){
+    const portrait=get('#award-portraits button').nth(i);
+    await portrait.click();
+    await text('#award-portraits [aria-pressed=true]',name);
+    await count('dialog[open]',0);
+  }
+  await text('#selected-award','新浪时尚风格大赏');
+  await click('#award-archive summary');
+  await count('.honors li',11);
+  await text('.honors','荣曜青年剧集女演员');
+  const dates=await get('.honors time').evaluateAll(nodes=>nodes.map(el=>el.dateTime));
+  assert.deepEqual(dates,[...dates].sort().reverse());
+  await click('#award-filter [data-group=win]');
+  await count('.honors li',9);
+  await click('#award-filter [data-group=nomination]');
+  await count('.honors li',2);
+  await text('.honors','《玫瑰的故事》');
+  await click('#search-button');
+  await get('#query').fill('最佳女配角');
+  await get('#query').press('Enter');
+  await text('.honors li:focus','金骨朵奖');
+  await count('.honors li',11);
+  await count('dialog[open]',0);
+  await click('#nav [href="#stage"]');
+  console.log('Standalone honors chapter, all 11 records, filters and search checked.');
   for(const [type,total] of [['variety',11],['gala',7],['concert',3]]) {
     await click('#stage-filter [data-group="'+type+'"]');
     await count('#show-list button',total);
@@ -224,6 +285,15 @@ export async function runMobile(page) {
   await get('.view-content:not(.zoomed)').waitFor();
   await get('#viewer .close').tap();
   await count('dialog[open]',0);
+  await get('#work-list').evaluate(el=>el.scrollIntoView({block:'center'}));
+  await touchscreenDrag(page,315,80,420);
+  await text('#page-num','02');
+  await count('dialog[open]',0);
+  await get('#work-prev').tap();
+  await text('#page-num','01');
+  await get('.role-card[aria-current=true]').tap();
+  await text('.work-detail','高光片段');
+  await get('.work-detail .close').tap();
   await click('#search-button');
   await get('#query').fill('霍仙姑');
   await get('#results button').filter({hasText:'影视'}).first().click();
@@ -241,6 +311,17 @@ export async function runMobile(page) {
   assert.equal(await page.evaluate(()=>document.activeElement.id),'menu-button');
   await click('#menu-button');
   await get('#nav').waitFor();
+  await click('#nav [href="#awards"]');
+  await page.waitForURL('**#awards');
+  await text('#award-portraits [aria-pressed=true]','荣曜青年剧集女演员');
+  await get('#award-portraits button').nth(3).tap();
+  await text('#selected-award','微博视界大会');
+  await click('#award-archive summary');
+  await count('.honors li',11);
+  await click('#award-filter [data-group=nomination]');
+  await count('.honors li',2);
+  await click('#award-filter [data-group=all]');
+  await click('#menu-button');
   await click('#nav [href="#stage"]');
   assert.equal(await get('#menu-button').getAttribute('aria-expanded'),'false');
   await click('[data-track="2"]');
@@ -300,7 +381,7 @@ export async function checkLayouts(page) {
   const sizes=[[320,568],[360,740],[390,844],[414,896],[430,335],[540,720],[568,320],[640,360],[680,540],
     [700,740],[720,595],[740,390],[760,590],[760,600],[768,1024],[820,1180],[844,390],[880,735],[900,792],
     [900,600],[1024,600],[1080,620],[1081,720],[1150,720],[1199,680],[1200,820],[1250,800],[1251,800],
-    [1260,768],[1280,720],[1440,900],[1920,1080],[2560,1080]];
+    [1260,768],[1280,720],[1440,900],[1691,900],[1780,950],[1920,1080],[2560,1080]];
   for (const [width,height] of sizes) {
     await page.setViewportSize({width,height});
     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));

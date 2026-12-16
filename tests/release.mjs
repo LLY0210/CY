@@ -19,6 +19,8 @@ const html=readFileSync(single);
 console.log('Standalone SHA-256 '+createHash('sha256').update(html).digest('hex'));
 assert(html.equals(readFileSync(file)));
 const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
+const honors='assets/photos/honors.jpg';
+manifest[honors]=createHash('sha256').update(readFileSync(honors)).digest('hex');
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
 for(const dir of ['assets/story','assets/room','assets/stage']){
@@ -67,7 +69,7 @@ async function previews(page,profile) {
   await audit('dark');
   await click('#theme');
   if (profile==='desktop') {
-    for(const id of ['about','works','stage','brands','calendar','letters']) {
+    for(const id of ['about','works','awards','stage','brands','calendar','letters']) {
       await page.locator('#'+id).evaluate(el=>el.scrollIntoView({block:'start'}));
       await page.waitForSelector('#header.solid');
       await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));

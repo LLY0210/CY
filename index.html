@@ -7,9 +7,9 @@
   <meta name="description" content="104光年，七仔们的陈瑶影像站。看看她演过的角色、乘风舞台和品牌写真，翻开 2026 瑶七日历，写一封给她的信。">
   <meta name="theme-color" content="#193a34">
   <link rel="icon" href="assets/design/star.svg">
-  <link rel="stylesheet" href="src/base.css">
+  <link rel="stylesheet" href="src/base.css?v=2">
   <link rel="stylesheet" href="src/cover.css?v=3">
-  <link rel="stylesheet" href="src/archive.css?v=3">
+  <link rel="stylesheet" href="src/archive.css?v=7">
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
   <link rel="stylesheet" href="src/room.css?v=6">
@@ -19,14 +19,14 @@
   <link rel="stylesheet" href="src/arcade.css?v=5">
   <link rel="stylesheet" href="src/bath.css?v=1">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=9">
+  <link rel="stylesheet" href="src/story.css?v=10">
   <link rel="stylesheet" href="src/cinema.css?v=4">
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=5"></script>
   <script defer src="src/cover.js?v=4"></script>
   <script defer src="src/dew.js"></script>
   <script defer src="src/panorama.js?v=2"></script>
-  <script defer src="src/archive.js?v=4"></script>
+  <script defer src="src/archive.js?v=8"></script>
   <script defer src="src/calendar.js"></script>
   <script defer src="src/letters.js"></script>
   <script defer src="src/search.js"></script>
@@ -89,6 +89,7 @@
       <a href="#home" aria-current="location">首页</a>
       <a href="#about">关于陈瑶</a>
       <a href="#works">影视作品</a>
+      <a href="#awards">奖项与提名</a>
       <a href="#stage">综艺舞台</a>
       <a href="#brands">品牌代言</a>
       <a href="#calendar">瑶七日历</a>
@@ -157,7 +158,6 @@
           <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Profile</div>
           <div class="chapter-head">
             <h2>关于陈瑶</h2>
-            <button id="awards-button" class="text-link">奖项与提名 <svg class="icon"><use href="#out"/></svg></button>
           </div>
           <dl class="facts">
             <div><dt>生日</dt><dd>1994.10.31</dd></div>
@@ -191,20 +191,55 @@
           <h2>影视作品</h2>
           <div class="filters" id="status-filter" role="group" aria-label="按播出状态筛选"></div>
         </div>
-        <div class="films">
-          <div id="features" class="features"></div>
-          <div class="film-index">
-            <div class="work-list" id="work-list"></div>
-            <div class="pagination">
-              <span id="work-total"></span>
-              <div class="controls">
-                <button id="work-prev" class="circle" aria-label="上一页影视作品"><svg class="icon"><use href="#left"/></svg></button>
-                <span aria-live="polite" id="page-num"></span>
-                <button id="work-next" class="circle" aria-label="下一页影视作品"><svg class="icon"><use href="#right"/></svg></button>
-              </div>
-            </div>
-          </div>
+        <div class="work-stage">
+          <svg class="work-sky" viewBox="0 0 1200 480" aria-hidden="true">
+            <g stroke="currentColor" fill="none" stroke-width=".8" opacity=".38">
+              <ellipse cx="600" cy="236" rx="665" ry="148" transform="rotate(-9 600 236)"/>
+              <ellipse cx="600" cy="225" rx="785" ry="172" transform="rotate(8 600 225)" stroke-dasharray="2 6"/>
+            </g>
+            <use href="#star" x="202" y="26" width="23" height="23"/>
+            <use href="#star" x="188" y="55" width="9" height="9"/>
+            <use href="#star" x="958" y="46" width="16" height="16"/>
+            <use href="#star" x="985" y="25" width="8" height="8"/>
+            <use href="#star" x="80" y="428" width="12" height="12"/>
+            <use href="#star" x="1106" y="436" width="20" height="20"/>
+          </svg>
+          <div class="work-list" id="work-list" role="group" aria-label="影视作品，左右滑动或使用方向键浏览"></div>
         </div>
+        <div class="work-controls">
+          <button id="work-prev" class="circle" aria-label="上一部作品" aria-controls="work-list"><svg class="icon"><use href="#left"/></svg></button>
+          <span id="page-num"></span>
+          <input type="range" min="1" value="1" id="work-progress" aria-label="选择作品" aria-controls="work-list">
+          <span id="work-total"></span>
+          <button id="work-next" class="circle" aria-label="下一部作品" aria-controls="work-list"><svg class="icon"><use href="#right"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="awards" class="chapter" aria-labelledby="awards-title">
+      <div class="page">
+        <div class="honors-heading">
+          <svg class="laurel" viewBox="0 0 62 100" aria-hidden="true">
+            <g id="laurel-sprig" fill="currentColor">
+              <path d="M58 97C10 79 4 39 28 12" fill="none" stroke="currentColor" stroke-width="1.25"/>
+              <path d="M23 20Q24 6 39 2Q35 13 23 20M17 33Q7 24 16 10Q20 21 17 33M15 44Q17 29 34 24Q29 36 15 44M15 51Q2 46 2 29Q12 36 15 51M19 62Q15 45 30 37Q30 51 19 62M25 73Q9 70 3 55Q17 58 25 73M33 81Q24 69 34 55Q40 67 33 81M44 90Q24 93 13 80Q29 78 44 90M51 94Q38 86 43 70Q53 77 51 94"/>
+            </g>
+          </svg>
+          <div>
+            <div class="eyebrow"><svg class="icon"><use href="#star"/></svg>Honors<svg class="icon"><use href="#star"/></svg></div>
+            <h2 id="awards-title">奖项与提名</h2>
+          </div>
+          <svg class="laurel" viewBox="0 0 62 100" aria-hidden="true"><use href="#laurel-sprig"/></svg>
+        </div>
+        <div class="award-showcase">
+          <div id="award-portraits" role="group" aria-label="选择领奖造型"></div>
+          <p id="selected-award" aria-live="polite"></p>
+        </div>
+        <details id="award-archive">
+          <summary>全部奖项与提名 <svg class="icon" aria-hidden="true"><use href="#down"/></svg></summary>
+          <div class="filters" id="award-filter" role="group" aria-label="按奖项类型筛选"></div>
+          <ol class="honors" aria-label="奖项与提名记录"></ol>
+        </details>
       </div>
     </section>
 
