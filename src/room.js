@@ -18,7 +18,7 @@
   let area='room', here=locations.room;
   const switchRoom=$('#switch-room');
   let goal=null, nearby=null, frame, lastTime, started, timer;
-  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open && !lounge.dataset.activity && !$('#arcade').open && !$('#dream').open;
+  const playing=()=>lounge.open && lounge.dataset.view==='play' && !guide.open && !RecipeBook.open && !lounge.dataset.activity && !$('#arcade').open && !$('#dream').open;
   const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
   const position=(el,p)=>{
     el.style.left=p.x/1536*100+'%';
@@ -43,6 +43,7 @@
     ['meal','圆餐桌','坐下吃饭',767,530,465,202,768,795],
     ['juice','冰箱','拿杯橙汁',608,247,218,191,338,465],
     ['coffee','咖啡机','冲杯咖啡',837,207,129,114,1188,480],
+    ['recipes','桌边的书','丫之菜谱',603,410,134,116,532,795],
   ];
   function makePlace([id,item,label,x,y,w,h,footX,footY],section,daily){
     const button=document.createElement('button');
@@ -208,6 +209,7 @@
   }
   function enter(place){
     stop();
+    if(place.id==='recipes'){RecipeBook.show();return;}
     if(place.id==='coffee'||place.id==='juice'){
       if(story.active){
         Leisure.setDrink(place.id==='juice'?'cake':'coffee');
@@ -386,7 +388,7 @@
     Cinema.stop();
     clearTimeout(knockTimer);lounge.classList.remove('knocking');
     form.inert=false;
-    stop();guide.close();note('');story.leave();Leisure.close();
+    stop();guide.close();RecipeBook.close();note('');story.leave();Leisure.close();
     rename();progress();
     const route=location.hash.slice(1);
     const id=['games','dabao','mole','warm'].includes(route)||Cinema.has(route)?'welcome':route;

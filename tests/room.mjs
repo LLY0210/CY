@@ -196,6 +196,28 @@ async function activities(page){
   await tap('#switch-room');
   await page.waitForURL('**#dining');
   await audit(page);
+  await tap('[data-place=recipes]');
+  await text('#recipe-title','丫之菜谱');
+  await audit(page);
+  await get('#recipe-list button').first().tap();
+  await audit(page);
+  const names=['苹果玫瑰热茶','红烧豆腐','金桔雪梨汤','红烧鲈鱼','土豆泥早餐'];
+  for(const [i,name] of names.entries()){
+    if(i)await tap('#recipe-next');
+    const recipe=get('#recipe-pages article:visible');
+    assert.equal(await recipe.locator('h3').innerText(),name);
+    assert.equal(await recipe.locator('li').count(),[6,8,5,6,9][i]);
+    assert.equal(await recipe.locator('dt').count(),[5,12,6,6,12][i]);
+    await recipe.locator('img').evaluateAll(imgs=>Promise.all(imgs.map(img=>img.decode())));
+  }
+  await text('#recipe-pages article:visible','红糖醪糟汤圆');
+  await tap('#recipe-prev');
+  await text('#recipe-pages article:visible','勾芡水');
+  await tap('#recipe-index');
+  await get('#recipe-list button').nth(1).tap();
+  await text('#recipe-pages article:visible','红烧豆腐');
+  await tap('#recipe-book [data-close]');
+  assert(page.url().endsWith('#dining'));
   for(const [id,message] of [['coffee','咖啡'],['juice','橙汁']]){
     await tap('[data-place='+id+']');
     await text('#room-note',message);

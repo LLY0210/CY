@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="src/letters.css">
   <link rel="stylesheet" href="src/room.css?v=4">
   <link rel="stylesheet" href="src/leisure.css?v=3">
+  <link rel="stylesheet" href="src/recipes.css?v=1">
   <link rel="stylesheet" href="src/door.css">
   <link rel="stylesheet" href="src/arcade.css?v=4">
   <link rel="stylesheet" href="src/warm.css?v=1">
@@ -35,7 +36,8 @@
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=4"></script>
   <script defer src="src/story.js?v=7"></script>
-  <script defer src="src/room.js?v=8"></script>
+  <script defer src="src/recipes.js?v=1"></script>
+  <script defer src="src/room.js?v=9"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/arcade.js?v=4"></script>
 </head>
@@ -452,6 +454,183 @@
       <button id="interact" class="room-pill" hidden></button>
     </div>
     <div id="room-note" role="status"></div>
+  </dialog>
+  <dialog id="recipe-book" aria-labelledby="recipe-title">
+    <header>
+      <h2 id="recipe-title">丫之菜谱</h2>
+      <button class="tool" data-close aria-label="合上菜谱"><svg class="icon"><use href="#close"/></svg></button>
+    </header>
+    <div class="recipe-spread">
+      <nav id="recipe-list" aria-label="菜谱目录">
+        <p>瑶妹小厨房</p>
+      </nav>
+      <div id="recipe-reader">
+        <div id="recipe-pages" tabindex="0" role="region" aria-label="食材和做法"></div>
+        <div class="recipe-turn">
+          <button id="recipe-prev">‹ 上一道</button>
+          <button id="recipe-index">目录</button>
+          <span id="recipe-number" aria-live="polite"></span>
+          <button id="recipe-next">下一道 ›</button>
+        </div>
+      </div>
+    </div>
+    <template id="recipe-content">
+        <article data-kind="春日花果茶">
+          <h3 tabindex="-1">苹果玫瑰热茶</h3>
+          <div class="recipe-intro">
+            <img src="assets/room/recipe-1.webp" width="560" height="420" alt="苹果玫瑰热茶">
+            <p>春天犯困时，瑶瑶会煮这样一壶花果茶。一个苹果、两朵玫瑰，一个人喝刚刚好。</p>
+          </div>
+          <h4>食材</h4>
+          <dl>
+            <div><dt>苹果</dt><dd>1 个<small>自己喝一个就够，不削皮</small></dd></div>
+            <div><dt>玫瑰干花</dt><dd>2 朵<small>速干的那种</small></dd></div>
+            <div><dt>茶包</dt><dd>1 个<small>她用的是 TWG，喜欢什么口味都可以</small></dd></div>
+            <div><dt>净水</dt><dd>适量</dd></div>
+            <div><dt>冰糖</dt><dd>可选<small>爱吃甜的再放，她自己没放</small></dd></div>
+          </dl>
+          <p class="recipe-note">用养生壶煮，没有养生壶也可以用小锅。</p>
+          <h4>做法</h4>
+          <ol>
+            <li>苹果洗净，保留果皮，切成小丁。</li>
+            <li>苹果丁放进养生壶，再放两朵玫瑰干花。</li>
+            <li>加入净水，盖上盖子，煮 15 分钟。</li>
+            <li>15 分钟到了，放入茶包，再煮 1～2 分钟，让茶包渗透一会儿。</li>
+            <li>差不多就关火，先把茶包拿出来，再把苹果捞一点到杯子里。</li>
+            <li>稍微凉一凉再喝。倒的时候注意安全，小心烫。</li>
+          </ol>
+          <p class="recipe-note">苹果本身就有甜味，瑶瑶没放冰糖。</p>
+        </article>
+        <article data-kind="川味家常菜">
+          <h3 tabindex="-1">红烧豆腐</h3>
+          <div class="recipe-intro">
+            <img src="assets/room/recipe-2.webp" width="560" height="420" alt="红烧豆腐">
+            <p>这是瑶瑶从小就爱吃的拿手菜。想不起来吃什么，她就煮一锅豆腐。省去油煎这一步，嫩豆腐直接下清水。</p>
+          </div>
+          <h4>食材</h4>
+          <dl>
+            <div><dt>豆腐</dt><dd>1 块<small>嫩豆腐</small></dd></div>
+            <div><dt>清水</dt><dd>适量</dd></div>
+            <div><dt>生姜</dt><dd>适量<small>切末</small></dd></div>
+            <div><dt>自制辣椒油</dt><dd>适量<small>她说这是精髓，没有它味道就不一样了</small></dd></div>
+            <div><dt>盐</dt><dd>一勺半</dd></div>
+            <div><dt>鸡精</dt><dd>适量</dd></div>
+            <div><dt>老抽</dt><dd>适量</dd></div>
+            <div><dt>干花椒</dt><dd>适量</dd></div>
+            <div><dt>红薯粉</dt><dd>适量<small>兑水做水淀粉，用来勾芡</small></dd></div>
+            <div><dt>味极鲜酱油</dt><dd>适量</dd></div>
+            <div><dt>味精</dt><dd>小半勺<small>出锅前提鲜</small></dd></div>
+            <div><dt>葱</dt><dd>适量<small>切葱末</small></dd></div>
+          </dl>
+          <h4>做法</h4>
+          <ol>
+            <li>先把生姜切成末。</li>
+            <li>锅里倒入适量清水。把嫩豆腐放在砧板上，轻轻切成小块，下入锅里。</li>
+            <li>加入姜末、自制辣椒油、一勺半盐、鸡精、老抽和干花椒。</li>
+            <li>趁煮的时候切好葱末。</li>
+            <li>大火煮到水沸腾，再煮两分钟。</li>
+            <li>红薯粉兑水，绕着锅沿倒一圈勾芡，煮到汤汁稍微变粘稠，这样汤汁更入味。</li>
+            <li>加一点味极鲜调味。豆腐多煮一会儿更好吃，尝一下看还缺什么味道。</li>
+            <li>出锅前加小半勺味精提鲜，盛出来，撒上葱末。</li>
+          </ol>
+          <p class="recipe-note">切豆腐时注意用刀安全。</p>
+        </article>
+        <article data-kind="春节甜汤">
+          <h3 tabindex="-1">金桔雪梨汤</h3>
+          <div class="recipe-intro">
+            <img src="assets/room/recipe-3.webp" width="560" height="420" alt="金桔雪梨汤">
+            <p>过年吃了几顿大鱼大肉，瑶瑶就煮一锅金桔雪梨汤，喝上一碗解解腻。</p>
+          </div>
+          <h4>食材</h4>
+          <dl>
+            <div><dt>雪梨</dt><dd>1 个<small>削下来的皮留着，一起煮</small></dd></div>
+            <div><dt>金桔</dt><dd>适量</dd></div>
+            <div><dt>红枣</dt><dd>适量</dd></div>
+            <div><dt>冰糖</dt><dd>少量<small>她喜欢少糖，所以少放，按口味加</small></dd></div>
+            <div><dt>枸杞</dt><dd>适量<small>最后再放</small></dd></div>
+            <div><dt>净水</dt><dd>没过食材<small>她用的是刚过滤的净水</small></dd></div>
+          </dl>
+          <p class="recipe-note">准备一口炖汤的锅。</p>
+          <h4>做法</h4>
+          <ol>
+            <li>所有水果洗净。雪梨削皮，留好梨皮。梨肉去核，切成小块。</li>
+            <li>先放金桔、红枣、冰糖，再加净水，没过食材。</li>
+            <li>开火，放入雪梨块和削下来的梨皮，盖上盖子，调小火炖 20 分钟。梨皮一起煮，吃的时候夹出来。</li>
+            <li>加入枸杞，再炖 3–5 分钟。枸杞放得太早会特别容易煮烂，所以放在最后。</li>
+            <li>揭开锅盖尝尝味道，关火，把梨皮夹出来，盛出来就可以喝了。</li>
+          </ol>
+        </article>
+        <article data-kind="请客大菜">
+          <h3 tabindex="-1">红烧鲈鱼</h3>
+          <div class="recipe-intro">
+            <img src="assets/room/recipe-4.webp" width="560" height="420" alt="红烧鲈鱼">
+            <p>瑶瑶说，这是请客时拿得出手的一道大菜。鲈鱼先腌后蒸，最后把炒好的料汁浇上去。</p>
+          </div>
+          <h4>食材</h4>
+          <dl>
+            <div><dt>鲈鱼</dt><dd>1 条<small>洗干净</small></dd></div>
+            <div><dt>香菜</dt><dd>适量<small>切末</small></dd></div>
+            <div><dt>葱</dt><dd>适量<small>腌鱼用一部分，其余切葱花</small></dd></div>
+            <div><dt>蒜</dt><dd>适量<small>切蒜泥</small></dd></div>
+            <div><dt>姜</dt><dd>适量<small>腌鱼用姜块，炒料用姜末</small></dd></div>
+            <div><dt>豆瓣酱</dt><dd>适量</dd></div>
+          </dl>
+          <p class="recipe-note">炒料顺序（用量均为适量）<br>食用油、豆瓣酱、蒜末、姜末、盐、料酒、醋、酱油、蚝油、葱花、香菜、勾芡水。</p>
+          <h4>做法</h4>
+          <ol>
+            <li>鲈鱼洗净，在鱼身上划几刀。姜切块，拍一拍，和大葱一起涂抹鱼身，去腥入味。</li>
+            <li>鱼放在盘里腌 20 分钟。趁这时间把葱、香菜切成末，再切好蒜泥和姜末。</li>
+            <li>腌好的鲈鱼放进蒸锅，小火蒸 15 分钟。</li>
+            <li>锅里先加油，开火让油热一点，依次加入豆瓣酱、蒜末、姜末、盐、料酒、醋，再加适量水，然后加酱油、蚝油，搅拌均匀。</li>
+            <li>最后放葱花、香菜，倒入勾芡水，把料汁收得稍微浓一点。</li>
+            <li>把料汁浇在蒸好的鱼上，红烧鲈鱼就做好了。</li>
+          </ol>
+        </article>
+        <article data-kind="土豆泥与汤圆">
+          <h3 tabindex="-1">土豆泥早餐</h3>
+          <div class="recipe-intro">
+            <img src="assets/room/recipe-5.webp" width="560" height="420" alt="川式土豆泥配蒸鸭蛋">
+            <p>川式土豆泥配蒸鸭蛋，一碗红糖醪糟汤圆，再开一个小椰子。鸭蛋、汤圆面、老红糖、醪糟和辣椒油，都是爸妈从老家带来的。</p>
+          </div>
+          <h4 class="recipe-part">川式土豆泥（配蒸鸭蛋）</h4>
+          <h4>食材</h4>
+          <dl>
+            <div><dt>小土豆</dt><dd>4 颗<small>按自己的量来</small></dd></div>
+            <div><dt>鸭蛋</dt><dd>2 颗<small>她用的是土鸭蛋，和土豆一起蒸</small></dd></div>
+            <div><dt>辣椒油</dt><dd>适量<small>她用的是妈妈做的，按自己口味加</small></dd></div>
+            <div><dt>盐</dt><dd>适量</dd></div>
+            <div><dt>鸡精</dt><dd>适量</dd></div>
+            <div><dt>醋</dt><dd>少量</dd></div>
+            <div><dt>花椒油</dt><dd>一点</dd></div>
+            <div><dt>芝麻香油</dt><dd>一点</dd></div>
+          </dl>
+          <h4>做法</h4>
+          <ol>
+            <li>土豆洗干净，和鸭蛋一起放进去蒸，十多分钟后看一下。</li>
+            <li>鸭蛋先拿出来，很烫，用水冲一下、泡一会儿。土豆可能还要再蒸一会儿，蒸到熟透。</li>
+            <li>土豆等凉一点再去皮，不然会很烫。用手捏比较快，有工具也行。</li>
+            <li>再用勺子碾一碾。不用碾得很碎，留一些小颗粒吃起来更好吃。把土豆泥放到摆好的盘子里。</li>
+            <li>淋上辣椒油，再加盐、鸡精、少许醋，最后加一点花椒油和芝麻香油。这样调过味，才是瑶瑶喜欢的川式土豆泥。</li>
+          </ol>
+          <h4 class="recipe-part">红糖醪糟汤圆</h4>
+          <img src="assets/room/recipe-6.webp" width="560" height="420" alt="红糖醪糟汤圆">
+          <h4>食材</h4>
+          <dl>
+            <div><dt>汤圆面</dt><dd>适量<small>她用的是老家的汤圆面</small></dd></div>
+            <div><dt>老红糖</dt><dd>适量<small>要用开水化开</small></dd></div>
+            <div><dt>醪糟</dt><dd>适量<small>爸妈做的米酿，她喜欢多放一点</small></dd></div>
+            <div><dt>水</dt><dd>适量</dd></div>
+          </dl>
+          <h4>做法</h4>
+          <ol>
+            <li>烧水，把老红糖一起放进去化开。</li>
+            <li>趁烧水，把汤圆面捏成小汤圆，不要捏太大。</li>
+            <li>醪糟先放进小碗里。</li>
+            <li>水开了下汤圆，煮好后盛进放了醪糟的碗里。喜欢醪糟熟一点的，可以把醪糟也放进锅里一起煮。她喜欢有点生的醪糟和偏硬口感的汤圆。</li>
+          </ol>
+          <p class="recipe-note">吃不完的汤圆面分装好，放进冰箱冷冻保存。</p>
+        </article>
+    </template>
   </dialog>
   <dialog id="dream" aria-labelledby="dream-heading">
     <header>

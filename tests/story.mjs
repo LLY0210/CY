@@ -216,6 +216,14 @@ export async function checkStory(browser,file){
     await press('[data-place=dining]');
     await page.waitForURL('**#story-dining');
     await shot('dining');
+    const beforeReading=await page.evaluate(()=>localStorage.getItem('qizai.dream.v1'));
+    await press('[data-place=recipes]');
+    await press('#recipe-list button:last-child');
+    await text('#recipe-pages article:visible','川式土豆泥');
+    await page.keyboard.press('Escape');
+    await get('#recipe-book').waitFor({state:'hidden'});
+    assert.equal(await page.evaluate(()=>localStorage.getItem('qizai.dream.v1')),beforeReading);
+    assert(page.url().endsWith('#story-dining'));
     await press('[data-place=coffee]');await text('#room-note','外卖买的咖啡豆');
     await press('[data-place=juice]');await text('#room-note','拿破仑');
     await press('#room-music');
