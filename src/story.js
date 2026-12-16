@@ -38,10 +38,26 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     [7,'给自己颁这个奖项呢，是因为……'],[9.9,'呃，现在大家的工作节奏都越来越快。'],
     [13.02,wish],[16.91,care]
   ];
+  const openingLines=[
+    [0,'我发现有特别多粉丝，'],
+    [2.4,'好像他们……'],
+    [4.5,'又重新喜欢我了。'],
+    [6.25,'当他们看到，'],
+    [8.35,'其实我的初心一直没有变的时候，'],
+    [10.55,'一直在努力的时候，'],
+    [11.95,'我好像又重新地看到他们了。'],
+    [14.25,'他们也好像又重新地看到了那个，'],
+    [17.6,'他们一开始喜欢的我的那个样子。']
+  ];
+  const messages={
+    opening:{file:'opening',label:'收藏的原声',duration:20,lines:openingLines},
+    award:{file:'meal-award',label:'颁奖原声',duration:20,lines:awardLines},
+    note:{file:'meal-note',label:'瑶瑶的语音便签',duration:7}
+  };
   let stopMessage;
   function playMessage(view){
-    const full=view.message==='award',duration=full?20:7;
-    const clip=new Audio(Site.asset('assets/story/meal-'+view.message+'.m4a'));
+    const {file,label:description,duration,lines}=messages[view.message];
+    const clip=new Audio(Site.asset('assets/story/'+file+'.m4a'));
     const label=$('span',player),time=$('time',player),caption=$('#dream-text');
     let resumeMusic=false,closed=false;
     const restore=()=>{
@@ -52,12 +68,12 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       if(closed)return;
       const t=clip.ended?duration:clip.currentTime;
       const action=clip.error?'重新加载':clip.ended?'再听一遍':!clip.paused?'暂停':t?'继续听':'播放';
-      player.title=action+(full?'颁奖原声':'瑶瑶的语音便签');
+      player.title=action+description;
       if(label.textContent!==action)label.innerHTML=Site.icon(clip.paused?'play':'pause')+action;
       time.textContent='0:'+Site.pad(Math.floor(t))+' / 0:'+Site.pad(duration);
       player.style.setProperty('--played',Math.min(100,t/duration*100)+'%');
-      if(full){
-        const line=clip.error?awardLines.map(row=>row[1]).join(''):awardLines.filter(row=>row[0]<=t).at(-1)[1];
+      if(lines){
+        const line=clip.error?lines.map(row=>row[1]).join(''):lines.filter(row=>row[0]<=t).at(-1)[1];
         if(caption.textContent!==line)caption.textContent=line;
       }
     }
@@ -281,6 +297,18 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   dialog.addEventListener('keydown',e=>{
     if(e.repeat&&(e.key==='Enter'||e.key===' '))e.preventDefault();
   });
+  function memo(done){
+    const title=state.date+' · 语音备忘录',prop='phone';
+    const note=()=>tell(title,prop,[
+      ['录音下的留言','喂，又到'+state.date+'啦。老规矩，我问，你答。'],
+      ['录音下的留言','今年，你还喜欢她吗？'],
+      ['我','……她是谁？']
+    ],done);
+    const listen=()=>show({title,prop,who:'收藏的原声',message:'opening',
+      words:openingLines[0][1],options:[['看录音下的留言',note]]});
+    show({title,prop,who:'一年前的提醒',words:'回答去年的问题　　00:20',
+      options:[['▶  播放录音',listen]]});
+  }
   function begin(nextArea){
     if(nextArea==='dining'&&!state.music){navigate('story',true);return;}
     if(!state.date){
@@ -299,12 +327,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       ['午后','黑色沙发上，你睡得正香。扣在脸上的手机忽然震了两下。','睁开眼睛',()=>{rest.sleeping=false;Leisure.paint();room.classList.remove('dream-sleep');}],
       ['我','唔……谁把手机搁我脸上了？'],
       ['我','哦，我自己。手指还勾着挂绳呢。']
-    ],()=>tell(state.date+' · 语音备忘录','phone',[
-      ['一年前的提醒','回答去年的问题　　00:08',localVoice()?'▶  播放录音':'查看录音文字'],
-      ['录音','喂，又到' + state.date + '啦。老规矩，我问，你答。'],
-      ['录音','今年，你还喜欢她吗？'],
-      ['我','……她是谁？']
-    ],()=>tell('第一章 · 我是谁？',null,[
+    ],()=>memo(()=>tell('第一章 · 我是谁？',null,[
       ['我','这是哪儿？……可我怎么会知道，灯的开关藏在扶手后面，拖鞋就放在茶几底下？'],
       ['我','可我……叫什么名字？'],
       ['沙发旁','茶几底下滑出一只拖鞋。旁边那张棕色沙发上坐着一只白兔玩偶，爪子底下还压着一角纸。']
@@ -402,7 +425,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
         ['录像里的我','来了来了来了！'],
         ['录像里的我','完了，光顾着鼓掌了。什么都没拍着！'],
         ['我','哈哈哈哈……嗝。连笑到打嗝都一模一样。'],
-        ['我','原来给我出题的那个声音……是我自己啊。']
+        ['我','原来在那段录音下面给我出题的……是我自己啊。']
       ],snow,'翻到下一段');
     }
     function snow(){
@@ -533,7 +556,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     hint(({
       letters:'封口贴着一句话，「先想好自己的答案。偷看去年的，算作弊。」',
       calendar:state.date+'。用红笔画了一颗心。和手机提醒是同一天！',
-      sofa:'沙发上还留着一个浅浅的窝。那条录音问我，今年还喜欢她吗？'
+      sofa:'沙发上还留着一个浅浅的窝。录音下的留言问我，今年还喜欢她吗？'
     })[id]||'好像还缺了点什么。先去看看发光的线索吧。');
   }
   function start(){
