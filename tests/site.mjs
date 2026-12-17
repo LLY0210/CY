@@ -59,7 +59,12 @@ export async function runDesktop(page) {
 
   await click('#nav [href="#works"]');
   await count('.role-card',34);
+  await count('#work-list img',33);
+  await count('#work-list .role-show',33);
+  await text('.role-card:has(.landscape)','待官宣');
   await decode('#work-list img');
+  assert.equal(await get('#work-list img').evaluateAll(imgs=>
+    new Set(imgs.filter(i=>i.naturalWidth===704 && i.naturalHeight===1000).map(i=>i.src)).size),30);
   const current='.role-card[aria-current="true"]';
   await text(current,'九门');
   await get('.role-card[data-slot="-1"]').click();
@@ -94,8 +99,10 @@ export async function runDesktop(page) {
   await text('#page-num','06');
   await click(current);
   await text('#detail-title',Array.from(workTitles)[5]);
-  await count('#archive-detail .landscape svg',1);
-  await count('#archive-detail img',0);
+  await decode('#archive-detail img');
+  await click('.detail-role');
+  await decode('#viewer img');
+  await click('#viewer .close');
   await escape();
   await get(current).press('End');
   await text('#page-num','34');
@@ -105,7 +112,9 @@ export async function runDesktop(page) {
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await text('#detail-title','无心法师2');
-  assert(await get('.detail-role img').evaluate(img=>img.width>img.parentElement.clientWidth*10));
+  await text('.item-role','小丁猫');
+  await decode('.detail-role img');
+  assert.equal(await get('.detail-role img').evaluate(img=>img.naturalWidth),704);
   await escape();
   assert.equal(workTitles.size,34);
   assert(workTitles.has('九门') && workTitles.has('少女大人'));
@@ -319,7 +328,7 @@ export async function runMobile(page) {
   await get('#results button').filter({hasText:'影视'}).first().click();
   await decode('#archive-detail .detail-role img');
   await click('#archive-detail .detail-role');
-  await text('#viewer .view-caption','霍锦年');
+  await text('#viewer .view-caption','霍仙姑');
   await click('#viewer .close');
   await click('.related-date');
   await text('#date-label','07 / 30');

@@ -155,29 +155,63 @@
   // Optional per-title fields: src (poster), video (highlight), intro (synopsis).
   // Share the album's actual image nodes as sources, including in the offline edition.
   const albumPhoto = title => $$('#story-photo img').find(img=>img.dataset.caption?.startsWith(title));
+  // Cards share a portrait crop. Open the wider frame only in the online viewer.
+  const still = (name,role) => ({
+    src:'assets/roles/'+name+'.webp', original:'assets/roles/hd/'+name+'.webp', role
+  });
   const films = {
+    '《刑警时刻1风华正茂》': still('yu-zhiqiao','俞之桥'),
+    '《情满九道弯》': still('shi-xiaona','史小娜'),
+    '《心诉》': still('ye-lingfeng','叶灵风'),
+    '《蛮好的人生》': still('wu-ya','吴雅'),
+    '《照镜辞》': still('zhou-ruoxi','周若兮 / 扶薇'),
+    '《伤心料理》': {...still('customer','女顾客'),position:'50% 40%'},
+    '《宿命之敌》': still('shen-qiuping','沈秋萍 / 田柳'),
+    '《无心法师2》': {...still('xiao-dingmao'),shortRole:'小丁猫'},
+    '《皓衣行》': still('shi-mei'),
+    '《狐妖小红娘月红篇》': still('lv-jianwen','律笺文'),
+    '《烈探》': {...still('qin-maosu','钦貌苏'),position:'50% 38%'},
+    '《长安二十四计》': still('chaolu','朝露'),
+    '《橙红年代》': still('li-wan','李纨'),
+    '《像我们一样年轻》': still('yang-xiaorou','杨晓柔'),
+    '《无心法师3》': still('liu-xuanhu','柳玄鹄 / 柳青鸾'),
+    '《穿盔甲的少女》': still('sang-tian'),
+    '《颜心记》': still('jiang-suoluo','江桫椤'),
+    '《旋风十一人》': still('tang-qiqi'),
+    '《初恋教我的18件事》': still('tian-xiaole'),
+    '《最遥远的距离》': still('mi-bai','米白 / 米素'),
+    '《聊斋》': still('suqiu','素秋'),
+    '《明日生存指南》': {...still('aimi','艾米（Amy）'),shortRole:'艾米',position:'50% 17%'},
+    '《青丘狐传说》': still('huayue'),
+    '《半城花雨伴君离》': still('hua-zhuyu','花著雨'),
+    '《少女大人》': still('su-ci'),
+    '《水龙吟》': still('xifang-tao','西方桃'),
+    '《指尖少年》': still('gu-ling','谷翎'),
+    '《致青春》': still('zheng-wei'),
+    '《九门》': still('huo-xiangu'),
+    '《柜中美人》': still('feiluan','飞鸾'),
     '《无心法师》': {image:albumPhoto('《无心法师》'),position:'39% center'},
-    '《无心法师2》': {crop:['roles',42.45,46.55],shortRole:'小丁猫'},
-    '《九门》': {image:albumPhoto('《九门》')},
-    '《灼华录》': {image:albumPhoto('《灼华录》'),role:'李意迟',position:'50% 9%'},
+    '《灼华录》': {image:albumPhoto('《灼华录》'),role:'李意迟',position:'50% 9%',scale:2},
     '《玫瑰的故事》': {image:albumPhoto('《玫瑰的故事》'),role:'白晓荷',position:'26% center'}
   };
-  // Open on 九门, with two album portraits on either side of the wrap.
+  // Complete the search index and details from the supplied role list.
+  for(const it of works){
+    const role=films[it.title]?.role;
+    if(role) it.sub=role;
+  }
+  // Open on 九门, with two portraits on either side of the wrap.
   const rank=it=>({'《九门》':-3,'《灼华录》':-2,'《玫瑰的故事》':-1,'《无心法师2》':1,'《无心法师》':2}[it.title] || 0);
   const orderedWorks=[...works].sort((a,b)=>rank(a)-rank(b));
-  const hasPhoto = film => film.crop || film.image || film.src;
+  const hasPhoto = film => film.image || film.src;
   function paintPhoto(box,film,title) {
-    if(film.crop) {
-      box.innerHTML=slice(...film.crop,title);
-    } else {
-      const img=new Image();
-      img.loading='lazy';
-      img.draggable=false;
-      if(film.position)img.style.objectPosition=film.position;
-      img.alt=film.image?.alt || title;
-      img.src=film.image?.src || asset(film.src);
-      box.append(img);
-    }
+    const img=new Image();
+    img.loading='lazy';
+    img.draggable=false;
+    if(film.position)img.style.objectPosition=film.position;
+    if(film.scale)img.style.scale=film.scale;
+    img.alt=film.image?.alt || title;
+    img.src=film.image?.src || asset(film.src);
+    box.append(img);
   }
   // The text-only titles share a small set of illustrated backgrounds without additional assets.
   function paintLandscape(box,it){

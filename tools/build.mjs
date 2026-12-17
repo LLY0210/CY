@@ -15,18 +15,37 @@ for(const name of readdirSync('assets/photos').filter(name=>/^award-.*\.webp$/.t
   const path='assets/photos/'+name;
   payload[path]=['image/webp',readFileSync(path,'base64')];
 }
+for(const name of readdirSync('assets/roles').filter(name=>name.endsWith('.webp'))){
+  const path='assets/roles/'+name;
+  payload[path]=['image/webp',readFileSync(path,'base64')];
+}
+// Base85 saves 1 byte per 12 video bytes vs base64 without re-encoding media.
+// Leave HTML delimiters, backslashes and quotes out of the alphabet.
+const alphabet='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&,_()[]{}@%$#';
+function packVideo(path){
+  const bytes=readFileSync(path);
+  const out=Buffer.allocUnsafe(Math.ceil(bytes.length/4)*5);
+  for(let i=0,j=0;i<bytes.length;i+=4,j+=5){
+    let n=bytes[i]*16777216+(bytes[i+1]<<16)+(bytes[i+2]<<8)+(bytes[i+3]|0);
+    for(let k=4;k>=0;k--){
+      out[j+k]=alphabet.charCodeAt(n%85);
+      n=Math.floor(n/85);
+    }
+  }
+  return ['video/mp4',out.toString('ascii'),bytes.length];
+}
 // The standalone gallery shares the cover's full-resolution WebP.
 const cover='assets/photos/forest-hd.webp';
 payload[cover]=['image/webp',readFileSync(cover,'base64')];
 for(const name of ['ai-ni','snow','heart','ten-seconds']){
   const path='assets/story/'+name+'.mp4';
   const source=name==='ai-ni'?'assets/offline/ai-ni.mp4':path;
-  payload[path]=['video/mp4',readFileSync(source,'base64')];
+  payload[path]=packVideo(source);
 }
 // Keep all ten performances playable offline within the single-file size limit.
 for(let i=1;i<=10;i++){
   const name=String(i).padStart(2,'0')+'.mp4';
-  payload['assets/stage/'+name]=['video/mp4',readFileSync('assets/offline/'+name,'base64')];
+  payload['assets/stage/'+name]=packVideo('assets/offline/'+name);
 }
 for(const name of ['opening','meal-note','meal-award']){
   const path='assets/story/'+name+'.m4a';
@@ -34,7 +53,7 @@ for(const name of ['opening','meal-note','meal-award']){
 }
 for(const name of ['table','crown','pig']){
   const path='assets/room/warm-'+name+'.mp4';
-  payload[path]=['video/mp4',readFileSync(path,'base64')];
+  payload[path]=packVideo(path);
 }
 for (const path of Object.keys(manifest)) {
   const bytes=readFileSync(path);
@@ -45,17 +64,30 @@ for (const path of Object.keys(manifest)) {
   payload[key]=[types[extname(path)],bytes.toString('base64')];
 }
 
-function unpack(data,properties) {
+function unpack(data,properties,alphabet) {
+  const values=new Uint8Array(128);
+  for(let i=0;i<alphabet.length;i++) values[alphabet.charCodeAt(i)]=i;
+  function videoBytes(encoded,size){
+    const bytes=new Uint8Array(encoded.length/5*4);
+    const view=new DataView(bytes.buffer);
+    for(let i=0,j=0;i<encoded.length;i+=5,j+=4){
+      let n=0;
+      for(let k=0;k<5;k++) n=n*85+values[encoded.charCodeAt(i+k)];
+      view.setUint32(j,n);
+    }
+    return bytes.subarray(0,size);
+  }
   const urls = new Map();
   window.offlineAsset = path => {
     if (urls.has(path)) return urls.get(path);
     if (!Object.hasOwn(data,path)) throw Error('Missing local asset '+path);
-    const [mime,base64]=data[path];
+    const [mime,encoded,size]=data[path];
     // Decode on first use, in chunks so a full stage video need not
     // occupy a second large temporary string on a phone.
     const chunks=[];
-    for(let offset=0;offset<base64.length;offset+=1048576){
-      const raw=atob(base64.slice(offset,offset+1048576));
+    if(mime==='video/mp4') chunks.push(videoBytes(encoded,size));
+    else for(let offset=0;offset<encoded.length;offset+=1048576){
+      const raw=atob(encoded.slice(offset,offset+1048576));
       const bytes=new Uint8Array(raw.length);
       for(let i=0;i<raw.length;i++) bytes[i]=raw.charCodeAt(i);
       chunks.push(bytes);
@@ -106,7 +138,7 @@ let output=text('index.html')
   });
 // Check actual HTML attributes separately from the JS expressions that construct images.
 assert(!/<(?:script|img|link|audio|source|video)\b[^>]+(?:src|href)="(?!data:)/i.test(output),'Non-embedded resource');
-const loader='('+unpack.toString()+')('+JSON.stringify(payload)+','+JSON.stringify([...refs])+');';
+const loader='('+unpack.toString()+')('+JSON.stringify(payload)+','+JSON.stringify([...refs])+','+JSON.stringify(alphabet)+');';
 const attribution='<!--\n'+text('assets/type/OFL.txt').replaceAll('--','‐‐')+'\n-->';
 output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].map((src,i)=>
   i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));

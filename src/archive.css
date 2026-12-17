@@ -182,7 +182,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .work-detail .detail-role { position:relative; min-width:0; background:var(--tint) }
 .work-detail button.detail-role { cursor:zoom-in }
 .detail-role .role-art { position:absolute; inset:0 }
-.detail-role .role-art>img { transform:scale(1.055); transform-origin:top }
+.role-art>img { transform-origin:50% 6% }
 .detail-role .over-icon { position:absolute; right:14px; bottom:14px }
 .work-content { padding:clamp(28px,3vw,44px); text-align:left }
 .work-content h2 { font-size:clamp(28px,2.4vw,39px); margin:10px 0 22px; text-wrap:balance }
@@ -205,8 +205,8 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .highlight video { width:100%; max-height:52svh; display:block; background:black }
 @media(max-width:680px) {
   .detail.work-detail[open] { display:block; width:min(420px,92vw) }
-  .work-detail .detail-role { width:100%; height:clamp(150px,27svh,260px); display:block }
-  .detail-role .slice img { top:60% }
+  .work-detail .detail-role { width:100%; height:clamp(220px,64vw,270px); display:block }
+  .detail-role .role-art>img { transform-origin:50% 24% }
   .work-detail .close { background:#091e19a8; color:white }
   .work-content { padding:20px 24px 24px }
   .work-content h2 { font-size:26px; margin:4px 0 14px }
@@ -220,7 +220,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   .work-content { padding:16px 20px }
   .work-content h2 { margin-bottom:8px }
   .highlight span { min-height:84px }
-  .work-detail .detail-role { height:24svh; min-height:140px }
+  .work-detail .detail-role { height:min(61vw,256px); min-height:160px }
 }
 #show-list { border-top:1px solid var(--line) }
 #show-list time, .poster time {
