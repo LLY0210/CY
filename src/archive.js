@@ -148,7 +148,7 @@
 
   function status(it) {
     // The exported database labels the 20 December start as filming even before it happens.
-    if (it.status!=='拍摄中') return it.status;
+    if (it.status!=='拍摄中') return workGroup(it,Date.now());
     const {year,month,day}=Site.beijingDate();
     return it.date>[year,pad(month),pad(day)].join('.') ? '待开机' : it.status;
   }
@@ -180,7 +180,7 @@
     '《旋风十一人》': still('tang-qiqi'),
     '《初恋教我的18件事》': still('tian-xiaole'),
     '《最遥远的距离》': still('mi-bai','米白 / 米素'),
-    '《聊斋》': still('suqiu','素秋'),
+    '《新聊斋》': still('suqiu','素秋'),
     '《明日生存指南》': {...still('aimi','艾米（Amy）'),shortRole:'艾米',position:'50% 17%'},
     '《青丘狐传说》': still('huayue'),
     '《半城花雨伴君离》': still('hua-zhuyu','花著雨'),
@@ -194,14 +194,58 @@
     '《灼华录》': {image:albumPhoto('《灼华录》'),role:'李意迟',position:'50% 9%',scale:2},
     '《玫瑰的故事》': {image:albumPhoto('《玫瑰的故事》'),role:'白晓荷',position:'26% center'}
   };
-  // Complete the search index and details from the supplied role list.
+  // Broadcast dates only. Production milestones in the source are not premieres.
+  const premieres = {
+    '《伤心料理》':'2014.11.28', '《青丘狐传说》':'2016.02.08',
+    '《旋风十一人》':'2016.04.01', '《致青春》':'2016.07.11',
+    '《无心法师2》':'2017.08.14', '《柜中美人》':'2018.02.08',
+    '《像我们一样年轻》':'2018.05.28', '《橙红年代》':'2018.09.17',
+    '《穿盔甲的少女》':'2020.08.23', '《初恋教我的18件事》':'2020.08.25',
+    '《少女大人》':'2020.08.27', '《指尖少年》':'2021.04.22',
+    '《烈探》':'2022.07.08', '《情满九道弯》':'2023.02.17',
+    '《宿命之敌》':'2023.09.16', '《明日生存指南》':'2023.09.29',
+    '《最遥远的距离》':'2023.10.26', '《狐妖小红娘月红篇》':'2024.05.23',
+    '《玫瑰的故事》':'2024.06.08', '《颜心记》':'2024.06.21',
+    '《蛮好的人生》':'2025.04.17', '《照镜辞》':'2025.09.19',
+    '《水龙吟》':'2025.10.24', '《长安二十四计》':'2025.12.12',
+    '《新聊斋》':'2026.12.16', '《心诉》':'2026.12.18'
+  };
+  // 北京大视听 https://xinwen.bjd.com.cn/content/s6b211135d5def922be346982.html
+  // CCTV-8 https://epg.wwwsta.com/channel/9/?date=2026-12-18
+  const broadcasts = {
+    '《新聊斋》': {time:'18:00',note:'腾讯视频 · 《素秋》单元'},
+    '《心诉》': {time:'19:30',note:'CCTV-8、爱奇艺、咪咕视频'}
+  };
   for(const it of works){
+    if(it.title==='《聊斋》') it.title='《新聊斋》';
     const role=films[it.title]?.role;
     if(role) it.sub=role;
+    if(it.title==='《灼华录》') it.date='待定';
+    if(premieres[it.title]) it.date=premieres[it.title];
+    const airing=broadcasts[it.title];
+    if(airing){
+      it.note=airing.note;
+      it.airtime=Date.parse(it.date.replaceAll('.','-')+'T'+airing.time+':00+08:00');
+    }
   }
-  // Open on 九门, with two portraits on either side of the wrap.
-  const rank=it=>({'《九门》':-3,'《灼华录》':-2,'《玫瑰的故事》':-1,'《无心法师2》':1,'《无心法师》':2}[it.title] || 0);
-  const orderedWorks=[...works].sort((a,b)=>rank(a)-rank(b));
+  const options = ['全部','待播','已播','拍摄中'];
+  function workGroup(it,now){
+    if(it.airtime) return now<it.airtime?'待播':'已播';
+    return it.status;
+  }
+  function orderedWorks(now){
+    return [...works].sort((a,b)=>{
+      const group=workGroup(a,now);
+      const diff=options.indexOf(group)-options.indexOf(workGroup(b,now));
+      if(diff) return diff;
+      if(group==='已播') return b.date.localeCompare(a.date);
+      if(group==='待播'){
+        if(a.date==='待定' || b.date==='待定') return (a.date==='待定')-(b.date==='待定');
+        return a.date.localeCompare(b.date);
+      }
+      return 0;
+    });
+  }
   const hasPhoto = film => film.image || film.src;
   function paintPhoto(box,film,title) {
     const img=new Image();
@@ -277,8 +321,9 @@
     });
   }
   function showItem(it) {
-    const when = /^2026\.\d{2}\.\d{2}$/.test(it.date);
-    const date=it.date==='待定'?'日期待定':it.date;
+    const when = /^2026\.\d{2}\.\d{2}$/.test(it.date) && !it.airtime;
+    const date=it.airtime ? it.date+' '+broadcasts[it.title].time+' 首播（北京时间）' :
+      it.date==='待定'?'日期待定':it.date;
     const caption = [date,status(it)].filter(Boolean).join('　·　');
     const title = titleOf(it);
     const film=it.sec==='works' ? films[it.title] || {} : null;
@@ -316,7 +361,6 @@
       Site.openDate(...it.date.split('.').slice(1).map(Number));
     };
   }
-  const options = ['全部','已播','待播','拍摄中'];
   function drawFilters(el, entries, activate) {
     el.innerHTML=entries.map(([key,label])=>'<button data-group="'+key+'" aria-pressed="false">'+label+'</button>').join('');
     for (const btn of $$('button',el)) btn.onclick=()=>activate(btn.dataset.group);
@@ -327,15 +371,14 @@
   const workList=$('#work-list');
   const prevWork=$('#work-prev'), nextWork=$('#work-next'), scrub=$('#work-progress');
   let selection=0, rows=[];
-  // Place the five nearest posters on an arc. Wrapping keeps each work a single button.
+  // Keep the two ends of the chronology visually separate, even when arrows cycle.
   function selectWork(index,focus=false){
     const total=rows.length;
     selection=(index+total)%total;
     const cards=workList.children;
+    workList.style.setProperty('--balance',Math.min(selection,2)-Math.min(total-1-selection,2));
     for(let i=0;i<total;i++){
-      let offset=i-selection;
-      if(offset>total/2)offset-=total;
-      if(offset< -total/2)offset+=total;
+      const offset=i-selection;
       const card=cards[i];
       card.dataset.slot=Math.max(-3,Math.min(3,offset));
       card.tabIndex=offset===0?0:-1;
@@ -348,18 +391,22 @@
     $('#page-num').textContent=pad(selection+1);
     if(focus)cards[selection].focus({preventScroll:true});
   }
-  function renderWorks(filter){
+  function renderWorks(filter,keep){
+    const now=Date.now();
     markFilter($('#status-filter'),filter);
-    rows=orderedWorks.filter(it=>filter==='全部' || it.status===filter);
+    const sorted=orderedWorks(now);
+    sorted.forEach((it,i)=>it.workOrder=i);
+    rows=sorted.filter(it=>filter==='全部' || workGroup(it,now)===filter);
     workList.replaceChildren(...rows.map((it,i)=>{
       const film=films[it.title] || {};
       const title=titleOf(it);
       const role=film.shortRole || it.sub || film.role;
+      const date=it.date==='待定'?'未定档':it.status==='拍摄中'?it.date.slice(0,4):it.date;
       const card=document.createElement('button');
       card.className='role-card';
       card.setAttribute('aria-haspopup','dialog');
       card.innerHTML='<span class="role-image"><span class="role-art" aria-hidden="true"></span>'+
-        '<span class="role-sign">'+it.date.slice(0,4)+'<i></i>'+esc(status(it))+'</span>'+
+        '<span class="role-sign">'+date+'<i></i>'+esc(status(it))+'</span>'+
         '<span class="role-title"><b>'+esc(title).replace('刑警时刻1风华正茂','刑警时刻1<br>风华正茂')+'</b>'+
         (role?'<span class="role-show">饰 '+esc(role)+'</span>':'')+'</span>'+
         '<span class="role-open">'+icon('out')+'</span></span>';
@@ -376,7 +423,7 @@
     scrub.max=rows.length;
     scrub.disabled=prevWork.disabled=nextWork.disabled=rows.length===1;
     $('#work-total').textContent=pad(rows.length);
-    selectWork(0);
+    selectWork(Math.max(0,rows.indexOf(keep)));
   }
   prevWork.onclick=()=>selectWork(selection-1);
   nextWork.onclick=()=>selectWork(selection+1);
@@ -430,6 +477,22 @@
   },{passive:false});
   drawFilters($('#status-filter'),options.map(label=>[label,label==='拍摄中'?'拍摄动态':label]),renderWorks);
   renderWorks('全部');
+  // A tab can stay open through a premiere, or resume after the device sleeps.
+  const scheduled=works.filter(it=>it.airtime || it.status==='拍摄中');
+  const scheduleState=()=>scheduled.map(status).join(',');
+  let lastState=scheduleState();
+  function refreshWorks(){
+    const state=scheduleState();
+    if(state===lastState)return;
+    lastState=state;
+    const hadFocus=workList.contains(document.activeElement);
+    const filter=$('#status-filter [aria-pressed=true]').dataset.group;
+    renderWorks(filter,selection?rows[selection]:null);
+    if(hadFocus)workList.children[selection].focus({preventScroll:true});
+  }
+  document.addEventListener('visibilitychange',refreshWorks);
+  window.addEventListener('pageshow',refreshWorks);
+  setInterval(refreshWorks,30000);
   const stageDialog=$('#stage-detail');
   let activeStage=0, resumeMusic=false;
   const stageSource=index=>asset('assets/stage/'+pad(index+1)+'.mp4');

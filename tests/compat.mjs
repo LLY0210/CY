@@ -85,7 +85,7 @@ async function narrow(page) {
   await click('#nav [href="#works"]');
   await click('#work-prev');
   await click('.role-card[aria-current=true]');
-  await text('#archive-detail','岳绮罗');
+  await text('#archive-detail','待官宣');
   await escape();
   await click('#menu-button');
   await click('#nav [href="#letters"]');

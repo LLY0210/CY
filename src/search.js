@@ -5,6 +5,7 @@
   const kinds={works:'影视',bio:'人物',gala:'晚会',stage:'舞台',concert:'演唱会',quote:'语录',variety:'综艺',award:'奖项',endorse:'代言'};
   const tidy = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s《》·，。/“”-]/g,'');
   const index=window.QIZAI.items.map(it=>({
+    get workOrder(){return it.workOrder;},
     kind:kinds[it.sec],title:it.sec==='bio'?'关于陈瑶':it.title,
     meta:[it.date,it.sub].filter(Boolean).join('　·　'),
     keys:tidy([kinds[it.sec], it.title,it.date,it.sub,it.note,it.sec==='bio'?'Sebrina Chen 七仔':''].join(' ')),
@@ -31,7 +32,8 @@
   function search() {
     const term=tidy(query.value);
     const matches=term ? index.filter(it=>it.keys.includes(term)).sort((a,b)=>
-      Number(tidy(b.title).startsWith(term))-Number(tidy(a.title).startsWith(term))) : [];
+      Number(tidy(b.title).startsWith(term))-Number(tidy(a.title).startsWith(term)) ||
+      (a.workOrder ?? index.length)-(b.workOrder ?? index.length)) : [];
     $('#suggestions').hidden=!!term;
     $('#result-count').textContent=term ? (matches.length?'找到 '+matches.length+' 条记录':'没有找到相关记录，换个关键词试试。') : '';
     results.replaceChildren();

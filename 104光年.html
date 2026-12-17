@@ -447,8 +447,8 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .work-stage { position:relative; isolation:isolate; container-type:inline-size }
 .work-sky { position:absolute; width:100%; height:100%; color:var(--moss); opacity:.7; pointer-events:none }
 .work-list {
-  --card:25cqw; position:relative; height:calc(var(--card)*1.62); touch-action:pan-y pinch-zoom;
-  user-select:none; -webkit-user-select:none; cursor:grab; transform:translateX(var(--pull,0)); transition:transform .4s var(--ease);
+  --balance-step:.35; --card:25cqw; position:relative; height:calc(var(--card)*1.62); touch-action:pan-y pinch-zoom;
+  user-select:none; -webkit-user-select:none; cursor:grab; transform:translateX(calc(var(--pull,0px) + var(--balance,0)*var(--balance-step)*var(--card))); transition:transform .4s var(--ease);
 }
 .work-list.dragging { transition:none; cursor:grabbing }
 .role-card {
@@ -478,8 +478,8 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   background:linear-gradient(180deg,#091813c4,transparent 26%,transparent 50%,#07181255 65%,#071712f2);
 }
 .role-sign,.role-title,.role-open { position:absolute; z-index:1 }
-.role-sign { inset:6% 0 auto; display:flex; justify-content:center; align-items:center; gap:9px; font:500 max(13px,5cqw) var(--serif); letter-spacing:.12em; text-shadow:0 1px 5px #000a }
-.role-sign i { width:18px; height:1px; background:#fffc }
+.role-sign { inset:6% 0 auto; display:flex; justify-content:center; align-items:center; gap:3cqw; font:500 max(12px,5cqw) var(--serif); letter-spacing:.06em; text-shadow:0 1px 5px #000a }
+.role-sign i { width:6cqw; height:1px; background:#fffc }
 .role-title { bottom:7%; inset-inline:7%; display:grid; justify-items:center; gap:6px; text-shadow:0 1px 6px #0006 }
 .role-title b { font:550 10.4cqw/1.26 var(--serif); letter-spacing:.08em; text-wrap:balance }
 .role-show { font:400 max(14px,5.3cqw)/1.5 var(--serif); letter-spacing:.12em }
@@ -516,7 +516,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 }
 @media(max-width:680px) {
   #works .chapter-head { margin:8px 0 12px; gap:10px }
-  .work-list { --card:min(67cqw,290px); height:calc(var(--card)*1.69) }
+  .work-list { --balance-step:.085; --card:min(67cqw,290px); height:calc(var(--card)*1.69) }
   .role-card { top:7% }
   .role-card:not([aria-current=true]) :is(.role-title,.role-sign) { opacity:0 }
   .role-card[data-slot="-1"] { --x:-73%; --angle:-7deg }
@@ -4807,7 +4807,7 @@ Site.panorama = function (root, key, stages=[], openStage) {
 
   function status(it) {
     // The exported database labels the 20 December start as filming even before it happens.
-    if (it.status!=='拍摄中') return it.status;
+    if (it.status!=='拍摄中') return workGroup(it,Date.now());
     const {year,month,day}=Site.beijingDate();
     return it.date>[year,pad(month),pad(day)].join('.') ? '待开机' : it.status;
   }
@@ -4839,7 +4839,7 @@ Site.panorama = function (root, key, stages=[], openStage) {
     '《旋风十一人》': still('tang-qiqi'),
     '《初恋教我的18件事》': still('tian-xiaole'),
     '《最遥远的距离》': still('mi-bai','米白 / 米素'),
-    '《聊斋》': still('suqiu','素秋'),
+    '《新聊斋》': still('suqiu','素秋'),
     '《明日生存指南》': {...still('aimi','艾米（Amy）'),shortRole:'艾米',position:'50% 17%'},
     '《青丘狐传说》': still('huayue'),
     '《半城花雨伴君离》': still('hua-zhuyu','花著雨'),
@@ -4853,14 +4853,58 @@ Site.panorama = function (root, key, stages=[], openStage) {
     '《灼华录》': {image:albumPhoto('《灼华录》'),role:'李意迟',position:'50% 9%',scale:2},
     '《玫瑰的故事》': {image:albumPhoto('《玫瑰的故事》'),role:'白晓荷',position:'26% center'}
   };
-  // Complete the search index and details from the supplied role list.
+  // Broadcast dates only. Production milestones in the source are not premieres.
+  const premieres = {
+    '《伤心料理》':'2014.11.28', '《青丘狐传说》':'2016.02.08',
+    '《旋风十一人》':'2016.04.01', '《致青春》':'2016.07.11',
+    '《无心法师2》':'2017.08.14', '《柜中美人》':'2018.02.08',
+    '《像我们一样年轻》':'2018.05.28', '《橙红年代》':'2018.09.17',
+    '《穿盔甲的少女》':'2020.08.23', '《初恋教我的18件事》':'2020.08.25',
+    '《少女大人》':'2020.08.27', '《指尖少年》':'2021.04.22',
+    '《烈探》':'2022.07.08', '《情满九道弯》':'2023.02.17',
+    '《宿命之敌》':'2023.09.16', '《明日生存指南》':'2023.09.29',
+    '《最遥远的距离》':'2023.10.26', '《狐妖小红娘月红篇》':'2024.05.23',
+    '《玫瑰的故事》':'2024.06.08', '《颜心记》':'2024.06.21',
+    '《蛮好的人生》':'2025.04.17', '《照镜辞》':'2025.09.19',
+    '《水龙吟》':'2025.10.24', '《长安二十四计》':'2025.12.12',
+    '《新聊斋》':'2026.12.16', '《心诉》':'2026.12.18'
+  };
+  // 北京大视听 https://xinwen.bjd.com.cn/content/s6b211135d5def922be346982.html
+  // CCTV-8 https://epg.wwwsta.com/channel/9/?date=2026-12-18
+  const broadcasts = {
+    '《新聊斋》': {time:'18:00',note:'腾讯视频 · 《素秋》单元'},
+    '《心诉》': {time:'19:30',note:'CCTV-8、爱奇艺、咪咕视频'}
+  };
   for(const it of works){
+    if(it.title==='《聊斋》') it.title='《新聊斋》';
     const role=films[it.title]?.role;
     if(role) it.sub=role;
+    if(it.title==='《灼华录》') it.date='待定';
+    if(premieres[it.title]) it.date=premieres[it.title];
+    const airing=broadcasts[it.title];
+    if(airing){
+      it.note=airing.note;
+      it.airtime=Date.parse(it.date.replaceAll('.','-')+'T'+airing.time+':00+08:00');
+    }
   }
-  // Open on 九门, with two portraits on either side of the wrap.
-  const rank=it=>({'《九门》':-3,'《灼华录》':-2,'《玫瑰的故事》':-1,'《无心法师2》':1,'《无心法师》':2}[it.title] || 0);
-  const orderedWorks=[...works].sort((a,b)=>rank(a)-rank(b));
+  const options = ['全部','待播','已播','拍摄中'];
+  function workGroup(it,now){
+    if(it.airtime) return now<it.airtime?'待播':'已播';
+    return it.status;
+  }
+  function orderedWorks(now){
+    return [...works].sort((a,b)=>{
+      const group=workGroup(a,now);
+      const diff=options.indexOf(group)-options.indexOf(workGroup(b,now));
+      if(diff) return diff;
+      if(group==='已播') return b.date.localeCompare(a.date);
+      if(group==='待播'){
+        if(a.date==='待定' || b.date==='待定') return (a.date==='待定')-(b.date==='待定');
+        return a.date.localeCompare(b.date);
+      }
+      return 0;
+    });
+  }
   const hasPhoto = film => film.image || film.src;
   function paintPhoto(box,film,title) {
     const img=new Image();
@@ -4936,8 +4980,9 @@ Site.panorama = function (root, key, stages=[], openStage) {
     });
   }
   function showItem(it) {
-    const when = /^2026\.\d{2}\.\d{2}$/.test(it.date);
-    const date=it.date==='待定'?'日期待定':it.date;
+    const when = /^2026\.\d{2}\.\d{2}$/.test(it.date) && !it.airtime;
+    const date=it.airtime ? it.date+' '+broadcasts[it.title].time+' 首播（北京时间）' :
+      it.date==='待定'?'日期待定':it.date;
     const caption = [date,status(it)].filter(Boolean).join('　·　');
     const title = titleOf(it);
     const film=it.sec==='works' ? films[it.title] || {} : null;
@@ -4975,7 +5020,6 @@ Site.panorama = function (root, key, stages=[], openStage) {
       Site.openDate(...it.date.split('.').slice(1).map(Number));
     };
   }
-  const options = ['全部','已播','待播','拍摄中'];
   function drawFilters(el, entries, activate) {
     el.innerHTML=entries.map(([key,label])=>'<button data-group="'+key+'" aria-pressed="false">'+label+'</button>').join('');
     for (const btn of $$('button',el)) btn.onclick=()=>activate(btn.dataset.group);
@@ -4986,15 +5030,14 @@ Site.panorama = function (root, key, stages=[], openStage) {
   const workList=$('#work-list');
   const prevWork=$('#work-prev'), nextWork=$('#work-next'), scrub=$('#work-progress');
   let selection=0, rows=[];
-  // Place the five nearest posters on an arc. Wrapping keeps each work a single button.
+  // Keep the two ends of the chronology visually separate, even when arrows cycle.
   function selectWork(index,focus=false){
     const total=rows.length;
     selection=(index+total)%total;
     const cards=workList.children;
+    workList.style.setProperty('--balance',Math.min(selection,2)-Math.min(total-1-selection,2));
     for(let i=0;i<total;i++){
-      let offset=i-selection;
-      if(offset>total/2)offset-=total;
-      if(offset< -total/2)offset+=total;
+      const offset=i-selection;
       const card=cards[i];
       card.dataset.slot=Math.max(-3,Math.min(3,offset));
       card.tabIndex=offset===0?0:-1;
@@ -5007,18 +5050,22 @@ Site.panorama = function (root, key, stages=[], openStage) {
     $('#page-num').textContent=pad(selection+1);
     if(focus)cards[selection].focus({preventScroll:true});
   }
-  function renderWorks(filter){
+  function renderWorks(filter,keep){
+    const now=Date.now();
     markFilter($('#status-filter'),filter);
-    rows=orderedWorks.filter(it=>filter==='全部' || it.status===filter);
+    const sorted=orderedWorks(now);
+    sorted.forEach((it,i)=>it.workOrder=i);
+    rows=sorted.filter(it=>filter==='全部' || workGroup(it,now)===filter);
     workList.replaceChildren(...rows.map((it,i)=>{
       const film=films[it.title] || {};
       const title=titleOf(it);
       const role=film.shortRole || it.sub || film.role;
+      const date=it.date==='待定'?'未定档':it.status==='拍摄中'?it.date.slice(0,4):it.date;
       const card=document.createElement('button');
       card.className='role-card';
       card.setAttribute('aria-haspopup','dialog');
       card.innerHTML='<span class="role-image"><span class="role-art" aria-hidden="true"></span>'+
-        '<span class="role-sign">'+it.date.slice(0,4)+'<i></i>'+esc(status(it))+'</span>'+
+        '<span class="role-sign">'+date+'<i></i>'+esc(status(it))+'</span>'+
         '<span class="role-title"><b>'+esc(title).replace('刑警时刻1风华正茂','刑警时刻1<br>风华正茂')+'</b>'+
         (role?'<span class="role-show">饰 '+esc(role)+'</span>':'')+'</span>'+
         '<span class="role-open">'+icon('out')+'</span></span>';
@@ -5035,7 +5082,7 @@ Site.panorama = function (root, key, stages=[], openStage) {
     scrub.max=rows.length;
     scrub.disabled=prevWork.disabled=nextWork.disabled=rows.length===1;
     $('#work-total').textContent=pad(rows.length);
-    selectWork(0);
+    selectWork(Math.max(0,rows.indexOf(keep)));
   }
   prevWork.onclick=()=>selectWork(selection-1);
   nextWork.onclick=()=>selectWork(selection+1);
@@ -5089,6 +5136,22 @@ Site.panorama = function (root, key, stages=[], openStage) {
   },{passive:false});
   drawFilters($('#status-filter'),options.map(label=>[label,label==='拍摄中'?'拍摄动态':label]),renderWorks);
   renderWorks('全部');
+  // A tab can stay open through a premiere, or resume after the device sleeps.
+  const scheduled=works.filter(it=>it.airtime || it.status==='拍摄中');
+  const scheduleState=()=>scheduled.map(status).join(',');
+  let lastState=scheduleState();
+  function refreshWorks(){
+    const state=scheduleState();
+    if(state===lastState)return;
+    lastState=state;
+    const hadFocus=workList.contains(document.activeElement);
+    const filter=$('#status-filter [aria-pressed=true]').dataset.group;
+    renderWorks(filter,selection?rows[selection]:null);
+    if(hadFocus)workList.children[selection].focus({preventScroll:true});
+  }
+  document.addEventListener('visibilitychange',refreshWorks);
+  window.addEventListener('pageshow',refreshWorks);
+  setInterval(refreshWorks,30000);
   const stageDialog=$('#stage-detail');
   let activeStage=0, resumeMusic=false;
   const stageSource=index=>asset('assets/stage/'+pad(index+1)+'.mp4');
@@ -5565,6 +5628,7 @@ Site.panorama = function (root, key, stages=[], openStage) {
   const kinds={works:'影视',bio:'人物',gala:'晚会',stage:'舞台',concert:'演唱会',quote:'语录',variety:'综艺',award:'奖项',endorse:'代言'};
   const tidy = value => String(value).normalize('NFKC').toLowerCase().replace(/[\s《》·，。/“”-]/g,'');
   const index=window.QIZAI.items.map(it=>({
+    get workOrder(){return it.workOrder;},
     kind:kinds[it.sec],title:it.sec==='bio'?'关于陈瑶':it.title,
     meta:[it.date,it.sub].filter(Boolean).join('　·　'),
     keys:tidy([kinds[it.sec], it.title,it.date,it.sub,it.note,it.sec==='bio'?'Sebrina Chen 七仔':''].join(' ')),
@@ -5591,7 +5655,8 @@ Site.panorama = function (root, key, stages=[], openStage) {
   function search() {
     const term=tidy(query.value);
     const matches=term ? index.filter(it=>it.keys.includes(term)).sort((a,b)=>
-      Number(tidy(b.title).startsWith(term))-Number(tidy(a.title).startsWith(term))) : [];
+      Number(tidy(b.title).startsWith(term))-Number(tidy(a.title).startsWith(term)) ||
+      (a.workOrder ?? index.length)-(b.workOrder ?? index.length)) : [];
     $('#suggestions').hidden=!!term;
     $('#result-count').textContent=term ? (matches.length?'找到 '+matches.length+' 条记录':'没有找到相关记录，换个关键词试试。') : '';
     results.replaceChildren();

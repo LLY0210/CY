@@ -66,9 +66,12 @@ export async function runDesktop(page) {
   assert.equal(await get('#work-list img').evaluateAll(imgs=>
     new Set(imgs.filter(i=>i.naturalWidth===704 && i.naturalHeight===1000).map(i=>i.src)).size),30);
   const current='.role-card[aria-current="true"]';
-  await text(current,'九门');
-  await get('.role-card[data-slot="-1"]').click();
-  await text('#archive-detail','岳绮罗');
+  const firstTitle=await label(current+' b');
+  const secondTitle=await label('.role-card[data-slot="1"] b');
+  await text(current,'待播');
+  await count('.role-card[data-slot="-1"]',0);
+  await get('.role-card[data-slot="1"]').click();
+  await text('#detail-title',secondTitle);
   await text('#archive-detail','基本介绍');
   await text('#archive-detail','高光片段');
   await text('.highlight','片段待补充');
@@ -78,11 +81,17 @@ export async function runDesktop(page) {
   await decode('#viewer img');
   await click('#viewer .close');
   await escape();
-  await text(current,'无心法师');
-  await click('#work-next');
+  await text(current,secondTitle);
+  await click('#work-prev');
   await text('#page-num','01');
-  await text(current,'九门');
-  for(const [status,total] of [['已播',27],['待播',6],['拍摄中',1],['全部',34]]) {
+  await text(current,firstTitle);
+  const signs=await get('.role-sign').allTextContents();
+  const aired=signs.filter(s=>s.endsWith('已播'));
+  assert(aired.length>=27 && aired.length<=29);
+  assert.deepEqual(aired,[...aired].sort().reverse());
+  assert.deepEqual(signs.slice(-aired.length-1,-1),aired);
+  assert.match(signs.at(-1),/待开机|拍摄中/);
+  for(const [status,total] of [['已播',aired.length],['待播',33-aired.length],['拍摄中',1],['全部',34]]) {
     await click('#status-filter [data-group="'+status+'"]');
     await text('#work-total',String(total).padStart(2,'0'));
     await count('.role-card',total);
@@ -94,7 +103,7 @@ export async function runDesktop(page) {
   const workTitles=new Set(await get('.role-title b').allTextContents());
   await click('#work-next');
   await text('#page-num','02');
-  await text(current,'灼华录');
+  await text(current,secondTitle);
   await get('#work-progress').fill('6');
   await text('#page-num','06');
   await click(current);
@@ -109,7 +118,9 @@ export async function runDesktop(page) {
   await page.keyboard.press('Home');
   await text('#page-num','01');
   await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('ArrowLeft');
+  await text(current,'待官宣');
+  await get('#work-progress').fill('29');
+  await get(current).press('ArrowLeft');
   await page.keyboard.press('Enter');
   await text('#detail-title','无心法师2');
   await text('.item-role','小丁猫');
