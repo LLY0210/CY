@@ -13,7 +13,13 @@ const Site = (() => {
   const { items, media, months } = window.QIZAI;
   const category = sec => items.filter(it => it.sec === sec).sort((a,b) =>
     (b.date || '').localeCompare(a.date || '', 'en') || b.at - a.at);
-  const asset = path => window.offlineAsset ? window.offlineAsset(path) : path===media.stage ? path+'?v=2' : path;
+  // Use the compact poster in the wall and phone album. The viewer fetches the JPEG on demand.
+  const posterFrame = path => path==='assets/posters/2026-12-12.jpg' ? 'peace' : '';
+  function asset(path) {
+    if (window.offlineAsset) return window.offlineAsset(path);
+    if (path.startsWith('assets/posters/')) return path.replace(/\.jpg$/,'.webp');
+    return path===media.stage ? path+'?v=2' : path;
+  }
   // Only for plain display strings. User-written messages are assigned with textContent.
   const escape = s => String(s ?? '').replace(/[&<>"']/g, c =>
     ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[c]);
@@ -144,7 +150,8 @@ const Site = (() => {
       const img = new Image();
       img.src = it.image ? it.image.src : asset(it.src);
       img.alt = it.image?.alt || it.title;
-      if (it.image?.dataset.frame) img.dataset.frame = it.image.dataset.frame;
+      const frame=it.frame || it.image?.dataset.frame;
+      if (frame) img.dataset.frame=frame;
       img.draggable = false;
       box.replaceChildren(img);
       // Keep the full-size WebP visible while the online gallery fetches the original.
@@ -277,5 +284,5 @@ const Site = (() => {
     setTheme(mode);
     storage.save('theme',mode);
   };
-  return { $, $$, pad, beijingDate, icon, reduced, media, months, category, asset, escape, storage, toast, modal, swipe, slice, gallery, requestSync };
+  return { $, $$, pad, beijingDate, icon, reduced, media, months, category, asset, posterFrame, escape, storage, toast, modal, swipe, slice, gallery, requestSync };
 })();

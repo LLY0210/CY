@@ -556,9 +556,10 @@
   markFilter($('#stage-filter'),'stage');
 
   const wall=$('#posters');
-  const pictures=posters.map(it=>({src:it.img,title:it.title,note:[it.date,it.sub,it.note].filter(Boolean).join('　·　')}));
-  wall.innerHTML=posters.map(it=>'<button class="poster">'+
-    '<span class="poster-photo"><img loading="lazy" decoding="async" src="'+asset(it.img)+'" alt="'+esc(it.title)+'官宣海报">'+
+  const pictures=posters.map(it=>({src:it.img,original:it.img+'?v=2',frame:Site.posterFrame(it.img),
+    title:it.title,note:[it.date,it.sub,it.note].filter(Boolean).join('　·　')}));
+  wall.innerHTML=posters.map((it,i)=>'<button class="poster">'+
+    '<span class="poster-photo"><img data-frame="'+pictures[i].frame+'" loading="lazy" decoding="async" src="'+asset(it.img)+'" alt="'+esc(it.title)+'官宣海报">'+
     '<span class="over-icon">'+icon('expand')+'</span></span>'+
     '<span class="poster-label"><time>'+it.date+'</time><strong>'+esc(it.title)+'</strong><span>'+esc(it.sub)+'</span></span></button>').join('');
   const cards=$$('.poster',wall);

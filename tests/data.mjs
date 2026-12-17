@@ -17,6 +17,9 @@ const hashes = JSON.parse(read('data/assets.json'));
 const photos = Object.values(media);
 const paths = [...photos, ...months.map(m => m.image), ...items.flatMap(it => it.img || it.gifs || [])];
 assert.equal(new Set(paths).size, 41);
+const posters=items.filter(it=>it.sec==='endorse');
+paths.push(...posters.map(it=>it.img.replace(/\.jpg$/,'.webp')));
+assert.equal(new Set(posters.map(it=>hashes[it.img])).size,15);
 assert.deepEqual(paths.sort(), Object.keys(hashes).sort());
 for (const path of paths) {
   assert.match(path, /^assets\/[a-z]+\/[a-z0-9-]+\.(?:jpg|webp|mp3)$/);
@@ -27,10 +30,10 @@ for (const path of paths) {
     assert.equal(bytes.readUInt16BE(bytes.length-2), 0xffd9);
   } else if (path.endsWith('.webp')) {
     assert.equal(bytes.toString('ascii', 8, 12), 'WEBP');
-    assert.equal(bytes.toString('latin1').split('ANMF').length-1, 36);
+    assert.equal(bytes.toString('latin1').split('ANMF').length-1, path.startsWith('assets/posters/') ? 0 : 36);
   } else assert.equal(bytes.toString('ascii', 0, 3), 'ID3');
 }
-console.log('Assets: 31 photos/sheets, 9 animated WebPs (36 frames each), 1 MP3. All 41 hashes match.');
+console.log('Assets: 31 photos/sheets, 9 animated WebPs (36 frames each), 1 MP3. 15 poster previews. All 56 hashes match.');
 
 const counts = {works:34, endorse:15, award:11, variety:11, stage:10, gala:7, quote:3, concert:3, bio:1};
 assert.equal(items.length, 95);
@@ -72,7 +75,7 @@ if (existsSync('template')) {
   const seed = get('SEED'), dates = get('DATA'), boxes = get('RECTS'), images = get('IMGS');
   for (const [i,it] of seed.entries()) {
     for (const [k,v] of Object.entries(it)) {
-      if (k === 'img' && v) checkEmbedded(v, items[i].img);
+      if (k === 'img' && v) assert.equal(items[i].img,'assets/posters/'+it.date.replaceAll('.','-')+'.jpg');
       else if (k === 'gifs') v.forEach((g,j) => checkEmbedded(g,items[i].gifs[j]));
       else if (v !== '') assert.deepEqual(items[i][k],v);
     }

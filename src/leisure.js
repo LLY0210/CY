@@ -134,6 +134,7 @@ const Leisure=(()=>{
     const [path,title]=photos[photo];
     const frame=$('#album-photo');
     frame.style.backgroundImage='url("'+asset(path)+'")';
+    frame.dataset.frame=Site.posterFrame(path);
     frame.setAttribute('aria-label',title);
     $('.photo-tools span').textContent=title+'　'+(photo+1)+' / '+photos.length;
     tapUntil=performance.now()+360;

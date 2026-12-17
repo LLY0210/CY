@@ -171,13 +171,25 @@ export async function runDesktop(page) {
   console.log('All 34 works, 21 television and concert listings, 10 stage videos and photos checked.');
   await decode('.poster img');
   await count('.poster',15);
+  assert(await get('.poster img').evaluateAll(imgs=>imgs.every(el=>el.naturalHeight>=1080)));
+  const offline=await page.evaluate(()=>!!window.offlineAsset);
+  const checkPoster=async height=>page.waitForFunction(expected=>{
+    const img=document.querySelector('#viewer img');
+    return img?.complete && img.naturalHeight===expected;
+  },offline ? Math.min(height,2048) : height);
   await click('#poster-next');
   await page.waitForFunction(()=>document.querySelector('#posters').scrollLeft>100);
   await click('#poster-prev');
   await get('.poster').first().click();
   await text('#viewer','和平精英');
+  await checkPoster(3840);
+  await click('#viewer .magnify');
+  const peace=await get('#viewer img').boundingBox();
+  assert(Math.abs(peace.height/peace.width-3750/2160)<.002);
+  await click('#viewer .magnify');
   await click('#viewer .next');
   await text('#viewer','东阿阿胶');
+  await checkPoster(8000);
   await escape();
 
   await click('#nav [href="#calendar"]');

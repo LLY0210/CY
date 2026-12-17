@@ -19,6 +19,11 @@ const html=readFileSync(single);
 console.log('Standalone SHA-256 '+createHash('sha256').update(html).digest('hex'));
 assert(html.equals(readFileSync(file)));
 const manifest=JSON.parse(readFileSync('data/assets.json','utf8'));
+for (const path of Object.keys(manifest)) {
+  if (!path.startsWith('assets/posters/') || !path.endsWith('.webp')) continue;
+  manifest[path.replace(/\.webp$/,'.jpg')]=manifest[path];
+  delete manifest[path];
+}
 const honors='assets/photos/honors.jpg';
 manifest[honors]=createHash('sha256').update(readFileSync(honors)).digest('hex');
 const cover='assets/photos/forest-hd.webp';

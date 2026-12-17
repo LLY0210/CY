@@ -120,6 +120,7 @@
 #tiles canvas { width:86% }
 #deal { padding:0 16px; height:calc(5.3 * var(--unit)); min-height:36px; margin-top:5%; background:#fff5e6; border:2px solid #724861; border-radius:13px; font-size:.93em }
 #pocket #deal { background:#fff6f8; border-color:#ac4363 }
+#album-photo[data-frame="peace"] { background-size:auto 102.4%; background-position:top }
 #album-photo { margin-top:5%; aspect-ratio:1.1; background:#531f30 center / contain no-repeat; border:2px solid #853048; border-radius:10px; touch-action:pan-y }
 .photo-tools { display:flex; align-items:center; justify-content:space-between; gap:4px; margin:4% 0 0; height:calc(5.6 * var(--unit)); min-height:36px }
 .photo-tools button { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:50%; color:#fff; background:#af3159 }

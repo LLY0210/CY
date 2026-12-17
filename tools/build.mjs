@@ -37,7 +37,10 @@ for(const name of ['table','crown','pig']){
 for (const path of Object.keys(manifest)) {
   const bytes=readFileSync(path);
   assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest[path],path);
-  payload[path]=[types[extname(path)],bytes.toString('base64')];
+  // The standalone album and viewer share the larger WebP previews under the archive keys.
+  if (path.startsWith('assets/posters/') && path.endsWith('.jpg')) continue;
+  const key=path.startsWith('assets/posters/') ? path.replace(/\.webp$/,'.jpg') : path;
+  payload[key]=[types[extname(path)],bytes.toString('base64')];
 }
 
 function unpack(data,properties) {

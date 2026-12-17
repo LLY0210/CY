@@ -421,6 +421,11 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .poster { display:flex; flex-direction:column; text-align:left; flex:none; scroll-snap-align:start; min-width:0 }
 .poster-photo { display:block; height:clamp(320px,31.5vw,515px); position:relative; background:var(--line); transition:transform .35s var(--ease); min-width:175px }
 .poster-photo img { height:100%; width:auto; max-width:none }
+/* Frame the December poster above the handle while retaining both title lines. */
+.poster-photo img[data-frame="peace"], .view-content>img[data-frame="peace"] {
+  aspect-ratio:2160/3750; object-fit:cover; object-position:top;
+  box-shadow:0 6px #16141e;
+}
 .poster-label { display:flex; flex-direction:column; width:0; min-width:100%; margin-top:20px; gap:5px }
 .poster-label time { font-size:14px; letter-spacing:.06em }
 .poster-label strong { font:550 22px/1.6 var(--serif) }
