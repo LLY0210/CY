@@ -36,7 +36,7 @@ export async function inspect(browser, file, profile, check) {
     // Chromium cancels the previous local byte range when seeking or
     // closing a video, including the living-room TV. Room and story checks also verify decoding and playback.
     if(req.resourceType()==='media'&&req.failure()?.errorText==='net::ERR_ABORTED'&&
-       req.headers().range&&(/^file:.*\/assets\/(?:story|stage)\/[^/]+\.mp4$/.test(req.url())||
+       req.headers().range&&(/^file:.*\/assets\/(?:story|stage|awards)\/[^/]+\.mp4$/.test(req.url())||
        (file!=='index.html'&&req.url().startsWith('blob:null/'))))return;
     errors.push('failed: '+req.url().slice(0,120)+' '+req.failure()?.errorText);
   });
@@ -75,7 +75,13 @@ export function helpers(page) {
     assert(await images.count(),selector+' images missing');
     const decoded=await images.evaluateAll(nodes=>Promise.all(nodes.map(async img=>{
       img.loading='eager';
-      await img.decode();
+      // The gallery may swap a preview for the original during decode.
+      const source=img.src;
+      try { await img.decode(); }
+      catch(error){
+        if(img.src===source) throw error;
+        await img.decode();
+      }
       return img.naturalWidth>0 && img.naturalHeight>0;
     })));
     assert(decoded.every(Boolean),selector+' image decode');

@@ -27,16 +27,22 @@
     honors.innerHTML=entries.map(it=>{
       const [event,prize]=it.title.replace(/（提名）$/,'').split(' · ');
       const [year,month,day]=it.date.split('.');
+      const clip=portraitRecords.indexOf(it);
+      const replay=clip<0?'':'<button class="award-replay" data-replay="'+clip+'" aria-haspopup="dialog" aria-label="播放'+
+        esc(year+'年'+prize)+'领奖视频">'+icon('play')+'领奖视频</button>';
       const date=day?month+' / '+day:Number(month)+' 月';
       return '<li tabindex="-1" data-award="'+it.at+'">'+
         '<time datetime="'+it.date.replaceAll('.','-')+'">'+year+'<small>'+date+'</small></time>'+
         '<span class="honor-mark">'+icon('star')+'</span>'+
         '<div><h3>'+esc(prize||event)+(isNomination(it)?'<span>提名</span>':'')+'</h3>'+
-        (prize?'<p>'+esc(event)+(it.sub?' <span>'+esc(it.sub)+'</span>':'')+'</p>':'')+'</div></li>';
+        (prize?'<p>'+esc(event)+(it.sub?' <span>'+esc(it.sub)+'</span>':'')+'</p>':'')+replay+'</div></li>';
     }).join('');
   }
   drawFilters(awardFilter,[['all','全部 '+awards.length],['win','获奖 '+(awards.length-nominations)],['nomination','提名 '+nominations]],renderAwards);
-  renderAwards('all');
+  honors.addEventListener('click',e=>{
+    const button=e.target.closest('[data-replay]');
+    if(button) playAward(Number(button.dataset.replay));
+  });
   function revealAward(it){
     $('#award-archive').open=true;
     renderAwards('all');
@@ -50,34 +56,44 @@
   // and keeps the original faces and trophies at the same scale on selection.
   const portraits=[
     {
-      date:'2026.10.31',picture:'assets/photos/award-2026-weibo.webp',width:600,video:'',
+      date:'2026.10.31',picture:'assets/photos/award-2026-weibo.webp',width:600,video:'assets/awards/2026-weibo.mp4',duration:'0:37',
       path:'M153 620 Q165 554 199 512 Q164 513 131 505 Q111 500 118 469 L120 445 124 436 Q135 336 141 298 Q147 262 180 255 Q183 242 194 244 C197 225 220 222 221 208 C219 186 203 155 214 126 L233 70 Q238 50 252 43 C282 11 316 10 345 22 Q363 30 371 66 Q386 84 368 117 L369 126 Q384 145 380 171 Q377 184 387 219 Q388 238 373 255 L379 255 Q383 246 388 259 Q414 263 427 289 Q432 296 428 323 L434 323 C437 295 472 296 479 322 L537 322 549 377 424 377 418 437 421 442 419 451 422 468 417 479 Q420 493 409 513 L408 519 401 527 388 550 377 558 401 620Z '+
         'M184 372 L173 438 Q179 440 176 456 L202 456Z M375 412 Q350 446 350 508 L357 501 360 479 367 453 366 448 372 432 375 432Z '+
         'M469 377 L475 377 505 620 499 620Z'
     },
     {
-      date:'2026.10.24',picture:'assets/photos/award-2026-wenrong.webp',width:600,video:'',
+      date:'2026.10.24',picture:'assets/photos/award-2026-wenrong.webp',width:600,video:'assets/awards/2026-wenrong.mp4',duration:'0:45',
       path:'M117 620 L118 612 126 609 126 599 122 590 Q112 545 125 514 Q99 500 104 470 Q97 450 106 431 C114 408 115 366 119 344 L116 344 12 620 7 620 113 333 109 321 114 313 122 309 127 252 Q129 241 145 231 C141 189 187 179 186 219 L201 215 228 198 Q231 192 228 186 C186 185 202 178 198 152 C196 136 185 129 191 114 L199 98 196 92 199 91 Q197 82 201 75 C203 40 242 13 274 17 C305 9 343 33 351 62 Q358 86 348 110 L350 122 346 130 Q352 135 347 141 Q356 152 344 162 L342 177 339 182 335 183 334 190 325 187 314 194 306 195 300 190 309 205 323 187 Q349 196 424 247 L396 288 436 249 Q448 283 478 313 L518 361 561 402 Q505 445 484 451 L489 475 C486 517 419 571 361 554 L369 620Z '+
         'M155 380 Q145 418 151 445 L170 442 Q167 413 155 380Z M347 560 Q340 570 350 620 L352 620Z'
     },
     {
-      date:'2025.11',picture:'assets/photos/award-2025-weibo.webp',width:500,video:'',
+      date:'2025.11',picture:'assets/photos/award-2025-weibo.webp',width:500,video:'assets/awards/2025-weibo.mp4',duration:'0:21',
       path:'M130 620 L134 600 140 597 139 587 154 558 Q113 541 99 522 L89 519 92 494 99 484 100 387 103 300 Q106 271 147 266 L151 263 160 263 Q196 244 189 220 C188 200 147 188 173 148 L172 137 C185 105 180 45 235 26 Q243 25 248 20 C286 -1 341 54 359 111 Q369 147 365 187 Q364 211 387 224 Q402 235 400 258 C403 286 443 313 414 349 L425 427 Q432 429 438 426 Q432 432 425 433 L427 467 432 472 431 480 438 485 442 511 435 510 Q428 542 396 531 L335 510 350 524 354 534 362 537 369 562 375 594 382 620Z '+
         'M149 391 Q139 450 142 501 L178 525 Q173 461 157 415 L157 394Z M344 429 L341 472 384 481 377 432 Q375 453 373 457 Q370 446 371 437 Q358 450 344 429Z M184 176 Q190 193 197 197 L194 170Z'
     },
     {
-      date:'2019.01.12',picture:'assets/photos/award-2019-guduo.webp',width:500,video:'',
+      date:'2019.01.12',picture:'assets/photos/award-2019-guduo.webp',width:500,video:'assets/awards/2019-guduo.mp4',duration:'0:14',
       path:'M101 620 Q112 562 127 525 Q83 529 71 508 Q64 500 77 468 C99 404 94 377 102 338 L75 322 117 267 117 249 C118 229 152 223 171 240 Q184 242 191 251 Q224 243 219 193 C204 185 191 148 194 123 Q185 100 196 69 Q212 20 255 17 C303 19 338 51 334 98 L331 117 Q342 125 327 141 Q328 155 319 157 L323 164 314 164 Q327 178 316 202 Q322 178 305 174 L301 182 287 183 Q283 236 300 242 L318 253 Q343 230 357 244 L360 250 Q374 255 380 286 C398 319 397 365 407 405 C418 458 441 517 414 526 Q384 533 335 537 L353 620Z '+
         'M138 414 Q122 453 115 482 L138 488 140 472 150 458Z M353 391 L307 473 315 498 Q350 492 375 477Z'
     },
     {
-      date:'2016.08.18',picture:'assets/photos/award-2016-guduo.webp',width:500,video:'',
+      date:'2016.08.18',picture:'assets/photos/award-2016-guduo.webp',width:500,video:'assets/awards/2016-guduo.mp4',duration:'1:06',
       path:'M87 620 Q113 540 127 485 L111 486 Q91 484 106 426 L108 418 72 395 103 322 104 305 C85 291 83 272 100 269 L119 261 Q125 259 129 270 L157 253 177 249 183 208 183 195 C165 176 182 155 196 155 L192 140 191 97 185 76 Q183 56 205 39 L203 37 217 33 216 29 225 30 Q238 15 251 20 Q301 17 326 58 L331 78 334 99 329 127 313 148 307 157 312 174 303 169 288 186 Q289 222 309 232 L359 259 Q378 271 379 306 C387 375 401 455 398 481 Q398 509 362 497 L302 484 307 508 330 620Z '+
         'M222 196 L222 222 216 226 222 229 224 196Z M334 356 Q314 385 307 440 L348 445 Q342 373 334 356Z'
     }
   ];
   const portraitStrip=$('#award-portraits');
   const portraitRecords=portraits.map(p=>awards.find(it=>it.date===p.date));
+  renderAwards('all');
+  function playAward(index){
+    const it=portraitRecords[index];
+    const [event,prize]=it.title.split(' · ');
+    selectAward(index);
+    centerAward();
+    openDetail('<p class="eyebrow">'+icon('star')+esc(event)+'</p><h2 id="detail-title">'+esc(prize)+
+      '</h2><div class="highlight"></div>','award-player');
+    playHighlight(portraits[index].video,prize+' · 领奖视频');
+  }
   function selectAward(index){
     const it=portraitRecords[index];
     awardButtons.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
@@ -85,8 +101,10 @@
   }
   const awardButtons=portraits.map((portrait,i)=>{
     const it=portraitRecords[i];
-    const [event,prize]=it.title.split(' · ');
+    const prize=it.title.split(' · ')[1];
     const button=document.createElement('button');
+    button.setAttribute('aria-haspopup','dialog');
+    button.setAttribute('aria-label',it.date.slice(0,4)+'年 '+prize+'，播放领奖视频');
     button.type='button';
     button.setAttribute('aria-pressed','false');
     button.setAttribute('aria-controls','selected-award');
@@ -99,20 +117,15 @@
       '<defs><clipPath id="'+mask+'"><path clip-rule="evenodd" d="'+portrait.path+'"/></clipPath></defs>'+
       '<g transform="translate('+inset+' 0)"><image width="'+portrait.width+'" height="620" '+
       'href="'+asset(portrait.picture)+'" clip-path="url(#'+mask+')"/></g></svg>';
-    button.onclick=()=>{
-      selectAward(i);
-      centerAward();
-      if(!portrait.video)return;
-      openDetail('<p class="eyebrow">'+icon('star')+esc(event)+'</p><h2 id="detail-title">'+esc(prize)+
-        '</h2><div class="highlight"></div>','award-player');
-      playHighlight(portrait.video,prize+' · 领奖视频');
-    };
+    figure.insertAdjacentHTML('beforeend','<span class="award-duration" aria-hidden="true">'+icon('play')+portrait.duration+'</span>');
+    button.onclick=()=>playAward(i);
     button.onkeydown=e=>{
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
       e.preventDefault();
-      const next=awardButtons[(i+(e.key==='ArrowRight'?1:-1)+portraits.length)%portraits.length];
-      next.focus({preventScroll:true});
-      next.click();
+      const next=(i+(e.key==='ArrowRight'?1:-1)+portraits.length)%portraits.length;
+      awardButtons[next].focus({preventScroll:true});
+      selectAward(next);
+      centerAward();
     };
     portraitStrip.append(button);
     return button;
@@ -303,13 +316,19 @@
     const video=document.createElement('video');
     video.controls=video.playsInline=true;
     video.setAttribute('aria-label',title);
+    video.onwaiting=()=>box.classList.add('buffering');
+    video.onplaying=()=>box.classList.remove('buffering');
     video.onplay=()=>{
       if(video.isConnected && !bgm.paused){resumeAfterFilm=true;bgm.pause();}
     };
     video.onerror=()=>{
       if(!video.isConnected)return;
       stopHighlight();
-      box.textContent='片段暂时无法播放';
+      box.classList.remove('buffering');
+      const retry=document.createElement('button');
+      retry.textContent='视频加载失败，点击重试';
+      retry.onclick=()=>playHighlight(path,title);
+      box.replaceChildren(retry);
     };
     video.src=asset(path);
     box.replaceChildren(video);

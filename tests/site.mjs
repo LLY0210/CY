@@ -142,17 +142,41 @@ export async function runDesktop(page) {
     img.src=src;
     return img.decode();
   })),sources);
+  const awardVideo='.award-player video';
+  const playingAward=()=>page.waitForFunction(()=>{
+    const v=document.querySelector('.award-player video');
+    return v && !v.paused && v.currentTime>0 && v.readyState>=2;
+  });
+  await get('#award-portraits button').first().press('ArrowRight');
+  await text('#selected-award','文荣奖');
+  await count('dialog[open]',0);
+  await click('.dock');
+  await page.waitForFunction(()=>!document.querySelector('#audio').paused);
   for(const [i,name] of ['年度闪耀演员','荣曜青年剧集女演员','年度魅力演员','年度网络实力演员','最佳女配角'].entries()){
     const portrait=get('#award-portraits button').nth(i);
     await portrait.click();
     await text('#award-portraits [aria-pressed=true]',name);
-    await count('dialog[open]',0);
+    await text('#detail-title',name);
+    await playingAward();
+    const [duration,controls,inline,muted]=await get(awardVideo).evaluate(v=>[v.duration,v.controls,v.playsInline,v.muted]);
+    assert(Math.abs(duration-[37.31,45.21,21.34,14.58,66.32][i])<.12);
+    assert(controls && inline && !muted);
+    assert(await get('#audio').evaluate(audio=>audio.paused));
+    await escape();
+    await page.waitForFunction(()=>!document.querySelector('.award-player video')&&!document.querySelector('#audio').paused);
   }
+  await click('.dock');
   await text('#selected-award','金骨朵奖');
   await text('#selected-award','《无心法师》');
   await click('#award-archive summary');
   await count('.honors li',11);
   await text('.honors','荣曜青年剧集女演员');
+  await count('.award-replay',5);
+  await click('.honors [data-replay="4"]');
+  await playingAward();
+  await text('#detail-title','最佳女配角');
+  await click('.award-player .close');
+  await get(awardVideo).waitFor({state:'detached'});
   const dates=await get('.honors time').evaluateAll(nodes=>nodes.map(el=>el.dateTime));
   assert.deepEqual(dates,[...dates].sort().reverse());
   await click('#award-filter [data-group=win]');
@@ -356,6 +380,9 @@ export async function runMobile(page) {
   await text('#award-portraits [aria-pressed=true]','年度闪耀演员');
   await get('#award-portraits button').nth(1).tap();
   await text('#selected-award','文荣奖');
+  await page.waitForFunction(()=>document.querySelector('.award-player video')?.currentTime>0);
+  await get('.award-player .close').tap();
+  await get('.award-player video').waitFor({state:'detached'});
   await click('#award-archive summary');
   await count('.honors li',11);
   await click('#award-filter [data-group=nomination]');

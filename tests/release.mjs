@@ -34,10 +34,11 @@ for(const name of readdirSync('assets/roles').filter(name=>name.endsWith('.webp'
 }
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
-for(const dir of ['assets/story','assets/room','assets/stage']){
+for(const dir of ['assets/story','assets/room','assets/stage','assets/awards']){
   for(const name of readdirSync(dir).filter(name=>/\.(mp4|m4a)$/.test(name))){
     const path=dir+'/'+name;
-    const source=dir==='assets/stage'||name==='ai-ni.mp4'?'assets/offline/'+name:path;
+    const source=dir==='assets/awards'?'assets/offline/award-'+name:
+      dir==='assets/stage'||name==='ai-ni.mp4'?'assets/offline/'+name:path;
     manifest[path]=createHash('sha256').update(readFileSync(source)).digest('hex');
   }
 }
