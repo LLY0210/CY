@@ -104,7 +104,7 @@
     const prize=it.title.split(' · ')[1];
     const button=document.createElement('button');
     button.setAttribute('aria-haspopup','dialog');
-    button.setAttribute('aria-label',it.date.slice(0,4)+'年 '+prize+'，播放领奖视频');
+    button.setAttribute('aria-description','播放领奖视频，时长 '+portrait.duration);
     button.type='button';
     button.setAttribute('aria-pressed','false');
     button.setAttribute('aria-controls','selected-award');
