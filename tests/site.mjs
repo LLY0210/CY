@@ -114,14 +114,22 @@ export async function runDesktop(page) {
   await page.waitForSelector('#nav [href="#awards"][aria-current]');
   await count('#awards-button, dialog[open]',0);
   await count('#award-portraits button',5);
-  await text('#selected-award','文荣奖');
-  for(const [i,name] of ['网络剧单项奖最佳女演员','年度网络实力演员','荣曜青年剧集女演员','年度魅力演员','年度时尚潜力艺人'].entries()){
+  await text('#selected-award','2026 微博视界大会');
+  const sources=await get('.award-figure image').evaluateAll(nodes=>nodes.map(el=>el.href.baseVal));
+  assert.equal(new Set(sources).size,5);
+  await page.evaluate(urls=>Promise.all(urls.map(src=>{
+    const img=new Image();
+    img.src=src;
+    return img.decode();
+  })),sources);
+  for(const [i,name] of ['年度闪耀演员','荣曜青年剧集女演员','年度魅力演员','年度网络实力演员','最佳女配角'].entries()){
     const portrait=get('#award-portraits button').nth(i);
     await portrait.click();
     await text('#award-portraits [aria-pressed=true]',name);
     await count('dialog[open]',0);
   }
-  await text('#selected-award','新浪时尚风格大赏');
+  await text('#selected-award','金骨朵奖');
+  await text('#selected-award','《无心法师》');
   await click('#award-archive summary');
   await count('.honors li',11);
   await text('.honors','荣曜青年剧集女演员');
@@ -325,9 +333,9 @@ export async function runMobile(page) {
   await get('#nav').waitFor();
   await click('#nav [href="#awards"]');
   await page.waitForURL('**#awards');
-  await text('#award-portraits [aria-pressed=true]','荣曜青年剧集女演员');
-  await get('#award-portraits button').nth(3).tap();
-  await text('#selected-award','微博视界大会');
+  await text('#award-portraits [aria-pressed=true]','年度闪耀演员');
+  await get('#award-portraits button').nth(1).tap();
+  await text('#selected-award','文荣奖');
   await click('#award-archive summary');
   await count('.honors li',11);
   await click('#award-filter [data-group=nomination]');

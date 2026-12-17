@@ -46,28 +46,34 @@
     row.scrollIntoView({block:'center'});
   }
 
-  // Pixel coordinates on the original 764 × 1080 poster. Each view shares the same unaltered photograph.
-  // A standalone image in picture replaces the clipping path. video enables playback on selection.
+  // Each outline follows a supplied event photo. The shared frame aligns the eyes
+  // and keeps the original faces and trophies at the same scale on selection.
   const portraits=[
     {
-      date:'2016.10.26',picture:'',video:'',view:'476 34 134 156',
-      path:'M485 190 Q488 164 492 142 C495 127 515 130 523 116 Q525 113 525 103 L519 98 516 99 519 94 515 89 Q507 82 510 61 C511 43 530 38 546 40 Q563 43 565 61 L562 76 562 91 Q575 95 566 106 L567 126 576 129 Q579 133 578 150 L579 155 587 138 Q588 126 603 137 L599 147 591 172 Q595 179 590 188 L590 190 Z M563 111 L564 119 565 120 565 111Z'
+      date:'2026.10.31',picture:'assets/photos/award-2026-weibo.webp',width:600,video:'',
+      path:'M153 620 Q165 554 199 512 Q164 513 131 505 Q111 500 118 469 L120 445 124 436 Q135 336 141 298 Q147 262 180 255 Q183 242 194 244 C197 225 220 222 221 208 C219 186 203 155 214 126 L233 70 Q238 50 252 43 C282 11 316 10 345 22 Q363 30 371 66 Q386 84 368 117 L369 126 Q384 145 380 171 Q377 184 387 219 Q388 238 373 255 L379 255 Q383 246 388 259 Q414 263 427 289 Q432 296 428 323 L434 323 C437 295 472 296 479 322 L537 322 549 377 424 377 418 437 421 442 419 451 422 468 417 479 Q420 493 409 513 L408 519 401 527 388 550 377 558 401 620Z '+
+        'M184 372 L173 438 Q179 440 176 456 L202 456Z M375 412 Q350 446 350 508 L357 501 360 479 367 453 366 448 372 432 375 432Z '+
+        'M469 377 L475 377 505 620 499 620Z'
     },
     {
-      date:'2019.01.12',picture:'',video:'',view:'137 100 160 211',
-      path:'M164 311 L165 304 Q151 302 158 281 L159 276 158 274 163 252 Q155 245 161 234 L152 228 Q159 218 166 204 C174 188 186 191 197 196 L206 192 207 176 Q193 175 194 171 L189 158 189 144 C184 123 195 104 212 104 Q247 102 246 141 Q257 150 248 162 Q240 160 231 166 Q231 184 241 194 Q257 183 267 206 C275 218 273 245 280 274 Q286 304 273 306 L249 311Z M254 258 L236 289 241 298 262 288Z'
+      date:'2026.10.24',picture:'assets/photos/award-2026-wenrong.webp',width:600,video:'',
+      path:'M117 620 L118 612 126 609 126 599 122 590 Q112 545 125 514 Q99 500 104 470 Q97 450 106 431 C114 408 115 366 119 344 L116 344 12 620 7 620 113 333 109 321 114 313 122 309 127 252 Q129 241 145 231 C141 189 187 179 186 219 L201 215 228 198 Q231 192 228 186 C186 185 202 178 198 152 C196 136 185 129 191 114 L199 98 196 92 199 91 Q197 82 201 75 C203 40 242 13 274 17 C305 9 343 33 351 62 Q358 86 348 110 L350 122 346 130 Q352 135 347 141 Q356 152 344 162 L342 177 339 182 335 183 334 190 325 187 314 194 306 195 300 190 309 205 323 187 Q349 196 424 247 L396 288 436 249 Q448 283 478 313 L518 361 561 402 Q505 445 484 451 L489 475 C486 517 419 571 361 554 L369 620Z '+
+        'M155 380 Q145 418 151 445 L170 442 Q167 413 155 380Z M347 560 Q340 570 350 620 L352 620Z'
     },
     {
-      date:'2026.10.24',picture:'',video:'',view:'157 160 575 570',
-      path:'M205 730 Q170 684 204 653 L215 581 196 552 220 489 240 441 Q229 403 259 388 Q283 380 289 417 L331 400 Q345 390 340 376 Q298 376 305 358 L304 339 302 321 Q285 304 303 273 L306 250 Q306 214 338 193 Q380 162 443 180 Q501 197 482 293 L481 317 Q492 343 466 381 L578 444 589 454 742 638 675 687 647 694 652 730Z'
+      date:'2025.11',picture:'assets/photos/award-2025-weibo.webp',width:500,video:'',
+      path:'M130 620 L134 600 140 597 139 587 154 558 Q113 541 99 522 L89 519 92 494 99 484 100 387 103 300 Q106 271 147 266 L151 263 160 263 Q196 244 189 220 C188 200 147 188 173 148 L172 137 C185 105 180 45 235 26 Q243 25 248 20 C286 -1 341 54 359 111 Q369 147 365 187 Q364 211 387 224 Q402 235 400 258 C403 286 443 313 414 349 L425 427 Q432 429 438 426 Q432 432 425 433 L427 467 432 472 431 480 438 485 442 511 435 510 Q428 542 396 531 L335 510 350 524 354 534 362 537 369 562 375 594 382 620Z '+
+        'M149 391 Q139 450 142 501 L178 525 Q173 461 157 415 L157 394Z M344 429 L341 472 384 481 377 432 Q375 453 373 457 Q370 446 371 437 Q358 450 344 429Z M184 176 Q190 193 197 197 L194 170Z'
     },
     {
-      date:'2025.11',picture:'',video:'',view:'493 212 202 252',
-      path:'M511 343 L519 321 536 319 Q537 302 557 294 L552 280 C549 252 549 218 593 218 C631 219 633 266 636 292 Q637 302 648 306 Q637 302 631 303 Q639 309 650 313 L642 313 Q655 322 659 355 L677 420 669 430 644 425 658 460 575 460 559 435 552 425 549 384 542 347 542 341Z'
+      date:'2019.01.12',picture:'assets/photos/award-2019-guduo.webp',width:500,video:'',
+      path:'M101 620 Q112 562 127 525 Q83 529 71 508 Q64 500 77 468 C99 404 94 377 102 338 L75 322 117 267 117 249 C118 229 152 223 171 240 Q184 242 191 251 Q224 243 219 193 C204 185 191 148 194 123 Q185 100 196 69 Q212 20 255 17 C303 19 338 51 334 98 L331 117 Q342 125 327 141 Q328 155 319 157 L323 164 314 164 Q327 178 316 202 Q322 178 305 174 L301 182 287 183 Q283 236 300 242 L318 253 Q343 230 357 244 L360 250 Q374 255 380 286 C398 319 397 365 407 405 C418 458 441 517 414 526 Q384 533 335 537 L353 620Z '+
+        'M138 414 Q122 453 115 482 L138 488 140 472 150 458Z M353 391 L307 473 315 498 Q350 492 375 477Z'
     },
     {
-      date:'2019.12.10',picture:'',video:'',view:'38 323 221 289',
-      path:'M93 606 L105 581 Q58 582 64 556 L68 541 76 472 Q77 454 104 445 Q117 427 112 407 Q111 390 121 375 Q118 349 137 337 Q162 316 186 343 Q200 356 191 381 C202 397 198 422 189 448 Q212 453 214 466 C214 488 207 511 196 528 Q185 546 182 572 L178 606Z M98 504 L93 553 107 553Z'
+      date:'2016.08.18',picture:'assets/photos/award-2016-guduo.webp',width:500,video:'',
+      path:'M87 620 Q113 540 127 485 L111 486 Q91 484 106 426 L108 418 72 395 103 322 104 305 C85 291 83 272 100 269 L119 261 Q125 259 129 270 L157 253 177 249 183 208 183 195 C165 176 182 155 196 155 L192 140 191 97 185 76 Q183 56 205 39 L203 37 217 33 216 29 225 30 Q238 15 251 20 Q301 17 326 58 L331 78 334 99 329 127 313 148 307 157 312 174 303 169 288 186 Q289 222 309 232 L359 259 Q378 271 379 306 C387 375 401 455 398 481 Q398 509 362 497 L302 484 307 508 330 620Z '+
+        'M222 196 L222 222 216 226 222 229 224 196Z M334 356 Q314 385 307 440 L348 445 Q342 373 334 356Z'
     }
   ];
   const portraitStrip=$('#award-portraits');
@@ -87,18 +93,12 @@
     button.innerHTML='<span class="award-figure"></span><span class="award-caption"><time>'+it.date.slice(0,4)+
       '</time><b>'+esc(prize)+'</b></span>';
     const figure=$('.award-figure',button);
-    if(portrait.picture){
-      const image=new Image();
-      image.src=asset(portrait.picture);
-      image.alt='';
-      image.draggable=false;
-      figure.append(image);
-    }else{
-      const mask='honor-mask-'+i;
-      figure.innerHTML='<svg viewBox="'+portrait.view+'" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+
-        '<defs><clipPath id="'+mask+'"><path clip-rule="evenodd" d="'+portrait.path+'"/></clipPath></defs>'+
-        '<image width="764" height="1080" href="'+asset('assets/photos/honors.jpg')+'" clip-path="url(#'+mask+')"/></svg>';
-    }
+    const mask='honor-mask-'+i;
+    const inset=(600-portrait.width)/2;
+    figure.innerHTML='<svg viewBox="0 0 600 620" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+
+      '<defs><clipPath id="'+mask+'"><path clip-rule="evenodd" d="'+portrait.path+'"/></clipPath></defs>'+
+      '<g transform="translate('+inset+' 0)"><image width="'+portrait.width+'" height="620" '+
+      'href="'+asset(portrait.picture)+'" clip-path="url(#'+mask+')"/></g></svg>';
     button.onclick=()=>{
       selectAward(i);
       centerAward();
@@ -117,7 +117,7 @@
     portraitStrip.append(button);
     return button;
   });
-  selectAward(portraits.findIndex(p=>p.date==='2026.10.24'));
+  selectAward(0);
   function centerAward(){
     const active=$('[aria-pressed=true]',portraitStrip);
     portraitStrip.scrollLeft=active.offsetLeft+(active.offsetWidth-portraitStrip.clientWidth)/2;

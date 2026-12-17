@@ -24,8 +24,10 @@ for (const path of Object.keys(manifest)) {
   manifest[path.replace(/\.webp$/,'.jpg')]=manifest[path];
   delete manifest[path];
 }
-const honors='assets/photos/honors.jpg';
-manifest[honors]=createHash('sha256').update(readFileSync(honors)).digest('hex');
+for(const name of readdirSync('assets/photos').filter(name=>/^award-.*\.webp$/.test(name))){
+  const path='assets/photos/'+name;
+  manifest[path]=createHash('sha256').update(readFileSync(path)).digest('hex');
+}
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
 for(const dir of ['assets/story','assets/room','assets/stage']){

@@ -1,6 +1,6 @@
 // Produce one movable, offline file. Binary data stays out of the application
 // scripts and appears once per asset, including the 16k-wide stage panorama.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -11,8 +11,10 @@ const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(pat
 const refs = new Map(), payload = {};
 const manifest = JSON.parse(text('data/assets.json'));
 payload['assets/room/xiaohu.m4a']=['audio/mp4',readFileSync('assets/room/xiaohu.m4a','base64')];
-const honors='assets/photos/honors.jpg';
-payload[honors]=['image/jpeg',readFileSync(honors,'base64')];
+for(const name of readdirSync('assets/photos').filter(name=>/^award-.*\.webp$/.test(name))){
+  const path='assets/photos/'+name;
+  payload[path]=['image/webp',readFileSync(path,'base64')];
+}
 // The standalone gallery shares the cover's full-resolution WebP.
 const cover='assets/photos/forest-hd.webp';
 payload[cover]=['image/webp',readFileSync(cover,'base64')];
