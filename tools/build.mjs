@@ -1,10 +1,11 @@
 // Produce one movable, offline file. Binary data stays out of the application
 // scripts and appears once per asset, including the 16k-wide stage panorama.
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
+const hdAwards=process.argv.includes('--hd-awards');
 const text = path => readFileSync(path,'utf8').replaceAll('\r\n','\n');
 const types = {'.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
@@ -42,7 +43,8 @@ for(const name of ['ai-ni','snow','heart','ten-seconds']){
   payload[path]=pack(source);
 }
 for(const name of readdirSync('assets/awards').filter(name=>name.endsWith('.mp4'))){
-  payload['assets/awards/'+name]=pack('assets/offline/award-'+name);
+  const path='assets/awards/'+name;
+  payload[path]=pack(hdAwards ? path : 'assets/offline/award-'+name);
 }
 // Keep all ten performances playable offline within the single-file size limit.
 for(let i=1;i<=10;i++){
@@ -136,6 +138,7 @@ const attribution='<!--\n'+text('assets/type/OFL.txt').replaceAll('--','‐‐')
 output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].map((src,i)=>
   i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));
 assert(output.includes('window.offlineAsset = path =>') && output.includes('window.QIZAI = {'));
-const path=join('104光年.html');
+if(hdAwards) mkdirSync('output',{recursive:true});
+const path=hdAwards ? join('output','104光年·领奖高清版.html') : '104光年.html';
 writeFileSync(path,output);
 console.log('Built '+path+' with '+Object.keys(payload).length+' embedded resources, '+Buffer.byteLength(output)+' bytes.');

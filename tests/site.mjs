@@ -134,6 +134,7 @@ export async function runDesktop(page) {
   await page.waitForSelector('#nav [href="#awards"][aria-current]');
   await count('#awards-button, dialog[open]',0);
   await count('#award-portraits button',5);
+  await count('.award-duration',0);
   await text('#selected-award','2026 微博视界大会');
   const sources=await get('.award-figure image').evaluateAll(nodes=>nodes.map(el=>el.href.baseVal));
   assert.equal(new Set(sources).size,5);
@@ -143,6 +144,8 @@ export async function runDesktop(page) {
     return img.decode();
   })),sources);
   const awardVideo='.award-player video';
+  const offline=await page.evaluate(()=>!!window.offlineAsset);
+  const sizes=[[1920,1080],[1280,720],[1920,1080],[1920,1080],[640,360]];
   const playingAward=()=>page.waitForFunction(()=>{
     const v=document.querySelector('.award-player video');
     return v && !v.paused && v.currentTime>0 && v.readyState>=2;
@@ -161,6 +164,9 @@ export async function runDesktop(page) {
     const [duration,controls,inline,muted]=await get(awardVideo).evaluate(v=>[v.duration,v.controls,v.playsInline,v.muted]);
     assert(Math.abs(duration-[37.31,45.21,21.34,14.58,66.32][i])<.12);
     assert(controls && inline && !muted);
+    const [w,h,width]=await get(awardVideo).evaluate(v=>[v.videoWidth,v.videoHeight,v.clientWidth]);
+    assert.deepEqual([w,h],offline && w===384 ? [384,216] : sizes[i]);
+    assert(width<=w,'Avoid upscaling award videos in the dialog');
     assert(await get('#audio').evaluate(audio=>audio.paused));
     await escape();
     await page.waitForFunction(()=>!document.querySelector('.award-player video')&&!document.querySelector('#audio').paused);
@@ -224,7 +230,6 @@ export async function runDesktop(page) {
   await decode('.poster img');
   await count('.poster',15);
   assert(await get('.poster img').evaluateAll(imgs=>imgs.every(el=>el.naturalHeight>=1080)));
-  const offline=await page.evaluate(()=>!!window.offlineAsset);
   const checkPoster=async height=>page.waitForFunction(expected=>{
     const img=document.querySelector('#viewer img');
     return img?.complete && img.naturalHeight===expected;

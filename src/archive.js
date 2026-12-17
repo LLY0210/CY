@@ -117,7 +117,6 @@
       '<defs><clipPath id="'+mask+'"><path clip-rule="evenodd" d="'+portrait.path+'"/></clipPath></defs>'+
       '<g transform="translate('+inset+' 0)"><image width="'+portrait.width+'" height="620" '+
       'href="'+asset(portrait.picture)+'" clip-path="url(#'+mask+')"/></g></svg>';
-    figure.insertAdjacentHTML('beforeend','<span class="award-duration" aria-hidden="true">'+icon('play')+portrait.duration+'</span>');
     button.onclick=()=>playAward(i);
     button.onkeydown=e=>{
       if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
@@ -330,7 +329,15 @@
       retry.onclick=()=>playHighlight(path,title);
       box.replaceChildren(retry);
     };
-    video.src=asset(path);
+    if(detail.classList.contains('award-player')){
+      // Avoid stretching archival footage beyond its encoded size in the dialog.
+      video.onloadedmetadata=()=>{
+        if(video.isConnected) detail.style.setProperty('--clip-width',video.videoWidth+'px');
+      };
+      detail.style.removeProperty('--clip-width');
+    }
+    const onlineAward=path.startsWith('assets/awards/') && /^https?:$/.test(location.protocol);
+    video.src=onlineAward ? path+'?v=2' : asset(path);
     box.replaceChildren(video);
     video.play().catch(error=>{
       if(error.name==='NotAllowedError'&&video.isConnected){

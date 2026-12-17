@@ -281,13 +281,15 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
   position:absolute; bottom:0; width:100%; height:94%; max-width:none;
   mask-image:linear-gradient(black 81%,#000b 92%,transparent 100%);
 }
-.award-duration {
-  position:absolute; right:6%; bottom:6%; display:flex; align-items:center; gap:4px;
-  padding:5px 10px 5px 7px; color:#fff9eb; background:#102621da; border:1px solid #fff9eb80;
-  border-radius:20px; font:500 13px/1.1 var(--sans); font-variant-numeric:tabular-nums;
+.award-hint {
+  display:flex; align-items:center; justify-content:center; gap:14px;
+  color:var(--subtle); font:14px/1.6 var(--serif); letter-spacing:.1em;
 }
-.award-duration .icon,.award-replay .icon { width:14px; height:14px }
-#award-portraits button:is(:hover,:focus-visible) .award-duration { background:#795823 }
+.award-hint::before,.award-hint::after {
+  content:""; width:38px; height:1px; background:linear-gradient(90deg,transparent,var(--laurel));
+}
+.award-hint::after { transform:scaleX(-1) }
+.award-replay .icon { width:14px; height:14px }
 .award-replay { display:inline-flex; align-items:center; gap:4px; padding:6px 0; margin-top:3px; font-size:14px; color:var(--gold) }
 .award-replay:hover { text-decoration:underline; text-underline-offset:4px }
 .award-caption { display:grid; justify-items:center; gap:8px; width:100% }
@@ -312,7 +314,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 #award-archive summary:hover { background:var(--tint) }
 #award-archive summary .icon { width:17px }
 #award-archive[open] summary .icon { transform:rotate(180deg) }
-.detail.award-player { width:min(950px,94vw); max-height:94svh; padding:clamp(20px,3vw,32px) 0 0 }
+.detail.award-player { width:min(var(--clip-width,950px),950px,94vw); max-height:94svh; padding:clamp(20px,3vw,32px) 0 0 }
 .award-player :is(.eyebrow,h2) { margin-inline:clamp(16px,3vw,32px); padding-right:32px }
 .award-player .eyebrow { letter-spacing:.08em; line-height:1.55 }
 .award-player h2 { font-size:clamp(20px,2.1vw,30px); margin-top:6px }
@@ -321,7 +323,7 @@ h2 { font:520 clamp(38px,3.6vw,66px)/1.24 var(--serif); letter-spacing:.075em }
 .highlight>button { display:block; width:100%; min-height:130px; color:#fff }
 .highlight.buffering::after { content:'视频加载中…'; position:absolute; inset:44% 0 auto; text-align:center; pointer-events:none; color:white; text-shadow:0 1px 5px #000 }
 @media (max-height:480px) and (orientation:landscape) {
-  .detail.award-player { padding-top:0; width:min(94vw,160svh) }
+  .detail.award-player { padding-top:0; width:min(var(--clip-width,950px),94vw,160svh) }
   .award-player :is(.eyebrow,h2) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
   .award-player .highlight { margin:0 }
   .award-player .highlight video { max-height:92svh }
