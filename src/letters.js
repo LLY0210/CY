@@ -11,7 +11,8 @@
     return data.filter(it=>it && typeof it.id==='string' && ['text','author','date'].every(k=>typeof it[k]==='string'));
   }
   const textNode=(tag, value)=>{
-    const el=document.createElement(tag);el.textContent=value;return el;
+    // Letters are the visitor's own words: the language switch never touches them.
+    const el=document.createElement(tag);el.textContent=value;el.translate=false;return el;
   };
   function render() {
     const saved=readAll();
@@ -59,7 +60,7 @@
       '<div class="letter-actions"><button class="edit">编辑</button><button class="download">保存文本</button><button class="remove">删除</button></div>'+
       '<div class="confirm-remove" hidden><p>从这台设备删除这封信？删除后无法恢复。</p>'+
       '<button class="keep">保留</button><button class="remove-now">确认删除</button></div>';
-    $('.letter-copy',reader).textContent=it.text;
+    $('.letter-copy',reader).textContent=it.text;$('.letter-copy',reader).translate=false;
     $('.letter-signature',reader).append(textNode('strong',it.author),textNode('time',it.date));
     const confirm=$('.confirm-remove',reader);
     $('.edit',reader).onclick=()=>{reader.close();compose(it);};

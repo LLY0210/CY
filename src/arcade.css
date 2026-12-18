@@ -60,7 +60,6 @@
 #arcade #game-start {
   background:#ae3458; box-shadow:inset 0 3px #ec849e,inset 0 -4px #812143,0 3px #43261c;
 }
-#memory-round { width:min(100%,50dvh); margin:auto }
 @media (max-width:420px) {
   #arcade { padding:15px 14px 18px }
   #game-list button { gap:9px; font-size:17px; padding:10px 7px }
@@ -91,7 +90,6 @@
   #game-cover strong { font-size:16px; padding-top:4px }
   #game-cover p { font-size:12px; padding:0 5px 4px }
   #game-start { height:32px; margin-top:8px }
-  #memory-round { width:min(100%,max(155px,calc(100dvh - 154px))) }
 }
 @media (max-height:430px) and (min-aspect-ratio:3/2) {
   #arcade:has(#game-list:not([hidden])) { width:min(94vw,670px) }

@@ -1,0 +1,36 @@
+{
+ "strings": {
+  "拿破仑": "Napoleon",
+  "这里藏着一段回忆。回到门口点「我是房主」，在情景模式里找回它吧。": "A memory is hidden here. Go back to the door and choose “I live here” to find it in story mode.",
+  "大眠": "The Big Sleep",
+  "词不达意": "Inarticulate",
+  "爱你.mp3": "爱你.mp3",
+  "从头再玩一遍": "Play from the start",
+  "两幕的进度都会清空，从黑色沙发上醒来，重新开始。谜题也会重新出现。\n你的昵称、形象和写过的信都会留着。": "Progress in both acts will be cleared, and you'll wake up on the black sofa again. The puzzles come back too.\nYour nickname, face and letters stay.",
+  "从头开始": "Start over",
+  "先不了": "Not now",
+  "《九……》": "“Mystic…”",
+  "「《九……》」，后面看不清了。": "“Mystic…” — the rest is too faded to read.",
+  "一月": "January",
+  "十一月": "November",
+  "十二月": "December",
+  "川味家常菜": "Sichuan home cooking",
+  "春节甜汤": "Spring Festival sweet soups",
+  "春日花果茶": "Spring fruit & flower teas",
+  "请客大菜": "Dishes for guests",
+  "土豆泥与汤圆": "Mashed potato & tangyuan",
+  "白兔玩偶": "White rabbit plush",
+  "2015 年在网络剧《无心法师》里演岳绮罗被观众记住，凭这个角色拿到第一届金骨朵网络影视盛典最佳女配角；《无心法师2》里又反串了小丁猫。之后的作品有《致青春》《穿盔甲的少女》《少女大人》《玫瑰的故事》《颜心记》等。2026 年参加《乘风2026》，在《九门》里饰演霍仙姑。": "Audiences first took notice of her in 2015 as Yue Qiluo in the web series Wu Xin: The Monster Killer, a role that won her Best Supporting Actress at the 1st Golden Bud Network Film and TV Awards; in Wu Xin: The Monster Killer 2 she also played the boy Xiao Dingmao. Her later work includes So Young, The Girl in Armor, Miss Truth, The Tale of Rose and Yan Xin Ji. In 2026 she joined Ride the Wind 2026 and played Huo Xiangu in The Nine Gates.",
+  "陈瑶工作室生日微博里转述": "Chen Yao Studio's birthday Weibo post",
+  "《是姐姐呀》": "It's the Sisters",
+  "《娜就聊姐姐》": "Na Talks with the Sisters",
+  "和平精英「超体对抗」海报": "Game for Peace “Superhuman Showdown” poster"
+ },
+ "patterns": [
+  ["^(\\d{1,2}月\\d{1,2}日)，(.+)$", "$1: $2"],
+  ["^点击耳机播放(《.+》)$", "Tap the headphones to play $1"],
+  ["^点击耳机暂停(《.+》)$", "Tap the headphones to pause $1"]
+ ],
+ "titles": {},
+ "notes": "Overrides chosen by the integrator after comparing the other parts."
+}

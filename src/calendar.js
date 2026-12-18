@@ -2,6 +2,7 @@
 (() => {
   const { $, $$, asset, escape:esc, months, pad, gallery, reduced } = Site;
   const weekday = '日一二三四五六';
+  const weekdaysEn = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   const monthNames = '一 二 三 四 五 六 七 八 九 十 十一 十二'.split(' ');
   const categories = {p:'课程排练',v:'录制拍戏',b:'拍摄商务',t:'出行',e:'演出活动',g:'品牌官宣',n:'综艺节目',j:'剧集播出'};
   const platforms = {w:'微博',r:'小红书',d:'抖音'};
@@ -40,7 +41,8 @@
       if (!token) return '';
       const totals={};
       for (const [,key,n] of token.matchAll(/([wrd])(\d*)/g)) totals[key]=(totals[key]||0)+(Number(n)||1);
-      const posts=Object.entries(totals).map(([k,n])=>'<span>'+platforms[k]+' <b>'+n+'</b> 条</span>').join('');
+      const unit=n=>window.I18N?.lang==='en'?(n===1?'post':'posts'):'条';
+      const posts=Object.entries(totals).map(([k,n])=>'<span>'+platforms[k]+' <b>'+n+'</b> '+unit(n)+'</span>').join('');
       return '<div class="account"><strong>'+accounts[i]+'</strong><div>'+posts+'</div></div>';
     }).join('');
     return lists || '<p class="quiet">'+(month===12?'12 月的平台动态还未收录。':'当天暂无更新记录。')+'</p>';
@@ -56,7 +58,12 @@
     }
     $('#date-label').innerHTML=pad(month)+'<i> / </i>'+pad(day)+(d[6]?'<span aria-label="特别日">✦</span>':'');
     const lunar=(d[1]===0?'农历':'')+d[0];
-    $('#date-meta').textContent=(isToday?'今天 · ':'')+'星期'+weekday[new Date(2026,month-1,day).getDay()]+'　'+lunar;
+    const wd=new Date(2026,month-1,day).getDay();
+    if(window.I18N?.lang==='en'){
+      // English: weekday, then the lunar date or the festival in words (cells show the short form).
+      const name=I18N.t(d[0]), lunarDay=name.match(/^L(\d+)$/);
+      $('#date-meta').textContent=(isToday?'Today · ':'')+weekdaysEn[wd]+' · '+(lunarDay?'lunar day '+lunarDay[1]:name);
+    } else $('#date-meta').textContent=(isToday?'今天 · ':'')+'星期'+weekday[wd]+'　'+lunar;
     $('#prev-day').disabled=month===1 && day===1;
     $('#next-day').disabled=month===12 && day===31;
     $('#events').innerHTML=d[2].length ? d[2].map(([cat,event])=>
@@ -83,7 +90,9 @@
     const date=new Date(2026,month-1,day+delta);
     if(date.getFullYear()===2026) go(date.getMonth()+1,date.getDate());
   }
-  $('#month-nav').innerHTML=monthNames.map((name,i)=>'<button data-month="'+(i+1)+'">'+name+'月</button>').join('');
+  // 二月 is also a lunar month name in the day cells, so English month buttons are written here.
+  const monthsEn='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+  $('#month-nav').innerHTML=monthNames.map((name,i)=>'<button data-month="'+(i+1)+'">'+(window.I18N?.lang==='en'?monthsEn[i]:name+'月')+'</button>').join('');
   $('#month-nav').onclick=e=>{
     const button=e.target.closest('button');
     if (!button) return;

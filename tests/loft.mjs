@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import {launch,inspect,shots} from './browser.mjs';
+import {existsSync} from 'node:fs';
+
+const preview='output/104光年·3D小屋.html';
+async function loft(page,standalone){
+  const get=selector=>page.locator(selector);
+  const click=selector=>get(selector).click();
+  const settle=()=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))));
+  const shot=async label=>{
+    await settle();
+    await page.evaluate(async()=>{
+      const art=getComputedStyle(document.querySelector('#loft-board')).backgroundImage;
+      const image=new Image();
+      image.src=art.slice(5,-2);
+      await image.decode();
+    });
+    await page.screenshot({path:shots+'/loft-'+label+'.png'});
+  };
+  if(!standalone){
+    await page.evaluate(()=>location.hash='room');
+    await click('#toggle-loft');
+  }
+  await get('#lounge[data-loft] #loft-scene').waitFor();
+  await shot('living');
+  assert.equal(await get('#apartment').isVisible(),false);
+  assert.equal(await get('#home-tv').isVisible(),false);
+  await page.mouse.move(1110,222);
+  await get('#loft-tip').waitFor();
+  assert.equal(await get('#loft-tip').innerText(),'拨动吉他');
+  await page.mouse.click(1110,222);
+  assert.match(await get('#room-note').innerText(),/♪/);
+  await page.mouse.click(308,458);
+  await page.waitForURL('**#sofa');
+  await click('#stand-up');
+  await get('#lounge[data-loft]').waitFor();
+  await page.mouse.move(1250,180);
+  await get('#loft-tip').waitFor();
+  assert.equal(await get('#loft-tip').innerText(),'影视作品');
+  await page.mouse.click(1250,180);
+  await page.waitForURL('**#works');
+  await click('#room-return');
+  await get('#lounge[data-loft] #loft-scene').waitFor();
+  await click('#loft-top');
+  await shot('roof');
+  await page.mouse.move(1180,166);
+  assert.equal(await get('#loft-tip').innerText(),'拨动吉他');
+  assert.equal(await get('#loft-top').innerText(),'斜看');
+  await page.mouse.click(700,530);
+  await page.waitForURL('**#letters');
+  await click('#room-return');
+  await click('#loft-reset');
+  await click('[data-space="bedroom"]');
+  await page.waitForURL('**#bedroom');
+  await shot('bedroom');
+  await click('#loft-top');
+  await shot('bedroom-roof');
+  await click('#loft-reset');
+  await click('#room-guide');
+  await get('#guide-daily button').filter({hasText:'在床上'}).click();
+  await get('#bed-scene.rolling').waitFor();
+  await get('#lounge[data-loft]').waitFor();
+  await click('[data-space="dining"]');
+  await page.waitForURL('**#dining');
+  await shot('dining');
+  await click('#loft-top');
+  await shot('dining-roof');
+  await click('#loft-reset');
+  await click('#room-guide');
+  await get('#guide-daily button').filter({hasText:'拿块拿破仑'}).click();
+  assert.match(await get('#room-note').innerText(),/拿好/);
+  await click('#interact');
+  await page.waitForURL('**#meal');
+  await click('#stand-up');
+  await get('#lounge[data-loft]').waitFor();
+  await click('[data-space="room"]');
+  await get('#room-note:empty').waitFor({state:'attached'});
+  await page.mouse.move(820,465);
+  await page.mouse.down();
+  await page.mouse.move(756,371,{steps:5});
+  await page.mouse.up();
+  await settle();
+  assert.match(page.url(),/#room$/);
+  await click('#loft-reset');
+  await page.setViewportSize({width:393,height:754});
+  await shot('mobile');
+  await get('#loft-in').tap();
+  await get('#loft-in').tap();
+  await shot('zoom');
+  await get('#loft-top').tap();
+  await shot('mobile-roof');
+  await page.touchscreen.tap(188,343);
+  await page.waitForURL('**#letters');
+  await get('#room-return').tap();
+  await get('#toggle-loft').tap();
+  await get('#home-tv').waitFor();
+  assert.equal(await get('#loft').isVisible(),false);
+}
+
+const browser=await launch();
+try{
+  await inspect(browser,'index.html',{name:'loft-phone',width:393,height:852,mobile:true,deviceScaleFactor:2,room:true},async page=>{
+    await page.evaluate(()=>location.hash='room');
+    await page.tap('#toggle-loft');
+    const board=page.locator('#loft-board');
+    await board.waitFor();
+    const cdp=await page.context().newCDPSession(page);
+    const touch=(type,x)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:x?[{x,y:380}]:[]});
+    await touch('touchStart',348);
+    for(let i=1;i<=8;i++)await touch('touchMove',348-i*42);
+    await touch('touchEnd');
+    await page.waitForTimeout(150);
+    const r=await board.boundingBox();
+    assert.ok(r.x< -340);
+    await page.touchscreen.tap(r.x+r.width*1212/1536,r.y+r.height*233/1024);
+    await page.waitForFunction(()=>document.querySelector('#room-note').textContent.includes('♪'));
+    await page.tap('#loft-top');
+    await page.waitForFunction(()=>document.querySelector('#loft-board').clientWidth<=393);
+    const map=await board.boundingBox();
+    await page.touchscreen.tap(map.x+map.width*.225,map.y+map.height*.54);
+    await page.waitForURL('**#sofa');
+    await page.tap('#stand-up');
+    await page.waitForSelector('#loft[data-roof]');
+    await page.setViewportSize({width:852,height:393});
+    await page.tap('#loft-top');
+    await page.waitForSelector('#loft:not([data-roof])');
+  });
+  await inspect(browser,'index.html',{name:'loft-walk',width:1440,height:900,room:true,reducedMotion:'no-preference'},async page=>{
+    await page.evaluate(()=>location.hash='room');
+    await page.click('#toggle-loft');
+    const avatar=page.locator('#loft-avatar');
+    await avatar.waitFor();
+    await page.mouse.click(868,353);
+    await page.waitForFunction(()=>parseFloat(document.querySelector('#loft-avatar').style.top)<42);
+    await page.click('#loft-top');
+    await page.waitForFunction(()=>parseFloat(document.querySelector('#loft-avatar').style.top)<36);
+    const before=await avatar.boundingBox();
+    await page.mouse.click(230,693);
+    await page.waitForFunction(()=>parseFloat(document.querySelector('#loft-avatar').style.left)<18);
+    const after=await avatar.boundingBox();
+    assert.ok(after.x<before.x-450 && after.y>before.y+300);
+  });
+  const files=['index.html','104光年.html'];
+  if(existsSync(preview))files.push(preview);
+  for(const file of files)
+    await inspect(browser,file,{name:'loft',width:1440,height:900,room:true,hasTouch:true},page=>loft(page,file===preview));
+}finally{await browser.close();}

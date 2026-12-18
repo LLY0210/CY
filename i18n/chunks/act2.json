@@ -1,0 +1,1842 @@
+[
+ {
+  "zh": "书架抽屉",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "空白的书",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书脊上的字回来了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "琴凳",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "放不出声的唱片",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "唱片又能放了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "雪花屏",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视又有画面了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "相框里的陌生人",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "相框里的照片拼回来了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "不见了的一天",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "10 月 31 日回来了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架顶层",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "最高的那扇门",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "玻璃门打开了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕 · 灯亮着",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "「104光年」",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我在那边，也有一间小小的屋子。墙上贴满了她的海报。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "来客",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回忆里的我",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回忆里的七仔",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "继续  ›",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "她是哪一年，被大家记住的？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白兔那里有她的介绍，看看第一部网络剧。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "填入 2015",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "每张票根上都印着是哪一场。按比赛的先后放。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "初舞台最先，然后是一公到五公，最后是总决赛。同一场里，帮唱和双人排在后面。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我帮你排好吧。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "直接排好",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历上记着每天的行程。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先看看录像带背面的日期。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我帮你补全吧。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "直接补全",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先拼四个角。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "亮的那块在正中间。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我帮你拼好吧。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "直接拼好",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "少了哪一天？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白兔那里写着她的生日。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "填入 31",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历背面说，生日那天的数字。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "月份加日期。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "填入 1031",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "问问白兔",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回客厅",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "好像不对。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回到谜题",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白兔的小提示",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "白兔",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "过一会儿再来问，白兔会说得更多。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "· 密码锁",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "密码锁",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "位数字",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "位加一",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "位减一",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "开锁",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第一章 2014–2017",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二章 2018–2021",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第三章 2022–2024",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第四章 2025–2026",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "影视集",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "每一页都夹着一张剧照。点开一部，看看那一页。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "塑封新书",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这几本还裹着塑封，摸上去是凉的。等这些戏播了，我再陪你一页一页看。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "合上影视集",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第一件 · 书架：空白的书",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架上一整排书，书脊上一个字都没有。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "怎么全是白的？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "抽屉上有锁。锁边夹着一张书签。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看书签",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书签",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书签上写着：「她第一次被大家记住的那一年。」",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这字……是我的笔迹？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看来这屋子，是在用你记得的事出题。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "输入密码",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "四位数字。书签上写着：「她第一次被大家记住的那一年。」",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "咔哒。抽屉里躺着一本《影视集》。书页上的字，一行一行浮了出来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《无心法师》，岳绮罗……字回来了！",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书脊上的字一本接一本亮起来，雪花退了下去。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "刚才它们全是白的。就好像……有人把她演过的这些，都按了倒退。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "那我们帮她按回去。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "翻开影视集",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书页一张张翻过去，每一页都夹着一张剧照。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "霍锦年、岳绮罗、白晓荷……还有好多，是相册里没有的她。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这本比相册厚多了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "相册是我收的。这本，是她自己一部一部演出来的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架边上还有一摞新书，裹着塑封。摸上去是凉的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这几本好像是从还没到的日子里漏过来的。等这些戏播了，我再陪你一页一页看。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书脊上的字都回来了。《影视集》可以随时从书架上翻看。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "初舞台",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一公",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "二公",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "三公团秀",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "三公帮唱",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "四公",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "五公团秀",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "五公双人",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "总决赛",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "总决赛双人",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二件 · 钢琴：放不出声的唱片",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "票根",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "每张票根上印着是哪一场，还有那一场唱的歌。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "按顺序放回唱片",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回到唱片盒",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《瑶光七遇·生日奇旅》见面会",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "唱片盒",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "唱针落下，就是那一场舞台。盒子底下还压着三张票根。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "乘风 2026 · 十首舞台",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "盖上琴凳",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "掀开琴凳，里面是一盒黑胶唱片和一沓票根。唱片放上唱机，只有沙沙声。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "唱片是好的，可就是没有声音。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "顺序乱了吧？盒子里还夹着票根。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看票根",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二件 · 钢琴 · 唱片盒",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先点一张唱片，再点它该放的格子。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先从下面挑一张唱片。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "号格子，已放",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "号格子，空的",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "唱片《",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "最后一张归位。唱针落下，前奏响了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我第一次听这首，是在……",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "另一张沙发上，另一个自己举着手机。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "再放一遍！这段我要录下来！",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "是在另一张沙发上。我自己的那张。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你自己的？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "嗯……我原来住的地方，好像也有一张黑色沙发。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "唱片又能放了。琴凳里的唱片盒可以随时打开。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "打开唱片盒",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《乘风……》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《乘风2026》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《是姐姐呀》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《娜就聊姐姐》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《我们的宿舍》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《九……》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《我家那闺女2026》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "和平精英刺激之夜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《星河回响……》",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《星河回响演唱会》绍兴站",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "《星河回响演唱会》佛山站",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "文荣奖",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第三件 · 电视柜 · 录像带",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "录像带",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "标签上只剩「",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "」。背面写着「",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "第三件 · 电视柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "是这个。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看下一盘",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "去看挂历",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "换一盘",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历 ·",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "挂历翻到这一天，当天的记录亮了起来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回到录像带",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视柜 · 录像带",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "每一盘都贴好了标签。点一盘，放给电视看。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "晚会",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "关上电视柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第三件 · 电视柜：雪花屏",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视上只有雪花。拉开电视柜，里面一排录像带，其中三盘的标签只剩半截。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "「《九……》」，后面看不清了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "三盘录像带翻过来，背面各写着一个日期：04.02、07.30、10.17。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历上记着日子，对一对就知道了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看录像带",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "三盘录像带。挑一盘，看看背面的日期。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "，已补全为",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "，标签只剩",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "三盘都对上了！",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第一盘录像带推进去。雪花散开，画面亮了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "是她！她在笑……",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一盘接一盘。屏幕上闪过一间客厅，客厅里有一张黑色沙发。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视里的沙发，和我身后这张，一模一样。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你慢慢回过头。沙发上，还留着一个浅浅的窝。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "（小声）……原来是这样啊。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "嘘。别说出来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "嗯，不说。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "那我们动作轻一点。别把东西弄乱了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电视又有画面了。电视柜里的录像带都贴好了标签。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第四件 · 相框：相框里的陌生人",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "电子相框里是一张看不清脸的照片，碎成了九块，还在慢慢挪动。旁边的收藏夹里，还是之前看过的那几段录像：初雪、第二场雪、送给七仔的心。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这里本来不是这张。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "拼回原样",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第四件 · 相框 · 拼图",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "点两块，交换位置。拼对的那块会亮起来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "格",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "，已拼对",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "最后一块拼上。照片里，她对着蛋糕上的小蜡烛，弯着眼睛笑。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "她对着生日蛋糕笑",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "接着照片换成一张海报，又换成下一张，再下一张。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "和平精英「超体对抗」海报",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这张是夏天拍的，那张是冬天……她拍了这么多呀。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "幸好，一张都没少。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "那就让它们在这儿亮着。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "收藏夹里那几段是我的录像，跟着我的手机一起掉进来的。我拷回手机里，相框还给她。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "收藏夹空了。相框里只剩她的照片，一张一张慢慢换。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "收藏夹清空了，三段录像已经拷回你的手机。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看相框",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第五件 · 挂历：不见了的十月三十一日",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历翻到十月。30 日后面，直接就是 11 月 1 日。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "10 月 31 日",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "刚才明明还画着红心的……三十一号呢？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "三十一号呢？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "被撕掉了？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "不是撕的。是被拖走了……就像进度条一样。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你还记得那天是什么日子吗？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "记得。我怎么会不记得。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "补上那一天",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第五件 · 挂历 · 十月",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "点那一格空白，用红笔写上一个日子。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "空白的一格",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "擦掉",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "写上",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你用红笔在空白处写下「31」。纸面颤了一下，长出了一整天的格子，上面画着一颗心。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "瑶瑶，生日快乐。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门口，小呼的耳朵竖了起来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "卧室里传来小呼跳下床的声音。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "挂历背面出现一行字，也是自己的笔迹：「生日那天的数字，能打开最高的那扇门。」",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "10 月 31 日回来了。挂历背面，还多了一行字。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "翻到 10 月 31 日",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "奖杯柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "放回去",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架顶层 · 奖杯柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一座奖杯，一个奖。最后还空着三格。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "关上玻璃门",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第六件 · 书架顶层：最高的那扇门",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架最上面出现了一扇玻璃门。锁上是四个空格。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "四位数字。想想挂历背面那行字。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一〇三一。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "玻璃门开了。里面是一排奖杯，还空着好几格。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "最后放进去的那座奖杯亮着，底座上刻着「年度闪耀演员　2026.10.31」。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一〇三一……就是刚才的密码！",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "她生日那天，大家也送了她一份礼物。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看那天",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "原来那天，她是这样过的。真好。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "原来最上面这层，放的是这些年大家给她的认可。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "还空着好几格呢。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "空着好呀，留给以后。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "六处都校准了。墙上的钟，又停了一下。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "打开奖杯柜",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "卧室那边传来一阵小跑声。小呼跑到玄关，趴下了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架最上面，亮起了一扇玻璃门。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "紊乱点",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "/ 6　已校准",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "这里已经不闪了。还想再看一次吗？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "重温这段",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看看原页面",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "继续探索",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门牌上的名字，快递单上的名字，都是一小团雪花。看不清。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼还趴在门口，下巴搁在爪子上，一直盯着门。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "插曲 · 门口的小呼",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼趴在门口，下巴搁在爪子上，一直盯着门。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼，你在等谁呀？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼尾巴轻轻摇了两下，没有回头。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "鞋柜里那双旧拖鞋，不是你的尺码吧？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "不是。我们是来做客的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "摸摸小呼",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼的尾巴又摇了两下，还是没有起身。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕 · 序　不是梦",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门在身后合上。客厅的灯闪了一下。墙上的钟，往回走了十秒。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你刚刚……看到了吗？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "看到了。钟在倒着走。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "书架、钢琴、电视柜、相框和挂历上，都浮起一层细细的雪花，像信号不好的电视。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "原来刚才……不是梦啊。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "那我们现在是在哪儿？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "不知道。可这间屋子，我闭着眼都知道灯在哪儿。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你看书架，抽屉一闪一闪的。上面还夹着东西。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "去看看书架",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕 · 我想起来了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "六件家具同时亮起来。屋里的雪花一下子全散了。墙上的钟停了一下，又往回走了十秒。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "红相册",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "红相册自己翻到了最后一页。那张白白的照片慢慢显出了画面：两个人站在一起，各举着一支粉色应援棒。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这……不是我们吗？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "原来这张照片，一直在等我们来。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "另一间小屋，另一张黑色沙发。日期是",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "。手机上，舞台正放到她转身笑的那一下。",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "再一次……就再看一次。要是能一直停在这十秒就好了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "进度条被拖得太用力了。屏幕上，裂开一道细细的光。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我想起来了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我不是这里的人。我是从自己那间小屋里，掉进来的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白页的书，没声音的唱片，这些雪花……都是我把进度条拖得太用力，弄乱的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "「104光年」是我给自己那间小屋起的名字。信、应援棒、白兔，还有相框里那几段录像，都是跟着我一起掉进来的。所以我才把两间屋子记混了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我也是。我也在倒那十秒。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "所以你敲门的时候，问「这里是104光年吗」。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门上亮着这几个字。我就想，里面一定也有一个七仔。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "终章 · 灯亮着",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门外，传来密码锁按键的声音。嘀、嘀、嘀、嘀。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "……有人回来了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "雪花都修好了。这里要变回真正的家了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我们该走啦。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "收拾一下",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你把自己带来的东西一样样收好：信、红相册，还有白兔。两支应援棒，一人一支。别人的东西，一样都没碰。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你最后抱起红相册，一张纸从夹层里滑出来，飘到了地上。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "掉东西了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你捡起来。纸上的标题，是她的名字。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这张……是老师写的那张。我第一次认识她，就是读的这一页。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你一直夹在相册里？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "嗯。从那天起，一直夹着。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "读一读",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先收好",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "人物介绍",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "夹在相册里的那张纸",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "纸已经有点旧了，折痕压得很平。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "读完了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第一次读的时候，她还只是纸上的几行字。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "现在，我能一行一行，说出后面的故事了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你把纸夹回相册，抱紧了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "灯呢？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "灯留着。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "门口的地上亮起一道裂缝。你回头看了这间屋子最后一眼。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "打扰啦。谢谢你，让我们待了这么久。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "两个人走进裂缝。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "空无一人的客厅，灯亮着。小呼抬起头，朝门口跑了过去。门没有打开。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "她回来的时候，灯是亮的。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "沙发上方那幅长卷里，每一个她都还在。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "另一边",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你在自己小屋的黑色沙发上醒过来，白兔还在怀里。手机亮着：",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "红相册摊在腿上，那张纸还夹在里面。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "视频的进度条，停在她转身的前一秒。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这一次，我不往回拖了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "她转过身，笑了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "屏幕上方弹出一条新消息：「你也是七仔吗？」",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "是呀。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕　完",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "醒在104光年 · 第二幕 · 完",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "醒在104光年　完",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回到104光年",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "换到来客视角",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "客厅 · 墙上的长卷",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "墙上的长卷",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "从这一头到那一头，都是她走过的路。左右滑动，看看这些熟悉的面孔。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "沙发上方挂着一条长长的长卷，是一张张剧照拼起来的，从左到右站着好多个她。整间屋子都在闪，只有它没有。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "怎么就它没事？",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "一张一张拼得这么牢，进度条也拖不散。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先看看长卷",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白兔玩偶",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "粉色信封",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "黑色沙发",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "去餐厅",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼趴着的床",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "圆餐桌",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "✦ 第二幕 · 已完成",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "✦ 紊乱点",
+  "file": "src/rift.js",
+  "glued": true
+ },
+ {
+  "zh": "玄关",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "（闪着雪花）",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "，已校准",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "，当前线索",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "玻璃门上一层雾，什么都看不清。好像还缺了几样东西。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "白兔怀里的小卡片",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "陈瑶，10 月 31 日出生。2015 年，她在《无心法师》里饰演岳绮罗，让许多人记住了她。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你没有坐下，只是把靠垫扶正了。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "沙发上还留着一个浅浅的窝。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "你在门口停了一下，没有进去。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "小呼趴在床上，眯着眼睛看你。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "信是写给以后的我的。走的时候，要记得带上。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "桌上还整整齐齐摆着两双筷子。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "这里没有闪。先去看看还在闪的地方吧。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "醒在104光年 · 第二幕",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕 · 已完成",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "继续故事",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "先自由玩",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "重温第一幕",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "回到门口",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "选段试看",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "选段不会覆盖故事进度。想换一段，点「暂离」再选「回到门口」。",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "序",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "我想起来了",
+  "file": "src/rift.js",
+  "glued": false
+ },
+ {
+  "zh": "第二幕 · 灯亮着 ·",
+  "file": "src/rift.js",
+  "glued": true
+ }
+]

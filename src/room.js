@@ -2,16 +2,21 @@
 (() => {
   const { $, icon, storage, reduced, requestSync }=Site;
   const lounge=$('#lounge'), form=$('#visitor-form'), input=$('#visitor-name');
+  const gameOnly=document.body.hasAttribute('data-game-only');
   const player=$('#visitor'), sprite=$('canvas',player), edit=$('#edit-visitor');
   const world=$('#apartment'), viewport=$('#room-viewport'), target=$('#destination');
   const guide=$('#guide'), interact=$('#interact'), homeButton=$('#room-return');
   const saved=storage.read('visitor.v1',{});
   let avatar=Number.isInteger(saved.avatar)&&Visitor.styles[saved.avatar]?saved.avatar:0;
   input.value=typeof saved.name==='string'?saved.name.slice(0,12):'';
-  const nickname=()=>input.value.trim()||input.placeholder;
+  // The nickname is the visitor's own: the language switch leaves it as typed.
+  const nickname=()=>{const name=input.value.trim()||input.placeholder;window.I18N?.keep(name);return name;};
   const visited=new Set(Array.isArray(saved.visited)?saved.visited:[]);
   let dir='down', stride=0, blink=false, shownHint=false;
-  const draw=()=>Visitor.draw(sprite,avatar,Leisure.heldDessert?'down':dir,stride,blink);
+  const draw=()=>{
+    Visitor.draw(sprite,avatar,Leisure.heldDessert?'down':dir,stride,blink);
+    loft.request();
+  };
   const path=[];
   const keys=new Set();
   const locations={room:{x:825,y:858},dining:{x:666,y:910},bedroom:{x:1210,y:863}};
@@ -66,27 +71,76 @@
     const row=document.createElement('button');
     row.innerHTML=daily?label:icon('room-star')+item+'<span>'+label+'　›</span>';
     $(daily?'#guide-daily':'#guide-list').append(row);
-    const place={id,item,label,button,row,section,daily,x:footX,y:footY};
+    const place={id,item,label,button,row,section,daily,x:footX,y:footY,rect:[x-w/2,y-h/2,x+w/2,y+h/2]};
     button.onclick=row.onclick=()=>{
       guide.close();
       walkTo(place,place);
     };
     return place;
   }
+  // Second-act spots. They exist only while the story's second act is open.
+  const rift=[
+    ['tv','电视柜','电视柜',1385,640,230,170,1205,770],
+    ['top','书架顶层','书架顶层',564,92,300,58,880,575],
+    ['door','玄关','玄关',1440,900,150,96,1385,900],
+  ];
   const stars=chapters.map(spec=>makePlace(spec,'room',false));
-  const all=[...stars,...living.map(spec=>makePlace(spec,'room',true)),...kitchen.map(spec=>makePlace(spec,'dining',true)),...bedroom.map(spec=>makePlace(spec,'bedroom',true))];
-  let places=[];
+  const all=[...stars,...living.map(spec=>makePlace(spec,'room',true)),...kitchen.map(spec=>makePlace(spec,'dining',true)),...bedroom.map(spec=>makePlace(spec,'bedroom',true)),
+    ...rift.map(spec=>Object.assign(makePlace(spec,'room',true),{rift:true}))];
+  let places=[],riftOpen=false;
+  const shown=p=>p.section===area&&(!p.rift||riftOpen);
+  function showPlaces(){
+    places=all.filter(shown);
+    for(const p of all)p.button.hidden=p.row.hidden=!shown(p);
+  }
+  function setRift(open){
+    riftOpen=open;
+    lounge.toggleAttribute('data-rift',open);
+    if(area)showPlaces();
+  }
+  // The wide shots and the close-up have different furniture footprints.
+  // Keep the player's position in each rather than placing them inside a sofa.
+  const loftLocations={room:{x:775,y:834},bedroom:{x:780,y:798},dining:{x:590,y:787}};
+  let preferLoft=new URLSearchParams(location.search).has('loft')||document.body.hasAttribute('data-preview-loft');
+  const loft=createLoft({
+    actor:()=>({...here,sprite,crown:player.classList.contains('complete'),food:Leisure.heldDessert}),
+    tap(id,point,activate){
+      const place=places.find(p=>p.id===id);
+      if(!activate)return id==='cow'?'小蓝牛':id==='guitar'?'拨动吉他':place?.label;
+      if(!playing())return;
+      if(id==='guitar'){
+        [146.83,196,246.94,293.66,392].forEach((hz,i)=>pianoNote(hz,i*.055));
+        note('♪  ♫  ♪');return;
+      }
+      if(id==='cow'){note('哞～ 小蓝牛送你一颗爱心！ ♥');return;}
+      if(place)walkTo(place,place);
+      else if(point.x>=0&&point.x<=1536&&point.y>=0&&point.y<=1024)walkTo(point);
+    },
+    go:id=>navigate(id)
+  });
+  const foot=place=>loft.active?loft.stopPoint(place.id):place;
+  function showLoft(next){
+    loft.show(next);
+    if(loft.active)here=loftLocations[area];
+    Home.show(loft.active?'':area);
+  }
+  function changeView(next){
+    stop();note('');preferLoft=next;
+    here=locations[area];
+    showLoft(next?area:'');
+    placePlayer();follow(true);
+  }
+  $('#toggle-loft').onclick=()=>{if(playing()&&!story.active)changeView(!loft.active);};
   function selectRoom(next){
     area=next;
     // Re-enter the bedroom facing the bed, even after leaving via the far door.
     here=area==='bedroom'?{...locations.bedroom}:locations[area];
     lounge.dataset.area=area;
     const roomName={room:'客厅',dining:'餐厅',bedroom:'卧室'}[area];
-    lounge.setAttribute('aria-label','104光年 · 瑶瑶的'+roomName);
+    lounge.setAttribute('aria-label','104光年 · '+roomName);
     $('#to-bed').hidden=area!=='room';
     $('#to-bed').onclick=()=>places.find(p=>p.id==='bedroom').button.click();
-    places=all.filter(p=>p.section===area);
-    for(const p of all)p.button.hidden=p.row.hidden=p.section!==area;
+    showPlaces();
     $('#guide-title').textContent=roomName+'探索手册';
     $('#guide p').hidden=$('#guide-list').hidden=area!=='room';
     $('#room-guide span').hidden=area!=='room';
@@ -111,7 +165,7 @@
     player.classList.toggle('complete',done);
   }
   function save() {
-    storage.save('visitor.v1',{name:nickname(),avatar,visited:found().map(p=>p.id)});
+    storage.save('visitor.v1',{name:input.value.trim(),avatar,visited:found().map(p=>p.id)});
   }
   function rename(){
     $('.visitor-tag span').textContent=nickname();
@@ -136,7 +190,8 @@
   input.oninput=rename;
   $('#roll-name').onclick=()=>{
     const names=['奶糖七仔','桃子汽水','月亮邮差','薄荷团子','云朵小七','橘子星星','芝士年糕'].filter(n=>n!==nickname());
-    input.value=names[Math.floor(Math.random()*names.length)];
+    const name=names[Math.floor(Math.random()*names.length)];
+    input.value=window.I18N?I18N.t(name):name;
     rename();
   };
   function note(text) {
@@ -147,6 +202,7 @@
 
   // Free floor, excluding the sofas, coffee table, pouf and plants.
   function free(x,y){
+    if(loft.active)return loft.free(x,y);
     if(y<364||y>925||x<98||x>1430)return false;
     if(area==='bedroom')return x>348&&(y>=776||(x>468&&x<720&&y>579));
     if(area==='dining'){
@@ -192,6 +248,7 @@
     return true;
   }
   function follow(instant=false){
+    if(loft.active)return;
     const width=viewport.clientWidth;
     if(width>=world.clientWidth)return;
     const px=here.x/1536*world.clientWidth;
@@ -201,15 +258,16 @@
   }
   function placePlayer() {
     position(player,here);
-    const closest=places.reduce((a,b)=>distance(a,here)<distance(b,here)?a:b);
-    const next=distance(closest,here)<93?closest:null;
+    loft.request();
+    const closest=places.reduce((a,b)=>distance(foot(a),here)<distance(foot(b),here)?a:b);
+    const next=distance(foot(closest),here)<93?closest:null;
     if(nearby!==next) {
       nearby?.button.classList.remove('near');
       nearby=next;
       interact.hidden=!nearby||nearby.id==='recipes';
       if(nearby){
         nearby.button.classList.add('near');
-        interact.textContent=(nearby.id===Leisure.heldDessert?'去餐桌吃'+(nearby.id==='cake'?'拿破仑':'吐司'):nearby.storyLabel||nearby.label)+'　E ↵';
+        interact.replaceChildren((nearby.id===Leisure.heldDessert?'去餐桌吃'+(nearby.id==='cake'?'拿破仑':'吐司'):nearby.storyLabel||nearby.label),Object.assign(document.createElement('kbd'),{textContent:'E'}));
       }
     }
   }
@@ -222,13 +280,20 @@
     stop();
     if(place.id==='recipes'){RecipeBook.show();return;}
     if(place.id==='bed'){
+      const over=loft.active;
+      if(over){
+        here={x:1130,y:797};showLoft('');placePlayer();
+      }
       viewport.scrollLeft=world.clientWidth*1175/1536-viewport.clientWidth/2;
-      note('');Home.roll(avatar,note);return;
+      note('');Home.roll(avatar,text=>{
+        if(over){showLoft('bedroom');placePlayer();}
+        note(text);
+      });return;
     }
     if(place.id==='cake'||place.id==='toast'){
       Leisure.takeDessert(place.id);draw();
       const food=place.id==='cake'?'拿破仑':'吐司';
-      interact.textContent='去餐桌吃'+food+'　E ↵';
+      interact.replaceChildren('去餐桌吃'+food,Object.assign(document.createElement('kbd'),{textContent:'E'}));
       note((place.id==='cake'?'香草拿破仑':'蛋奶烤吐司')+'拿好啦，去餐桌坐下吃吧！');
       return;
     }
@@ -238,6 +303,8 @@
       return;
     }
     if(story.active){story.visit(place.id);return;}
+    // The trial copy has no website pages behind the stars; their memories wait in the story.
+    if(gameOnly&&!place.daily){note('这里藏着一段回忆。回到门口点「我是房主」，在情景模式里找回它吧。');return;}
     if(!place.daily){
       visited.add(place.id);
       progress();save();
@@ -246,6 +313,7 @@
   }
   function walkTo(point,place=null) {
     stop();
+    if(place)point=foot(place);
     path.push(...route(point));
     goal=place;
     if(!path.length){if(place)enter(place);return;}
@@ -374,11 +442,11 @@
       lounge.style.setProperty('--'+key,value+'px');
   }
   let knockTimer,sound;
-  function pianoNote(hz){
+  function pianoNote(hz,delay=0){
     try{
       sound??=new AudioContext();
       if(sound.state==='suspended')sound.resume().catch(()=>{});
-      const start=sound.currentTime;
+      const start=sound.currentTime+delay;
       for(const harmonic of [1,2,3]){
         const note=sound.createOscillator(),gain=sound.createGain();
         note.frequency.value=hz*harmonic;
@@ -419,10 +487,17 @@
     const owner=id==='story'||id==='story-dining'||id==='story-bedroom';
     const currentArea=id==='dining'||id==='meal'||id==='story-dining'?'dining':
       id==='bedroom'||id==='story-bedroom'?'bedroom':id==='room'||id==='sofa'||id==='story'?'room':'';
-    Home.show(currentArea);
+    if(loft.active)loft.show('');
     if(currentArea!=='dining'){Leisure.clearDessert();Leisure.setDrink('coconut');}
     const activity=id==='sofa'||id==='meal';
     const inRoom=!!currentArea;
+    // The trial copy only has the game: any website address opens the door instead.
+    if(gameOnly&&id&&!inRoom&&id!=='welcome'){history.replaceState(null,'','#welcome');display();return;}
+    // The game's songs start in the rooms and stop only on the website. The door is part of the game,
+    // and the little games and films open on top (their routes show the door view): all keep playing.
+    if(inRoom)Site.music.game(true);
+    else if(id&&id!=='welcome')Site.music.game(false);
+    if(!inRoom)Home.show('');
     if(id && !inRoom && id!=='welcome'){
       if(!lounge.open)return;
       lounge.close();
@@ -441,6 +516,7 @@
     dir='down';draw();
     if(inRoom){
       selectRoom(currentArea);
+      showLoft(preferLoft&&!owner&&!activity?area:'');
       nearby?.button.classList.remove('near');nearby=null;interact.hidden=true;
       placePlayer();follow(true);
       if(owner){
@@ -448,7 +524,7 @@
         story.begin(area);
       }else if(activity)Leisure.open(id,avatar);
       else if(area==='room' && found().length===stars.length)note('六颗星集齐啦！戴上你的星光花环吧。');
-      else if(!shownHint && area==='room' && viewport.clientWidth<world.clientWidth){
+      else if(!loft.active && !shownHint && area==='room' && viewport.clientWidth<world.clientWidth){
         shownHint=true;
         note('向左找沙发，向右去餐厅和卧室');
       }
@@ -490,9 +566,10 @@
   $('#stand-up').onclick=standUp;
   lounge.addEventListener('cancel',e=>{
     e.preventDefault();
-    if(story.active)story.pause();
+    if(loft.active)changeView(false);
+    else if(story.active)story.pause();
     else if(lounge.dataset.activity)standUp();
-    else navigate(area!=='room'&&lounge.dataset.view==='play'?'room':'home');
+    else navigate(area!=='room'&&lounge.dataset.view==='play'?'room':gameOnly?'welcome':'home');
   });
   window.addEventListener('hashchange',display);
   const resize=new ResizeObserver(()=>{
@@ -507,7 +584,7 @@
     setTimeout(()=>{blink=false;draw();},130);
   },3400);
   const story=createStory({
-    navigate,stop,nickname,knockSound,pianoNote,places:all,avatar:()=>avatar,
+    navigate,stop,nickname,knockSound,pianoNote,places:all,avatar:()=>avatar,setRift,
     walk(id){
       const place=places.find(p=>p.id===id);
       if(place)walkTo(place,place);
@@ -520,6 +597,7 @@
   homeButton.hidden=false;
   paintLogo($('#room-logo'));
   rename();choose(avatar);progress();
+  if(preferLoft&&!location.hash)history.replaceState(null,'','#room');
   display();
 
   // Hand-lettered 104光年, in the same grid as the visitor.

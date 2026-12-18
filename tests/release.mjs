@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, readdirSync, copyFileSync } from 'node:fs';
+import { readFileSync, mkdirSync, readdirSync, copyFileSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import './data.mjs';
 import '../tools/build.mjs';
@@ -8,6 +8,7 @@ import { inspect,launch,helpers,shots } from './browser.mjs';
 import { fullYear,beijingBoundary } from './calendar.mjs';
 import { checkRoom } from './room.mjs';
 import { checkStory } from './story.mjs';
+import { checkRift } from './rift.mjs';
 
 const file='104光年.html';
 const directory=shots+'/standalone-104';
@@ -34,11 +35,14 @@ for(const name of readdirSync('assets/roles').filter(name=>name.endsWith('.webp'
 }
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
+// The single file stays under GitHub's 100 MB a file: no game songs (assets/audio), and smaller copies
+// from assets/offline for the stage strip and some story clips.
+manifest['assets/photos/stage.jpg']=createHash('sha256').update(readFileSync('assets/offline/stage.jpg')).digest('hex');
 for(const dir of ['assets/story','assets/room','assets/stage','assets/awards']){
   for(const name of readdirSync(dir).filter(name=>/\.(mp4|m4a)$/.test(name))){
     const path=dir+'/'+name;
     const source=dir==='assets/awards'?'assets/offline/award-'+name:
-      dir==='assets/stage'||name==='ai-ni.mp4'?'assets/offline/'+name:path;
+      dir==='assets/stage'||(dir==='assets/story'&&existsSync('assets/offline/'+name))?'assets/offline/'+name:path;
     manifest[path]=createHash('sha256').update(readFileSync(source)).digest('hex');
   }
 }
@@ -165,6 +169,54 @@ async function noStorage(page) {
   await escape();
 }
 
+async function gameMusic(page) {
+  const {click,get,text}=helpers(page);
+  const mobile=page.viewportSize().width<500;
+  const press=async selector=>{const b=get(selector).first();if(mobile)await b.tap();else await b.click();};
+  const playing=()=>page.waitForFunction(()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>.05;});
+  const paused=()=>get('#audio').evaluate(a=>a.paused);
+  const label=()=>get('#room-music').getAttribute('aria-label');
+  // The door is quiet; walking in starts the game's song by itself.
+  assert(await paused());
+  await get('#visitor-name').fill('小星星');
+  await press('#start-room');
+  await page.waitForURL('**#room');
+  await playing();
+  assert.equal(await label(),'暂停《词不达意》');
+  if(await get('#dream[open]').count())await press('#dream-exit');
+  const time=()=>get('#audio').evaluate(a=>a.currentTime);
+  // The door, a little game and the rooms all keep the same song going.
+  await page.waitForFunction(()=>document.querySelector('#audio').currentTime>1.2);
+  await page.evaluate(()=>{location.hash='welcome';});
+  await page.evaluate(()=>{location.hash='games';});
+  await page.evaluate(()=>{location.hash='dining';});
+  assert(!await paused()&&await time()>1.2,'the song carries on through the door and the games');
+  // The website keeps 《爱你》 behind the earphone: leaving the game stops the song.
+  await page.evaluate(()=>{location.hash='room';});
+  await press('#leave-room');
+  await page.waitForURL('**#home');
+  const left=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('qizai.game-music.at')).time);
+  assert(left>1.2);
+  assert(await paused());
+  assert.equal(await get('.record').getAttribute('aria-label'),'播放《爱你》');
+  await click('.record');await playing();
+  assert.equal(await get('.record').getAttribute('aria-label'),'暂停《爱你》');
+  // Back in the game, its song takes over again from where it stopped, not from the top.
+  await page.evaluate(()=>{location.hash='room';});
+  await playing();
+  assert(await time()>=left-.3,'the song resumes where it was');
+  assert.equal(await label(),'暂停《词不达意》');
+  await press('#room-music');
+  assert(await paused());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qizai.game-music.v1')),'false');
+  await page.evaluate(()=>{location.hash='home';});
+  await page.evaluate(()=>{location.hash='room';});
+  await page.waitForTimeout(500);
+  assert(await paused());
+  await press('#room-music');await playing();
+  assert.equal(await page.evaluate(()=>localStorage.getItem('qizai.game-music.v1')),'true');
+  console.log('The game plays its own songs; the website keeps 《爱你》 for the earphone.');
+}
 await runSite('index.html');
 await runSite(single);
 const browser=await launch();
@@ -173,6 +225,8 @@ try {
   await checkRoom(browser,single);
   await checkStory(browser,'index.html');
   await checkStory(browser,single);
+await checkRift(browser,'index.html');
+await checkRift(browser,single,true);
   const desktop={width:1440,height:900};
   const phone={width:390,height:844,mobile:true};
   await inspect(browser,single,{name:'integrity',...desktop},validateBlobs);
@@ -180,6 +234,23 @@ try {
   await inspect(browser,single,{name:'timezone',...desktop},beijingBoundary);
   await inspect(browser,single,{name:'motion',...desktop,reducedMotion:'no-preference'},movement);
   await inspect(browser,single,{name:'no-storage',...phone},noStorage);
+  await inspect(browser,'index.html',{name:'game-music',...desktop,room:true,gameMusic:true},gameMusic);
+  await inspect(browser,'index.html',{name:'game-music',...phone,room:true,gameMusic:true},gameMusic);
+  // The single file leaves the game's songs out (GitHub's 100 MB a file): the rooms stay quiet and the
+  // music buttons keep 《爱你》.
+  await inspect(browser,single,{name:'quiet-game',...phone,room:true,gameMusic:true},async page=>{
+    const {get}=helpers(page);
+    await get('#visitor-name').fill('小星星');
+    await get('#start-room').tap();
+    await page.waitForURL('**#room');
+    if(await get('#dream[open]').count())await get('#dream-exit').tap();
+    await page.waitForTimeout(800);
+    assert(await get('#audio').evaluate(a=>a.paused));
+    assert.equal(await get('#room-music').getAttribute('aria-label'),'播放《爱你》');
+    await get('#room-music').tap();
+    await page.waitForFunction(()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>.05;});
+  });
+  assert(statSync(single).size<100*1024*1024,'GitHub refuses files over 100 MB');
   for(const [name,size,deviceScaleFactor] of [['desktop',desktop,1.25],['mobile',phone,2]]) {
     await inspect(browser,single,{name:'audit-'+name,...size,deviceScaleFactor},page=>previews(page,name));
   }

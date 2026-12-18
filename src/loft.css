@@ -1,0 +1,95 @@
+/* Free exploration only. The original close-up scenes remain in place. */
+#lounge:not([data-view=play]) #toggle-loft,
+#lounge:is([data-story],[data-activity],.telling,:has(.rolling)) #toggle-loft,
+#lounge[data-loft] :is(#room-viewport,.room-hints,#switch-room,#to-bed,#guest-recipes,.open-games) { display:none }
+#toggle-loft { padding-inline:12px;gap:5px }
+#toggle-loft[aria-pressed=true] {
+  background:#316449; color:#fff9de; box-shadow:inset 0 2px #65945f,inset 0 -3px #1f4636,0 3px #43281e;
+}
+#loft {
+  position:absolute; inset:0; overflow:hidden; user-select:none;
+  background:#67453b;
+  --art:var(--front);
+}
+#lounge[data-area=room] #loft { --front:url("../assets/room/loft-room.webp");--above:url("../assets/room/loft-room-top.webp") }
+#lounge[data-area=bedroom] #loft { --front:url("../assets/room/loft-bedroom.webp");--above:url("../assets/room/loft-bedroom-top.webp") }
+#lounge[data-area=dining] #loft { --front:url("../assets/room/loft-dining.webp");--above:url("../assets/room/loft-dining-top.webp") }
+#loft[data-roof] { --art:var(--above) }
+#loft::before {
+  content:""; position:absolute; inset:-48px; background:var(--art) center/cover;
+  filter:blur(28px) brightness(.6);
+}
+#loft-board {
+  position:absolute; inset:0 auto auto 0; background:var(--art) center/100% 100%;
+  box-shadow:0 6px 32px #38161266; pointer-events:none;
+}
+/* Repaint the edge of the tabletop over a visitor walking behind it. */
+#loft-board.behind::after {
+  content:""; position:absolute; inset:0; background:inherit;
+  clip-path:ellipse(10% 7.4% at 45.6% 44.6%);
+}
+#lounge[data-area=dining] #loft-board.behind::after { clip-path:ellipse(12% 10.6% at 49% 41.7%) }
+#loft-avatar { position:absolute; pointer-events:none; transform:translate(-50%,-100%) }
+#loft-avatar::before { content:""; position:absolute; inset:91% 11% -3%; background:#57243354; border-radius:50% }
+#loft-avatar canvas { position:relative; width:100%; display:block }
+#loft-avatar.complete { filter:drop-shadow(0 0 6px #ffc957) }
+#loft-avatar.carrying::after { content:"\1F370"; position:absolute; top:54%; left:34%; font-size:clamp(11px,2vw,26px) }
+#lounge #loft-scene { position:absolute; inset:0; overflow:hidden; touch-action:none; cursor:grab }
+#lounge #loft-scene:active { cursor:grabbing }
+#loft-tip {
+  position:absolute; transform:translate(-50%,-100%); pointer-events:none; padding:5px 13px;
+  font-size:14px; color:#fff8df; background:#3e3029f2; border-radius:9px; white-space:nowrap;
+}
+#loft-dock {
+  position:absolute; left:50%; transform:translateX(-50%); bottom:var(--bottom);
+  width:max-content; text-align:center; pointer-events:none;
+}
+#loft-dock p { font-size:13px; letter-spacing:.06em; margin-bottom:9px; color:#fff7e2; display:inline-block; padding:4px 13px; border-radius:12px; background:#401f24b3 }
+.loft-tools,.loft-tabs,#loft-top { display:flex; align-items:center }
+.loft-tools {
+  background:#fff6e2; border:2px solid #5e3726; border-radius:18px; padding:4px;
+  box-shadow:inset 0 -3px #efc38a,0 3px #6a3b2a,0 8px 18px #80422429; pointer-events:auto;
+}
+.loft-tools button { display:grid;place-items:center; min-width:42px;height:40px;border-radius:12px; font-size:15px }
+.loft-tabs button { padding-inline:15px }
+.loft-tools button:hover { background:#f6ddb3 }
+.loft-tabs button[aria-pressed=true] { background:#315f49; color:#fff9df; box-shadow:inset 0 -3px #204a37 }
+#loft-top { gap:4px; padding-inline:13px; margin-left:6px; border-left:1px solid #d5bb94;border-radius:0 }
+#loft-in,#loft-out { font-size:20px }
+#loft-dock .icon { width:19px; height:19px }
+#lounge[data-loft] .room-controls { justify-content:flex-start; padding-left:var(--side) }
+#lounge[data-loft] #room-note { bottom:calc(var(--bottom) + 99px) }
+@media (max-width:1120px) {
+  #lounge[data-loft] .room-controls { bottom:calc(var(--bottom) + 90px);justify-content:center;padding:0 }
+  #lounge[data-loft] #room-note { bottom:calc(var(--bottom) + 148px) }
+}
+@media (orientation:portrait) {
+  #lounge #loft-scene { inset:calc(var(--top) + 52px) 0 calc(var(--bottom) + 144px) }
+}
+@media (max-width:600px) {
+  #lounge[data-view=play] .room-actions { gap:6px }
+  #toggle-loft { padding:0 8px }
+  #lounge[data-view=play]:not([data-story]) #edit-visitor span { max-width:calc(100vw - 303px) }
+  .loft-tools button { min-width:36px;font-size:13px }
+  .loft-tabs button { padding:0 9px }
+  #loft-top { margin-left:3px; padding-inline:7px }
+  #loft-dock p { font-size:12px }
+}
+@media(max-width:365px) {
+  #lounge[data-view=play] #edit-visitor span, #toggle-loft .icon { display:none }
+  .loft-tools button { min-width:33px }
+  .loft-tabs button { padding:0 6px }
+  #loft-top { padding-inline:5px }
+}
+@media(max-height:520px) and (orientation:landscape) {
+  #lounge[data-loft] .room-controls { bottom:var(--bottom); left:var(--side); right:auto; flex-direction:column-reverse;align-items:start }
+  #lounge[data-loft] #room-guide span,#loft-dock p { display:none }
+  #loft-dock { left:auto;right:var(--side);transform:none }
+  .loft-tools button { height:33px;min-width:32px;font-size:12px }
+  .loft-tabs button { padding-inline:8px }
+  #loft-top { padding-inline:6px }
+  #lounge[data-loft] #room-note { bottom:calc(var(--bottom) + 58px) }
+}
+@media(max-width:550px) and (orientation:landscape) {
+  .loft-tools #loft-out,.loft-tools #loft-in { display:none }
+}

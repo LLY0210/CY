@@ -710,6 +710,12 @@
   new ResizeObserver(updatePosters).observe(wall);
   updatePosters();
 
+  // The second act opens the same award player from the trophy cabinet.
+  Site.playAward=date=>{
+    const index=portraits.findIndex(p=>p.date===date);
+    if(index>=0)playAward(index);
+    return index>=0;
+  };
   Site.openRecord=it=>{
     switch (it.sec) {
       case 'quote': showQuote(quotes.indexOf(it)); location.hash='about'; break;

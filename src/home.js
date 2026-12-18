@@ -13,8 +13,19 @@ const Home=(()=>{
     tv.style.transform=`matrix3d(${128*ratio/512},${-39*ratio/512},0,${(ratio-1)/width},0,1,0,0,0,0,1,0,0,0,0,1)`;
   }).observe(tv);
   let channel=0,retry;
+  // After act one the screen shows static until act two fixes the tapes. The story decides.
+  let snowy=()=>false;
+  function noise(){
+    if(tv.style.getPropertyValue('--tv-noise'))return;
+    const canvas=document.createElement('canvas');canvas.width=canvas.height=64;
+    const c=canvas.getContext('2d');
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+      const v=40+Math.random()*215|0;c.fillStyle='rgb('+v+','+v+','+v+')';c.fillRect(x,y,1,1);
+    }
+    tv.style.setProperty('--tv-noise','url("'+canvas.toDataURL()+'")');
+  }
   function tune(){
-    if(tv.hidden||document.hidden)return;
+    if(tv.hidden||document.hidden||tv.classList.contains('snow'))return;
     tv.muted=true;
     if(!tv.hasAttribute('src'))tv.src=asset(films[channel]);
     tv.play().catch(()=>{}); // A gesture can resume playback on low-power devices.
@@ -115,7 +126,12 @@ const Home=(()=>{
     frame(begin);
   }
   function show(area){
-    if(area==='room'){
+    const snow=area==='room'&&snowy();
+    tv.classList.toggle('snow',snow);
+    if(snow){
+      noise();tv.hidden=false;clearTimeout(retry);tv.pause();
+      if(tv.hasAttribute('src')){tv.removeAttribute('src');tv.load();}
+    }else if(area==='room'){
       tv.hidden=false;tune();
     }else{
       tv.hidden=true;clearTimeout(retry);tv.pause();
@@ -125,5 +141,5 @@ const Home=(()=>{
     bed.hidden=area!=='bedroom';
     if(!bed.hidden)rest();
   }
-  return {show,roll,get rolling(){return busy;}};
+  return {show,roll,get rolling(){return busy;},set snowy(test){snowy=test;}};
 })();

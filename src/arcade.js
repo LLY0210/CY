@@ -21,7 +21,7 @@
     }
   }
   function text(c,value,x,y,size,color=ink){
-    c.fillStyle=color;c.font='bold '+size+'px Arial, "Microsoft YaHei", sans-serif';c.textAlign='center';c.fillText(value,x,y);
+    c.fillStyle=color;c.font='bold '+size+'px Arial, "Microsoft YaHei", sans-serif';c.textAlign='center';c.fillText(window.I18N?I18N.t(value):value,x,y);
   }
   function face(c,x,y,s,blush){
     for(const dir of [-1,1]){
@@ -103,12 +103,6 @@
       if(!example.hidden)drawExample();
     }
   });
-  // Keep the original purple berry on the matching game's card.
-  function berry(c){
-    oval(c,0,0,14,14,ink);oval(c,0,0,12,12,'#7d4da3');oval(c,0,-2,11,11,'#c493ff');
-    box(c,-1,-17,3,7,ink);oval(c,3,-13,4,3,'#346441');oval(c,3,-14,3,1,'#95c949');
-    oval(c,-6,-7,2,2,'#fff3c9');face(c,0,1,2,'#e77064');
-  }
   const smile=$('#mole-face');
   function heart(c,x,y,size,fill){
     c.save();c.translate(x,y);c.scale(size/20,size/20);
@@ -164,16 +158,6 @@
     pinchIcon();
     if(kind==='mole'&&!example.hidden)drawExample();
   });
-  const card=$('[data-game=pairs] canvas');
-  card.width=card.height=80;
-  const cardCtx=card.getContext('2d');
-  box(cardCtx,0,0,80,80,'#ffcfad');
-  for(const n of [0,1]){
-    cardCtx.save();cardCtx.translate(26+n*23,40);cardCtx.rotate(n?.18:-.18);
-    box(cardCtx,-21,-29,42,58,ink);box(cardCtx,-18,-26,36,52,n?'#fffadd':'#ce5384');
-    if(n)berry(cardCtx);
-    cardCtx.restore();
-  }
   function albumField(){
     const bg=document.createElement('canvas');
     bg.width=720;bg.height=864;
@@ -452,11 +436,6 @@
       title.textContent='暖你一整天';Warm.enter();
       return;
     }
-    if(id==='pairs'){
-      title.textContent='翻翻乐';$('#memory-round').hidden=false;
-      Leisure.movePairs(true);$('#tiles button').focus({preventScroll:true});
-      return;
-    }
     $('#game-round').hidden=false;
     const photo=id==='dabao';
     order.hidden=!photo;
@@ -472,11 +451,10 @@
   }
   function menu(){
     cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
-    if(kind==='pairs')Leisure.movePairs(false);
     if(kind==='warm')Warm.leave();
     if(kind==='bath')Bath.leave();
     title.textContent=intro;
-    back.hidden=$('#memory-round').hidden=$('#game-round').hidden=true;
+    back.hidden=$('#game-round').hidden=true;
     list.hidden=false;
     if(dialog.open)($('[data-game="'+kind+'"]')||$('button',list)).focus({preventScroll:true});
     kind='';

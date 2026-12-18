@@ -180,34 +180,19 @@ async function activities(page){
   await tap('#room-guide');
   await get('#guide-daily button').filter({hasText:'躺下'}).tap();
   await page.waitForURL('**#sofa');
+  // The phone opens on the album (the pairs game was removed); 「小游戏」 sits beside it.
+  assert(await get('#album-photo').isVisible());
   await audit(page);await shot('phone');
-  await tap('#open-album');
   const photo=await get('#album-photo').getAttribute('aria-label');
+  assert(photo);
   await tap('#photo-next');
   assert.notEqual(await get('#album-photo').getAttribute('aria-label'),photo);
   await tap('#photo-back');
   assert.equal(await get('#album-photo').getAttribute('aria-label'),photo);
-  await tap('#open-pairs');
-  await count('#tiles button',12);
-  const first=get('#tiles button').first();
-  await first.tap();
   await tap('#pocket .open-games');
   await audit(page);await shot('games');
-  await tap('[data-game=pairs]');
-  await count('#memory-round .revealed',1);
-  await audit(page);
-  for(let i=0;i<6;i++){
-    const card=get('#tiles button:not(.paired)').first();
-    const kind=await card.getAttribute('data-kind');
-    const matches=get('#tiles button[data-kind="'+kind+'"]');
-    if(i>0)await matches.first().tap();
-    await matches.last().tap();
-  }
-  await text('#pair-status','全部配对成功');
+  await count('#game-list button',4);
   await tap('#arcade [data-close]');
-  await get('#pocket #pairs-app').waitFor();
-  await count('#pocket .paired',12);
-  await tap('#deal');await count('#tiles .paired',0);
   await tap('#stand-up');
   await tap('#switch-room');
   await page.waitForURL('**#dining');

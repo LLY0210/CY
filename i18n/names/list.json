@@ -1,0 +1,716 @@
+{
+ "works": [
+  {
+   "zh": "《伤心料理》",
+   "en": "Heartbreak Kitchen",
+   "date": "2014",
+   "note": "短片"
+  },
+  {
+   "zh": "《无心法师》",
+   "en": "Wu Xin: The Monster Killer",
+   "date": "2015.07.06",
+   "note": "网络剧 · 搜狐视频 / 岳绮罗"
+  },
+  {
+   "zh": "《青丘狐传说》",
+   "en": "Legend of Nine Tails Fox",
+   "date": "2016",
+   "note": "湖南卫视 / 花月"
+  },
+  {
+   "zh": "《旋风十一人》",
+   "en": "Whirlwind Eleven",
+   "date": "2016",
+   "note": "东方卫视 · 2014 年在北电读书时拍的第一部电视剧 / 汤柒琪"
+  },
+  {
+   "zh": "《致青春》",
+   "en": "So Young",
+   "date": "2016",
+   "note": "东方卫视 / 郑微"
+  },
+  {
+   "zh": "《无心法师2》",
+   "en": "Wu Xin: The Monster Killer 2",
+   "date": "2017",
+   "note": "搜狐视频、腾讯视频 / 岳绮罗 / 小丁猫（反串）"
+  },
+  {
+   "zh": "《柜中美人》",
+   "en": "The Beauty in the Cabinet",
+   "date": "2018",
+   "note": "优酷"
+  },
+  {
+   "zh": "《像我们一样年轻》",
+   "en": "As Young as We Are",
+   "date": "2018",
+   "note": "湖南卫视"
+  },
+  {
+   "zh": "《橙红年代》",
+   "en": "Age of Legends",
+   "date": "2018",
+   "note": "东方卫视、浙江卫视"
+  },
+  {
+   "zh": "《无心法师3》",
+   "en": "Wu Xin: The Monster Killer 3",
+   "date": "2020.03.03",
+   "note": "爱奇艺、腾讯视频、优酷"
+  },
+  {
+   "zh": "《穿盔甲的少女》",
+   "en": "The Girl in Armor",
+   "date": "2020",
+   "note": "爱奇艺 / 桑甜"
+  },
+  {
+   "zh": "《少女大人》",
+   "en": "Miss Truth",
+   "date": "2020",
+   "note": "腾讯视频 / 苏瓷"
+  },
+  {
+   "zh": "《初恋教我的18件事》",
+   "en": "18 Things My First Love Taught Me",
+   "date": "2020",
+   "note": "电影 / 田小乐"
+  },
+  {
+   "zh": "《指尖少年》",
+   "en": "Fingertip Youth",
+   "date": "2021",
+   "note": "芒果TV"
+  },
+  {
+   "zh": "《烈探》",
+   "en": "Fierce Detectives",
+   "date": "2022",
+   "note": "电影"
+  },
+  {
+   "zh": "《情满九道弯》",
+   "en": "Love at Nine Bends",
+   "date": "2023",
+   "note": "CCTV-8"
+  },
+  {
+   "zh": "《宿命之敌》",
+   "en": "Fated Rivals",
+   "date": "2023",
+   "note": "爱奇艺 · 一人分饰两角"
+  },
+  {
+   "zh": "《明日生存指南》",
+   "en": "A Survival Guide for Tomorrow",
+   "date": "2023",
+   "note": "哔哩哔哩 / Amy"
+  },
+  {
+   "zh": "《最遥远的距离》",
+   "en": "The Farthest Distance",
+   "date": "2023",
+   "note": "腾讯视频"
+  },
+  {
+   "zh": "《狐妖小红娘月红篇》",
+   "en": "Fox Spirit Matchmaker: Red-Moon Pact",
+   "date": "2024",
+   "note": "爱奇艺"
+  },
+  {
+   "zh": "《玫瑰的故事》",
+   "en": "The Tale of Rose",
+   "date": "2024",
+   "note": "CCTV-8、腾讯视频"
+  },
+  {
+   "zh": "《颜心记》",
+   "en": "Yan Xin Ji",
+   "date": "2024",
+   "note": "爱奇艺"
+  },
+  {
+   "zh": "《蛮好的人生》",
+   "en": "A Pretty Good Life",
+   "date": "2025",
+   "note": "优酷"
+  },
+  {
+   "zh": "《照镜辞》",
+   "en": "Before the Mirror",
+   "date": "2025",
+   "note": "哔哩哔哩"
+  },
+  {
+   "zh": "《水龙吟》",
+   "en": "Song of the Water Dragon",
+   "date": "2025",
+   "note": "湖南卫视、芒果TV"
+  },
+  {
+   "zh": "《长安二十四计》",
+   "en": "Twenty-Four Schemes of Chang'an",
+   "date": "2025",
+   "note": "CCTV-8、优酷"
+  },
+  {
+   "zh": "《皓衣行》",
+   "en": "Immortality",
+   "date": "待定",
+   "note": "腾讯视频 / 师昧"
+  },
+  {
+   "zh": "《半城花雨伴君离》",
+   "en": "Flower Rain Over Half the City",
+   "date": "待定",
+   "note": "优酷"
+  },
+  {
+   "zh": "《聊斋》",
+   "en": "Liaozhai",
+   "date": "待定",
+   "note": "腾讯视频"
+  },
+  {
+   "zh": "《心诉》",
+   "en": "Words from the Heart",
+   "date": "待定",
+   "note": "爱奇艺"
+  },
+  {
+   "zh": "《刑警时刻1风华正茂》",
+   "en": "Detective Moments 1: In Their Prime",
+   "date": "待定",
+   "note": "腾讯视频"
+  },
+  {
+   "zh": "《九门》",
+   "en": "The Nine Gates",
+   "date": "2026.07.30",
+   "note": "2026.07.30 开播，08.22 大结局，共 30 集 / 霍仙姑"
+  },
+  {
+   "zh": "《灼华录》",
+   "en": "Zhuo Hua Lu",
+   "date": "2026.08.10",
+   "note": "2026.08.10 开机，09.12 杀青"
+  },
+  {
+   "zh": "新剧（待官宣）",
+   "en": "New drama (to be announced)",
+   "date": "2026.12.20",
+   "note": "2026.12.20 开机"
+  }
+ ],
+ "shows": [
+  {
+   "zh": "《天天向上》",
+   "en": "Day Day Up",
+   "date": "2016.02.12",
+   "note": "嘉宾 · 随《青丘狐传说》剧组"
+  },
+  {
+   "zh": "《吃光全宇宙》",
+   "en": "Eat Up the Universe",
+   "date": "2017",
+   "note": "爱奇艺 / 主持"
+  },
+  {
+   "zh": "《演员请就位》",
+   "en": "Everybody Stand By",
+   "date": "2019",
+   "note": "腾讯视频 / 参赛演员"
+  },
+  {
+   "zh": "《乘风2026》",
+   "en": "Ride the Wind 2026",
+   "date": "2026.04.02",
+   "note": "04.02 初见面直播，06.27 总决赛 / 参赛"
+  },
+  {
+   "zh": "《娜就聊姐姐》",
+   "en": "Na Talks with the Sisters",
+   "date": "2026.05.07",
+   "note": ""
+  },
+  {
+   "zh": "《是姐姐呀》",
+   "en": "It's the Sisters",
+   "date": "2026.06.22",
+   "note": ""
+  },
+  {
+   "zh": "《集美们的世界杯派对》",
+   "en": "The Besties' World Cup Party",
+   "date": "2026.06.30",
+   "note": ""
+  },
+  {
+   "zh": "《你好星期六》",
+   "en": "Hello Saturday",
+   "date": "2026.08.08",
+   "note": ""
+  },
+  {
+   "zh": "《我家那闺女2026》",
+   "en": "Daughters at Home 2026",
+   "date": "2026.08.23",
+   "note": "08.23 开播，09.28 最终期"
+  },
+  {
+   "zh": "《我们的宿舍》",
+   "en": "Our Dorm",
+   "date": "2026.08.25",
+   "note": ""
+  },
+  {
+   "zh": "《疯狂好六夜》",
+   "en": "Crazy Saturday Night",
+   "date": "2026.11.10",
+   "note": ""
+  },
+  {
+   "zh": "2026 四川卫视新年演唱会",
+   "en": "2026 Sichuan TV New Year Concert",
+   "date": "2026.01.01",
+   "note": ""
+  },
+  {
+   "zh": "2026 央视网络春晚",
+   "en": "2026 CCTV Online Spring Festival Gala",
+   "date": "2026.02.10",
+   "note": ""
+  },
+  {
+   "zh": "2026 新春喜剧之夜",
+   "en": "2026 Spring Festival Comedy Night",
+   "date": "2026.02.17",
+   "note": ""
+  },
+  {
+   "zh": "2026 元宵奇妙游",
+   "en": "2026 Lantern Festival Wonder Tour",
+   "date": "2026.03.03",
+   "note": ""
+  },
+  {
+   "zh": "和平精英刺激之夜",
+   "en": "Game for Peace Thrill Night",
+   "date": "2026.08.08",
+   "note": ""
+  },
+  {
+   "zh": "文荣奖",
+   "en": "Wenrong Awards",
+   "date": "2026.10.24",
+   "note": ""
+  },
+  {
+   "zh": "微博视界大会",
+   "en": "Weibo Vision Conference",
+   "date": "2026.10.31",
+   "note": ""
+  },
+  {
+   "zh": "《星河回响演唱会》绍兴站",
+   "en": "Echoes of the Galaxy Concert, Shaoxing",
+   "date": "2026.10.17",
+   "note": "绍兴"
+  },
+  {
+   "zh": "《星河回响演唱会》佛山站",
+   "en": "Echoes of the Galaxy Concert, Foshan",
+   "date": "2026.11.21",
+   "note": "佛山"
+  },
+  {
+   "zh": "出道十一周年直播",
+   "en": "11th debut anniversary livestream",
+   "date": "2026.07.06",
+   "note": "线上直播"
+  }
+ ],
+ "awards": [
+  {
+   "zh": "网络视听节目内容建设专项资金扶持项目",
+   "en": "Online Audiovisual Content Development Fund",
+   "date": "2016.10.26",
+   "note": "《无心法师》"
+  },
+  {
+   "zh": "网络剧单项奖最佳女演员",
+   "en": "Best Actress, Web Series",
+   "date": "2016.10.26",
+   "note": "《无心法师》"
+  },
+  {
+   "zh": "第 12 届横店影视节文荣奖",
+   "en": "12th Hengdian Film and TV Festival Wenrong Awards",
+   "date": "2026.10.24",
+   "note": ""
+  },
+  {
+   "zh": "荣曜青年剧集女演员",
+   "en": "Radiant Young Drama Actress",
+   "date": "2026.10.24",
+   "note": ""
+  },
+  {
+   "zh": "2025 微博视界大会",
+   "en": "2025 Weibo Vision Conference",
+   "date": "2025.11",
+   "note": ""
+  },
+  {
+   "zh": "年度魅力演员",
+   "en": "Charismatic Actress of the Year",
+   "date": "2025.11",
+   "note": ""
+  },
+  {
+   "zh": "2026 微博视界大会",
+   "en": "2026 Weibo Vision Conference",
+   "date": "2026.10.31",
+   "note": ""
+  },
+  {
+   "zh": "年度闪耀演员",
+   "en": "Shining Actor of the Year",
+   "date": "2026.10.31",
+   "note": ""
+  },
+  {
+   "zh": "第 3 届中国电视剧年度盛典",
+   "en": "3rd China TV Drama Annual Ceremony",
+   "date": "2025.01.29",
+   "note": "《玫瑰的故事》"
+  },
+  {
+   "zh": "年度突破女演员",
+   "en": "Breakthrough Actress of the Year",
+   "date": "2025.01.29",
+   "note": "《玫瑰的故事》"
+  },
+  {
+   "zh": "第四届中国电视好演员",
+   "en": "4th China TV Good Actors Awards",
+   "date": "2017.11.15",
+   "note": ""
+  },
+  {
+   "zh": "绿宝石组女演员",
+   "en": "Actress, Emerald Group",
+   "date": "2017.11.15",
+   "note": ""
+  },
+  {
+   "zh": "时尚星秀年度星秀人物盛典",
+   "en": "Fashion Star Show Annual Gala",
+   "date": "2015.09.08",
+   "note": "《无心法师》《旋风十一人》"
+  },
+  {
+   "zh": "年度风尚新人奖",
+   "en": "Stylish Newcomer of the Year",
+   "date": "2015.09.08",
+   "note": "《无心法师》《旋风十一人》"
+  },
+  {
+   "zh": "金骨朵奖",
+   "en": "Golden Bud Awards",
+   "date": "2016.08.18",
+   "note": "《无心法师》"
+  },
+  {
+   "zh": "最佳女配角",
+   "en": "Best Supporting Actress",
+   "date": "2016.08.18",
+   "note": "《无心法师》"
+  },
+  {
+   "zh": "新浪时尚风格大赏",
+   "en": "Sina Fashion Style Awards",
+   "date": "2017.12.19",
+   "note": ""
+  },
+  {
+   "zh": "年度新锐艺人",
+   "en": "Rising Star of the Year",
+   "date": "2017.12.19",
+   "note": ""
+  },
+  {
+   "zh": "第三届金骨朵网络影视盛典",
+   "en": "3rd Golden Bud Network Film and TV Awards",
+   "date": "2019.01.12",
+   "note": ""
+  },
+  {
+   "zh": "年度网络实力演员",
+   "en": "Powerhouse Web Actress of the Year",
+   "date": "2019.01.12",
+   "note": ""
+  },
+  {
+   "zh": "新浪时尚风格大赏",
+   "en": "Sina Fashion Style Awards",
+   "date": "2019.12.10",
+   "note": ""
+  },
+  {
+   "zh": "年度时尚潜力艺人",
+   "en": "Promising Fashion Star of the Year",
+   "date": "2019.12.10",
+   "note": ""
+  }
+ ],
+ "brands": [
+  {
+   "zh": "和平精英 · 超体对抗",
+   "en": "Game for Peace · Superhuman Showdown",
+   "date": "2026.12.12",
+   "note": "超体周年庆超秀大使 / Cos 织羽舞者"
+  },
+  {
+   "zh": "可口可乐 × 麦当劳",
+   "en": "Coca-Cola × McDonald's",
+   "date": "2026.01.29",
+   "note": "新年绣福官"
+  },
+  {
+   "zh": "润微",
+   "en": "Runwei",
+   "date": "2026.04.26",
+   "note": "品牌大使"
+  },
+  {
+   "zh": "后辰",
+   "en": "Houchen",
+   "date": "2026.04.27",
+   "note": "品牌大使"
+  },
+  {
+   "zh": "7or9",
+   "en": "7or9",
+   "date": "2026.05.07",
+   "note": "品牌挚友"
+  },
+  {
+   "zh": "美汁源",
+   "en": "Minute Maid",
+   "date": "2026.05.13",
+   "note": "橙风大使"
+  },
+  {
+   "zh": "欧诗漫",
+   "en": "OSM",
+   "date": "2026.05.14",
+   "note": "品牌高光大使"
+  },
+  {
+   "zh": "蕉下",
+   "en": "Beneunder",
+   "date": "2026.05.15",
+   "note": "防晒推荐官"
+  },
+  {
+   "zh": "珀莱雅",
+   "en": "Proya",
+   "date": "2026.05.27",
+   "note": "乘风星推官"
+  },
+  {
+   "zh": "蔓迪",
+   "en": "Mandi",
+   "date": "2026.06.16",
+   "note": "蓬松修护洗发水代言人"
+  },
+  {
+   "zh": "和平精英",
+   "en": "Game for Peace",
+   "date": "2026.08.02",
+   "note": "古墓迷途推广大使"
+  },
+  {
+   "zh": "嘉利玛",
+   "en": "Jialima",
+   "date": "2026.08.07",
+   "note": "品牌挚友"
+  },
+  {
+   "zh": "舒化",
+   "en": "Shuhua",
+   "date": "2026.09.17",
+   "note": "品牌大使"
+  },
+  {
+   "zh": "蒂佳婷",
+   "en": "Dr.Jart+",
+   "date": "2026.10.27",
+   "note": "品牌大使"
+  },
+  {
+   "zh": "东阿阿胶",
+   "en": "Dong-E E-Jiao",
+   "date": "2026.10.30",
+   "note": "遇元气秋日代言人"
+  }
+ ],
+ "songs": [
+  {
+   "zh": "恋爱告急",
+   "en": "“Love Emergency”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "霍元甲",
+   "en": "“Huo Yuanjia”",
+   "note": "sung on 乘风2026 · 一公"
+  },
+  {
+   "zh": "孤单北半球",
+   "en": "“Lonely Northern Hemisphere”",
+   "note": "sung on 乘风2026 · 二公"
+  },
+  {
+   "zh": "惊鸿一面",
+   "en": "“A Glimpse of Grace”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "缘分一道桥",
+   "en": "“The Bridge of Fate”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "苏三说",
+   "en": "“Su San Says”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "1987我不知会遇见你",
+   "en": "“1987, I Didn't Know I'd Meet You”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "一直很安静",
+   "en": "“Always Quiet”",
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "Hey Girl",
+   "en": null,
+   "note": "sung on 乘风2026"
+  },
+  {
+   "zh": "想见你想见你想见你",
+   "en": "“Wanna See You”",
+   "note": "sung on 乘风2026"
+  }
+ ],
+ "other": [
+  {
+   "zh": "爱你",
+   "en": "“Love You”",
+   "note": "播放《爱你》"
+  },
+  {
+   "zh": "新聊斋",
+   "en": "New Liaozhai Tales",
+   "note": "《新聊斋》"
+  },
+  {
+   "zh": "素秋",
+   "en": "Su Qiu",
+   "note": "腾讯视频 · 《素秋》单元"
+  },
+  {
+   "zh": "\n",
+   "en": null,
+   "note": ""
+  },
+  {
+   "zh": "影视集",
+   "en": "The Filmography",
+   "note": "咔哒。抽屉里躺着一本《影视集》。书页上的字，一行一行浮了出来。"
+  },
+  {
+   "zh": "瑶光七遇·生日奇旅",
+   "en": null,
+   "note": "《瑶光七遇·生日奇旅》见面会"
+  },
+  {
+   "zh": "星河回响演唱会",
+   "en": "Echoes of the Galaxy Concert",
+   "note": "《星河回响演唱会》绍兴站"
+  },
+  {
+   "zh": "九门档案登记表",
+   "en": "The Nine Gates file card",
+   "note": "相册第一页夹着一份泛黄的《九门档案登记表》。右上角贴着一张证件照。"
+  },
+  {
+   "zh": "浪姐2026",
+   "en": "Sisters Who Make Waves 2026",
+   "note": "《浪姐2026》时光机（20岁）录制"
+  },
+  {
+   "zh": "快乐老家",
+   "en": "Happy Home",
+   "note": "《快乐老家》陪看录制"
+  },
+  {
+   "zh": "我家那闺女",
+   "en": null,
+   "note": "《我家那闺女》官宣+先导微访谈"
+  },
+  {
+   "zh": "借一片雪",
+   "en": null,
+   "note": "《借一片雪》声乐课"
+  },
+  {
+   "zh": "你啊你啊",
+   "en": null,
+   "note": "《你啊你啊》闽南语练习"
+  },
+  {
+   "zh": "第三个吻痕",
+   "en": null,
+   "note": "《第三个吻痕》声乐课"
+  },
+  {
+   "zh": "慢慢喜欢你",
+   "en": null,
+   "note": "《慢慢喜欢你》声乐课"
+  },
+  {
+   "zh": "大眠",
+   "en": null,
+   "note": "《大眠》声乐课"
+  },
+  {
+   "zh": "词不达意",
+   "en": null,
+   "note": "《词不达意》声乐课"
+  },
+  {
+   "zh": "那些花儿",
+   "en": null,
+   "note": "《那些花儿》声乐课"
+  },
+  {
+   "zh": "说爱你",
+   "en": null,
+   "note": "《说爱你》舞蹈课"
+  },
+  {
+   "zh": "仰望",
+   "en": null,
+   "note": "《仰望》声乐课"
+  }
+ ]
+}

@@ -1,11 +1,16 @@
 // Produce one movable, offline file. Binary data stays out of the application
 // scripts and appears once per asset, including the 16k-wide stage panorama.
-import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdirSync, existsSync } from 'node:fs';
 import { extname, join, posix } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
-const hdAwards=process.argv.includes('--hd-awards');
+const previewAct=process.argv.includes('--act-one');
+const previewLoft=process.argv.includes('--loft');
+// --game: a trial folder for friends with only the game (door, rooms, both acts, little games), no website.
+const gameOnly=process.argv.includes('--game');
+const gameFolder=join('output','醒在104光年·试玩版');
+const hdAwards=previewLoft||process.argv.includes('--hd-awards');
 const text = path => readFileSync(path,'utf8').replaceAll('\r\n','\n');
 const types = {'.mp4':'video/mp4','.m4a':'audio/mp4','.mp3':'audio/mpeg','.jpg':'image/jpeg','.webp':'image/webp','.png':'image/png','.woff2':'font/woff2','.svg':'image/svg+xml'};
 const dataUri = path => 'data:'+types[extname(path)]+';base64,'+readFileSync(path,'base64');
@@ -26,6 +31,11 @@ function pack(path,bytes=readFileSync(path)){
   return [types[extname(path)],out.toString('ascii'),bytes.length];
 }
 payload['assets/room/xiaohu.m4a']=pack('assets/room/xiaohu.m4a');
+// The game's songs (《大眠》, 《词不达意》), 128 kbps. The committed 104光年.html must stay under GitHub's
+// 100 MB a file, so only the other builds carry them; the website and the online trial play them.
+if(gameOnly||previewAct||hdAwards)
+  for(const name of readdirSync('assets/audio').filter(name=>name.endsWith('.m4a')))
+    payload['assets/audio/'+name]=pack('assets/audio/'+name);
 for(const name of readdirSync('assets/photos').filter(name=>/^award-.*\.webp$/.test(name))){
   const path='assets/photos/'+name;
   payload[path]=pack(path);
@@ -39,7 +49,8 @@ const cover='assets/photos/forest-hd.webp';
 payload[cover]=pack(cover);
 for(const name of ['ai-ni','snow','heart','ten-seconds']){
   const path='assets/story/'+name+'.mp4';
-  const source=name==='ai-ni'?'assets/offline/ai-ni.mp4':path;
+  // Smaller copies in assets/offline keep the single file under 100 MB; the website plays the originals.
+  const source=existsSync('assets/offline/'+name+'.mp4')?'assets/offline/'+name+'.mp4':path;
   payload[path]=pack(source);
 }
 for(const name of readdirSync('assets/awards').filter(name=>name.endsWith('.mp4'))){
@@ -51,6 +62,10 @@ for(let i=1;i<=10;i++){
   const name=String(i).padStart(2,'0')+'.mp4';
   payload['assets/stage/'+name]=pack('assets/offline/'+name);
 }
+// 第二幕: the record labels and the photo in the frame jigsaw.
+for(const name of readdirSync('assets/stage').filter(name=>/^label-\d+\.jpg$/.test(name)))
+  payload['assets/stage/'+name]=pack('assets/stage/'+name);
+payload['assets/story/frame-photo.jpg']=pack('assets/story/frame-photo.jpg');
 for(const name of ['opening','meal-note','meal-award']){
   const path='assets/story/'+name+'.m4a';
   payload[path]=pack(path);
@@ -65,7 +80,8 @@ for (const path of Object.keys(manifest)) {
   // The standalone album and viewer share the larger WebP previews under the archive keys.
   if (path.startsWith('assets/posters/') && path.endsWith('.jpg')) continue;
   const key=path.startsWith('assets/posters/') ? path.replace(/\.webp$/,'.jpg') : path;
-  payload[key]=pack(path,bytes);
+  // The stage strip, re-saved at JPEG quality 92 (SSIM 0.988), keeps the file under 100 MB.
+  payload[key]=path==='assets/photos/stage.jpg' ? pack('assets/offline/stage.jpg') : pack(path,bytes);
 }
 
 function unpack(data,properties,alphabet) {
@@ -92,6 +108,7 @@ function unpack(data,properties,alphabet) {
     delete data[path];
     return url;
   };
+  window.offlineAsset.has = path => urls.has(path) || Object.hasOwn(data,path);
   for (const [path,property] of properties)
     document.documentElement.style.setProperty(property,'url("'+window.offlineAsset(path)+'")');
   for (const img of document.querySelectorAll('img[data-packed]'))
@@ -138,7 +155,14 @@ const attribution='<!--\n'+text('assets/type/OFL.txt').replaceAll('--','‐‐')
 output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].map((src,i)=>
   i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));
 assert(output.includes('window.offlineAsset = path =>') && output.includes('window.QIZAI = {'));
-if(hdAwards) mkdirSync('output',{recursive:true});
-const path=hdAwards ? join('output','104光年·领奖高清版.html') : '104光年.html';
+if(previewAct) output=output.replace('<body>','<body data-preview-act>');
+if(hdAwards||previewAct) mkdirSync('output',{recursive:true});
+if(previewLoft) output=output.replace('<body>','<body data-preview-loft>');
+if(gameOnly){
+  output=output.replace('<body>','<body data-game-only>').replace(/<title>[^<]*<\/title>/,'<title>醒在104光年</title>');
+  mkdirSync(gameFolder,{recursive:true});
+  writeFileSync(join(gameFolder,'怎么玩.txt'),'﻿'+text('tools/game-readme.txt').replaceAll('\n','\r\n'));
+}
+const path=gameOnly ? join(gameFolder,'醒在104光年.html') : previewAct ? join('output','醒在104光年·第一幕.html') : hdAwards ? join('output',previewLoft?'104光年·3D小屋.html':'104光年·领奖高清版.html') : '104光年.html';
 writeFileSync(path,output);
 console.log('Built '+path+' with '+Object.keys(payload).length+' embedded resources, '+Buffer.byteLength(output)+' bytes.');

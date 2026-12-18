@@ -47,7 +47,7 @@ const Leisure=(()=>{
     phone.hidden=!sofa||!!scene?.rest;table.hidden=sofa;
     if(sofa&&!scene?.rest){
       phoneTime();
-      if(!$('#tiles').childElementCount)deal();
+      browse(0);
     }else if(!sofa)menu();
     frameView();paint();
     exit.focus({preventScroll:true});
@@ -69,60 +69,6 @@ const Leisure=(()=>{
     world.style.removeProperty('transform');
   }
 
-  // A round of pairs survives putting the phone away. Re-dealing cancels
-  // the previous turn's pending flip so it can't change the new cards.
-  const cards=$('#tiles'), score=$('#pair-status');
-  const cardDishes=dishes.filter(d=>d.id==='noodles'||d.id==='chicken');
-  const names=[...Visitor.styles,...cardDishes].map(item=>item.name);
-  let first=null,flipTimer,moves=0,pairs=0;
-  function showCard(button,show){
-    const type=Number(button.dataset.kind);
-    button.classList.toggle('revealed',show);
-    button.setAttribute('aria-label','第 '+(+button.dataset.slot+1)+' 张，'+(show?names[type]:'翻开'));
-  }
-  function status(){
-    score.textContent=pairs===6?'全部配对成功！共用 '+moves+' 步':'找出相同的图案　'+pairs+' / 6';
-    $('#deal').textContent=pairs===6?'再玩一局':'重新洗牌';
-  }
-  function flip(button){
-    if(flipTimer||button.classList.contains('revealed'))return;
-    showCard(button,true);
-    if(!first){first=button;return;}
-    const other=first;
-    first=null;moves++;
-    if(button.dataset.kind===other.dataset.kind){
-      for(const card of [button,other]){
-        card.classList.add('paired');
-        card.setAttribute('aria-disabled','true');
-      }
-      pairs++;status();
-    }else{
-      flipTimer=setTimeout(()=>{
-        showCard(button,false);showCard(other,false);flipTimer=0;
-      },780);
-    }
-  }
-  function deal(){
-    clearTimeout(flipTimer);flipTimer=0;first=null;pairs=moves=0;
-    const deck=names.flatMap((_,i)=>[i,i]);
-    for(let i=deck.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [deck[i],deck[j]]=[deck[j],deck[i]];
-    }
-    cards.replaceChildren();
-    deck.forEach((value,i)=>{
-      const button=document.createElement('button'), face=document.createElement('canvas');
-      button.dataset.kind=value;button.dataset.slot=i;
-      face.setAttribute('aria-hidden','true');
-      if(value<Visitor.styles.length){face.className='face-only';Visitor.draw(face,value);}
-      else Poses.thumbnail(face,cardDishes[value-Visitor.styles.length].id);
-      button.append(face);
-      showCard(button,false);
-      button.onclick=()=>flip(button);cards.append(button);
-    });
-    status();
-  }
-  $('#deal').onclick=deal;
   phone.addEventListener('click',()=>{tapUntil=performance.now()+360;paint();});
   const photos=[
     [media.forest,'绿意耳畔'],[media.portrait,'午后暖阳'],
@@ -139,19 +85,13 @@ const Leisure=(()=>{
     $('.photo-tools span').textContent=title+'　'+(photo+1)+' / '+photos.length;
     tapUntil=performance.now()+360;
   }
-  function tab(album){
-    $('#open-album').setAttribute('aria-pressed',String(album));
-    $('#open-pairs').setAttribute('aria-pressed',String(!album));
-    $('#album-app').hidden=!album;$('#pairs-app').hidden=album;
-    if(album)browse(0);
-  }
-  $('#open-album').onclick=()=>tab(true);
-  $('#open-pairs').onclick=()=>tab(false);
+  // The phone opens on the album; 「小游戏」 beside it opens the game room.
+  $('#open-album').onclick=()=>browse(0);
   $('#photo-next').onclick=()=>browse(1);
   $('#photo-back').onclick=()=>browse(-1);
   swipe($('#album-photo'),browse);
   phone.addEventListener('keydown',e=>{
-    if(!$('#album-app').hidden && ['ArrowLeft','ArrowRight'].includes(e.key)){
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
       e.preventDefault();browse(e.key==='ArrowRight'?1:-1);
     }
   });
@@ -248,11 +188,5 @@ const Leisure=(()=>{
       e.preventDefault();takeBite();
     }
   });
-  function movePairs(toArcade){
-    if(!cards.childElementCount)deal();
-    const app=$('#pairs-app');
-    app.hidden=!toArcade&&!$('#album-app').hidden;
-    (toArcade?$('#memory-round'):phone).append(app);
-  }
-  return {open,close,frameView,paint,movePairs,takeDessert,clearDessert,get heldDessert(){return held;},setDrink(value){drink=value;}};
+  return {open,close,frameView,paint,takeDessert,clearDessert,get heldDessert(){return held;},setDrink(value){drink=value;}};
 })();

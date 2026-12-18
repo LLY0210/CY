@@ -1,6 +1,6 @@
 'use strict';
 // A handful of small, original pixel props for the memories in the room.
-function paintMemento(canvas,prop){
+function paintMemento(canvas,prop,elapsed=0,still=null){
   const c=canvas.getContext('2d');
   c.clearRect(0,0,104,72);
   const ink='#4c2b36',paper='#ffe8b5',light='#fff9da',sun='#ffb336',leaf='#367056';
@@ -28,7 +28,81 @@ function paintMemento(canvas,prop){
     box(x+3,y+3,9,13,light);box(x+2,y+14,11,3,ink);
     box(x+3,y+15,9,5,paper);box(x+4,y+6,3,6,t);
   }
-  if(prop==='rabbit'){
+  // Brief signal faults. Keep the same pixel grid and palette as the keepsakes.
+  const flash=elapsed>330&&elapsed<730;
+  function snow(x,y,w,h){
+    const tones=['#302837','#6d6774','#aaa6ab','#f4e8d2'];
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++)
+      box(x+i,y+j,1,1,tones[(Math.random()*4)|0]);
+  }
+  if(prop==='parcel'){
+    edge(12,13,80,48,'#ba7044');box(15,15,74,40,'#dc9c60');
+    box(46,15,12,44,'#ecba80');edge(22,18,60,35,light,brown);
+    box(27,22,17,3,brown);box(27,29,6,2,brown);
+    for(let i=0;i<8;i++)box(36+i*3,28,2,4,'#c9b797');
+    if(flash)snow(35,27,26,6);
+    box(27,36,49,1,'#cabc9d');
+    for(let x=28;x<70;x+=3)box(x,40,x%4?1:2,8,ink);
+    heart(71,27,pink);
+  }else if(prop==='blank'||prop==='stars'){
+    edge(21,8,62,59,brown);edge(21,5,62,59,light);
+    if(prop==='blank'){
+      edge(27,11,50,39,'#fffcf0','#ebd9b8');
+      box(31,13,40,1,'#fff');box(27,54,10,2,paper);
+    }else{
+      box(24,8,56,52,'#f6deb5');box(26,10,52,48,'#fff0d5');
+      const sketch=[
+        '       #       ',
+        '      #+#      ',
+        '      #+#      ',
+        '     #+++#     ',
+        '#####+.+++#####',
+        ' #+++++++++++# ',
+        '  #+++++++++#  ',
+        '   #+++++++#   ',
+        '   #+++++++#   ',
+        '   #+++#+++#   ',
+        '  #++## ##++#  ',
+        '  ###     ###  ',
+        '  #         #  '
+      ];
+      for(const x of [35,54])sketch.forEach((row,j)=>{
+        for(let i=0;i<row.length;i++){
+          if(row[i]!==' ')box(x+i,(x===35?28:26)+j,1,1,row[i]==='#'?'#ad6436':row[i]==='.'?light:'#ffca50');
+        }
+      });
+    }
+    return;
+  }else if(prop==='envelope'||prop==='address'){
+    edge(9,14,86,46,'#ffb3af');box(12,17,80,39,'#ffd1bd');
+    for(let i=0;i<6;i++)edge(15+i*6,20,5,6,light,'#c96961');
+    edge(74,19,14,13,paper,'#b56351');heart(81,25,pink);
+    box(16,45,71,1,'#cd8379');box(63,50,24,1,'#cd8379');
+  }else if(prop==='clock'){
+    for(const [r,t] of [[31,ink],[29,brown],[26,sun],[24,light]])oval(52,36,r,r,t);
+    function hand(n,r,start,w,color){
+      for(let d=start;d<=r;d++)
+        box(52+Math.round(d*Math.sin(n*Math.PI/30)),36-Math.round(d*Math.cos(n*Math.PI/30)),w,w,color);
+    }
+    for(let i=0;i<60;i+=5)hand(i,21,18,2,brown);
+    hand(31,11,0,2,ink);hand(9,16,0,2,ink);
+    hand(elapsed<740?52:51,20,-4,1,'#ba273c');oval(52,36,2,2,pink);
+  }else if(prop==='plaque'){
+    for(let i=0;i<14;i++)for(const d of [-1,1])box(51+d*i*2,5+i,3,2,ink);
+    oval(52,6,3,3,brown);edge(11,18,82,42,brown);edge(14,21,76,36,leaf,paper);
+    for(const x of [19,84])oval(x,38,1,1,sun);
+    for(let i=0;i<11;i++)box(36+i*3,45+i%2,3,4,['#9baf89','#718f70','#c7c893'][i%3]);
+  }else if(prop==='rewind'){
+    edge(19,58,8,9,brown);edge(77,58,8,9,brown);
+    edge(5,6,94,55,brown);edge(9,10,75,47,'#231d30');
+    for(const y of [19,31]){oval(89,y,4,4,ink);oval(89,y,3,3,paper);}
+    for(let y=42;y<=53;y+=3)box(87,y,5,1,ink);
+    if(still?.readyState>=2)c.drawImage(still,11,12,71,40);
+    if(flash||elapsed>=2520)snow(11,12,71,40);
+    const x=79-Math.round(22*Math.min(1,Math.max(0,(elapsed-800)/1500)));
+    box(13,52,67,2,'#766269');box(13,52,x-13,2,sun);box(x-1,51,3,4,light);
+    return;
+  }else if(prop==='rabbit'){
     for(const d of [-1,1]){
       edge(47+10*d,5,11,32,light);box(51+10*d,10,3,19,'#ffb3a4');
     }
@@ -58,6 +132,7 @@ function paintMemento(canvas,prop){
       oval(x-3,18,3,1,sun);
     }
     star(37,52);star(67,52);
+    if(prop==='piano'&&flash)snow(14,36,77,13);
   }else if(prop==='film'){
     edge(10,9,84,54,brown);edge(13,11,78,48,'#814331');
     for(let x=15;x<80;x+=24)box(x,13,2,44,'#98563c');
@@ -81,6 +156,10 @@ function paintMemento(canvas,prop){
     oval(52,36,28,28,ink);oval(52,35,26,26,sun);oval(52,34,22,22,light);
     oval(52,34,19,19,'#f5ac51');heart(52,34,'#b5354a');
     star(39,21);star(65,48);
+  }else if(typeof riftProps==='object'&&Object.hasOwn(riftProps,prop)){
+    // Second-act props live with the act in rift.js.
+    riftProps[prop]({box,edge,oval,star,heart,snow,ink,paper,light,sun,leaf,pink,brown});
+    return;
   }else{
     edge(32,2,40,68,'#ff9bbd');edge(35,5,34,60,'#ffebf0');
     box(46,6,12,3,ink);heart(52,21,'#e9275e');
@@ -90,5 +169,7 @@ function paintMemento(canvas,prop){
     }
     edge(44,53,16,7,leaf);
   }
-  star(16,16);star(87,58);
+  if(!['plaque','clock','parcel','address','envelope'].includes(prop)){
+    star(16,16);star(87,58);
+  }
 }

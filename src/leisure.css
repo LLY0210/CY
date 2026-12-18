@@ -103,23 +103,6 @@
 .phone-tabs { display:flex; border:2px solid #ac4363; border-radius:14px; background:#fff6f8; gap:4px; padding:3px }
 .phone-tabs button { flex:1; height:calc(4.8 * var(--unit)); min-height:33px; border-radius:9px }
 .phone-tabs button[aria-pressed=true] { color:#fff; background:#af3159; box-shadow:inset 0 -3px #85223f }
-#pair-status { font-weight:700; padding:4% 0; font-size:.92em }
-#tiles { display:grid; grid-template-columns:repeat(4,1fr); gap:calc(.92 * var(--unit)) }
-#tiles button {
-  position:relative; aspect-ratio: .91; border:2px solid #633650; border-radius:10px;
-  background:linear-gradient(140deg,#e27e93,#bd527e); box-shadow:inset 0 0 0 3px #ffb59c,0 3px #58314c;
-  display:grid; place-items:center;
-}
-#tiles button:not(.revealed)::after {
-  content:"✦"; font-size:1.75em; line-height:1; color:#ffed9c; text-shadow:0 2px #87354c;
-}
-#tiles button:not(.revealed) canvas { display:none }
-#tiles button.revealed { background:#fff9d6; box-shadow:inset 0 0 0 3px #ffd17a,0 2px #633650 }
-#tiles button.paired { background:#ebffe1; border-color:#487455; box-shadow:inset 0 0 0 3px #b4d7a1,0 2px #487455 }
-#tiles button.paired::after { content:"✓"; position:absolute; right:4px; bottom:0; color:#286143; font-size:12px }
-#tiles canvas { width:86% }
-#deal { padding:0 16px; height:calc(5.3 * var(--unit)); min-height:36px; margin-top:5%; background:#fff5e6; border:2px solid #724861; border-radius:13px; font-size:.93em }
-#pocket #deal { background:#fff6f8; border-color:#ac4363 }
 #album-photo[data-frame="peace"] { background-size:auto 102.4%; background-position:top }
 #album-photo { margin-top:5%; aspect-ratio:1.1; background:#531f30 center / contain no-repeat; border:2px solid #853048; border-radius:10px; touch-action:pan-y }
 .photo-tools { display:flex; align-items:center; justify-content:space-between; gap:4px; margin:4% 0 0; height:calc(5.6 * var(--unit)); min-height:36px }
@@ -155,10 +138,6 @@
   .phone-bar { padding-bottom:3px; font-size:10px }
   .phone-tabs { padding:1px }
   .phone-tabs button { min-height:24px; height:5dvh }
-  #tiles { gap:5px }
-  #tiles button { aspect-ratio:1.14; border-radius:7px }
-  #pair-status { padding:5px 0 }
-  #deal { min-height:24px; margin-top:8px }
   #album-photo { aspect-ratio:1.4 }
   .photo-tools button { width:30px; height:30px }
   #table-menu { bottom:6%; padding:9px 18px 14px; width:min(402px,88vw) }

@@ -79,10 +79,11 @@ export async function checkStory(browser,file){
     await text('#dream-text','他们一开始喜欢的我的那个样子');
     await press('#meal-player');await next();
     assert.equal(await opening.count(),0);
-    await text('#dream-text',today);await next();await text('#dream-text','今年，你还喜欢她吗？');
+    await text('#dream-text',today);await next();await text('#dream-text','现在，你还喜欢她吗？');
     await text('#dream-voice','录音下的留言');
     await finish();
     await text('.visitor-tag span','？？？');
+    await press('#wall-scroll');await text('#dream-text','好眼熟');await next();
     await press('[data-place=calendar]');await text('#dream-text',today);
     await get('#dream-actions button').last().click();
     await text('#memory-book','0 / 5');
@@ -164,6 +165,8 @@ export async function checkStory(browser,file){
     }
     await text('#dream-text','霍锦年、岳绮罗、白晓荷、李意迟');
     await text('#memory-book','0 / 5');await next();
+    await text('#dream-actions','拿起照片');await next();await next();await next();
+    await text('#dream-text','两颗小星星');await shot('stars');await next();
     await text('#dream-voice','初见');await finish();
     await text('#memory-book','1 / 5');
     await press('#story-menu');await text('#dream-text','初见');
@@ -180,6 +183,7 @@ export async function checkStory(browser,file){
     await page.waitForFunction(()=>document.querySelector('#cinema video').currentTime>=61);
     await press('#cinema-extra');await shot('concert');
     await next();
+    await text('#dream-text','琴键上');await next();
     const cheer='#cheer-prop';
     // Compare the visible poses. A browser can change how it antialiases
     // edges after reading a canvas, even when the pose stays the same.
@@ -204,18 +208,22 @@ export async function checkStory(browser,file){
     await shot('cheer');await audit();
     await press(cheer);assert(difference(await frame(),waving)>.0005);
     await finish();await text('#memory-book','2 / 5');
+    await press('#wall-scroll');await text('#dream-text','陈瑶');await next();
+    await helpers(page).decode('#dream-scroll img');await shot('scroll');await audit();await next();
+    await press('[data-place=about]');await text('#dream-text','2015');await next();
     await press('[data-place=stage]');
     await text('#dream-actions','重温这段记忆');
     await next();await finish();await text('#memory-book','2 / 5');
     async function film(){
       await press('[data-place=brands]');
-      await text('#dream-text','0104');
+      await text('#dream-text','初雪');
       for(let n=0;n<6;n++)await next();
       await text('#dream-heading','第二场雪');
       await text('#dream-text','初雪那天');await next();
       await text('#dream-text','没那么在意');await next();
       await text('#dream-text','她拍给七仔看的雪');await next();
       await text('#dream-text','第二次下雪');await next();
+      await text('#dream-text','录像日期');await next();
       await checkClip('snow',12.03);
       await seek(11.45);
       await get('#snow-touch').waitFor();
@@ -294,9 +302,14 @@ export async function checkStory(browser,file){
     for(let i=0;i<3;i++){
       await press('#take-bite');
       if(!i){await text('#dream-text',mobile?'先咬一块酥肉':'第一筷子');await shot('meal');}
+      if(i===1){
+        await next();await text('#dream-text','半空');await next();
+        await text('#dream-text','我在给谁留呀');await shot('share');await next();
+        await text('#dream-text','两双筷子');
+      }
       if(i<2){await finish();continue;}
       await text('#meal-finish',mobile?'最后一根面条也吃完啦':'只剩辣椒啦');
-      await next();await text('#dream-text','两双筷子');await next();await next();await next();
+      await next();await text('#dream-text','那把椅子');await next();await next();await next();
       await text('#dream-text',mobile?'什么都没拍着的录像':'桌上多出来的那双筷子');
       await text('#dream-voice','三餐按时吃饭奖');await shot('meal-prize');
       await press('#dream-actions button:last-child');await playing();
@@ -315,17 +328,19 @@ export async function checkStory(browser,file){
     if(mobile)await film();
     await text('#memory-book','4 / 5');
     await clue();
-    await text('#dream-letter','一年后的我');
+    await text('#dream-actions','揉揉眼睛');await next();
+    await text('#dream-text','靠窗的黑色沙发');await next();
+    await text('#dream-letter','现在的我');
     await audit();await shot('letter');
     for(let n=0;n<6;n++)await next();
     await text('#dream-text','折');
     await next();
-    await text('#dream-letter',name);await text('#dream-letter','去年，'+today);
+    await text('#dream-letter',name);await text('#dream-letter','某年 '+today);
     assert.equal(await get('#dream-letter b').count(),0);
     await text('.visitor-tag span',name);
     const lines=[];
     const textWhenReady=label=>get('#cinema-main').filter({hasText:label}).waitFor();
-    for(let n=0;n<30;n++){
+    for(let n=0;n<40;n++){
       if(await get('#cinema').isVisible()){
         await checkClip('ten-seconds',30.18);
         await seek(25.87);
@@ -341,18 +356,21 @@ export async function checkStory(browser,file){
       if(await get(cheer).isVisible() && (await get('#dream-text').textContent()).includes('小纸条')){
         await text('#dream-actions','递出应援棒');
       }
-      if((await get('#dream-text').textContent())==='今年，你还喜欢她吗？'){
-        await text('#dream-voice','去年的留言');
+      if((await get('#dream-text').textContent())==='现在，你还喜欢她吗？'){
+        await text('#dream-voice','以前的留言');
         assert(!await page.evaluate(()=>window.speechSynthesis?.speaking));
       }
       lines.push(await get('#dream-text').textContent());
       await next();
     }
-    assert(lines.includes('今年，你还喜欢她吗？'));
+    assert(lines.includes('现在，你还喜欢她吗？'));
     assert(lines.some(l=>l.includes('一直喜欢陈瑶')));
     assert(lines.some(l=>l.includes('隔世楼')));
     assert(!await get('#cinema video').count());
-    await text('#dream-text','敲门来应了');
+    for(const cue of ['秒针往回','下面的名字','敲门来应了','自己往回退了十秒'])
+      assert(lines.some(line=>line.includes(cue)),cue);
+    await text('#dream-heading','第一幕 · 完');
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('qizai.act2.v1')).rewind),10);
     await shot('end');
     await get('#dream-actions button').last().click();
     const greeting=lines.findIndex(line=>line.includes('这里是104光年吗'));
@@ -368,13 +386,13 @@ export async function checkStory(browser,file){
     await text('#room-guide','0 / 6');
     await text('#edit-visitor',name);
     await press('#edit-visitor');
-    await text('#start-story','重温');
+    await text('#start-story','灯亮着');
     await press('#open-cinema');await get('#cinema-list').waitFor();
     await press('#cinema-list [data-clip=heart]');await checkClip('heart',34.32);
     await press('#cinema-exit');await press('#cinema-exit');
-    await text('#start-story','重温');
+    await text('#start-story','灯亮着');
     await press('#start-story');
-    await text('#dream-text','黑色沙发');
+    await text('#dream-text','门在身后合上');
     await press('#dream-exit');
     await get('#dream-actions button').filter({hasText:'自由玩'}).click();
     await page.waitForURL('**#room');

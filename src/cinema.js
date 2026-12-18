@@ -9,7 +9,7 @@ const Cinema=(()=>{
   const clips={
     'ai-ni':['第三章 · 《爱你》','舞台视频　微博 @江江要开心-_','那两个音符响起来的时候，我好像又回到了台下。'],
     snow:['第四章 · 第二场雪','','就是这段了。十二秒的雪。'],
-    heart:['第五章 · 送给七仔的心','','电子相框里多了一段录像。她手里拿着什么？'],
+    heart:['第四章 · 送给七仔的心','','电子相框里多了一段录像。她手里拿着什么？'],
     'ten-seconds':['终章 · 陪我倒回去十秒','','就是她转过身来笑的那一下。准备好了吗？']
   };
   const has=id=>id==='screenings'||Object.hasOwn(clips,id);
@@ -50,7 +50,7 @@ const Cinema=(()=>{
     const wasPlaying=!audio.paused;
     audio.pause();
     let ended=false,phase='first',frame,stopFans,wave=-1;
-    const finish=continueLabel||'回放映室';
+    const finish=continueLabel||'返回放映室';
     list.hidden=true;screening.hidden=false;
     dialog.dataset.clip=id;
     const creditLine=$('#cinema-credit');
@@ -129,7 +129,7 @@ const Cinema=(()=>{
       video.currentTime=time;
       if(next==='first')say('我',intro,avatar);
       else if(next==='rewind')say('访客','哎，倒多了。');
-      else if(pair)say('我','去年看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
+      else if(pair)say('我','以前看到这儿，我一转头，旁边只有一只兔子。今天有你啦。');
       play();
     }
     async function play(){
