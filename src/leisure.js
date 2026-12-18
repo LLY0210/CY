@@ -10,7 +10,8 @@ const Leisure=(()=>{
     {name:'辣子鸡',id:'chicken',done:'辣子鸡，只剩辣椒啦！'}
   ];
   let mode='',avatar=0,paintTimer,tapUntil=0,drink='coconut';
-  let scene=null;
+  let scene=null,hugStart=0;
+  const couchView=$('#couch'),couchActor=$('#couch-actor'),line=$('#couch-line');
   const phoneTime=()=>{$('.phone-bar time').textContent=new Date().toTimeString().slice(0,5);};
 
   // Keep the seat and the on-screen controls visible together, even after
@@ -19,6 +20,7 @@ const Leisure=(()=>{
     const w=viewport.clientWidth,h=viewport.clientHeight;
     const W=world.clientWidth,H=world.clientHeight;
     if(!mode||!w||!h)return;
+    if(mode==='couch')return;
     const stacked=w<=h,sofa=mode==='sofa';
     const scale=sofa?(stacked?2.54:2.02):(stacked?Math.min(1.65,w/W*4.25):1.9);
     const zoom=Math.max(scale,1.05);
@@ -35,20 +37,26 @@ const Leisure=(()=>{
     if(!mode)return;
     const t=reduced.matches?0:performance.now();
     if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil,scene?.sleeping);
+    else if(mode==='couch'){
+      const since=performance.now()-hugStart;
+      Poses.cuddle(couchActor,avatar,t,hugStart&&since<900?(reduced.matches ? .5 : since/900):0);
+    }
     else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene,$('#napoleon'),held,sipping?(reduced.matches ? .5 : Math.min(1,(t-sipStart)/1000)):0);
   }
   function open(activity,id,options=null){
     mode=activity;avatar=id;scene=options;
     lounge.dataset.activity=mode;
     viewport.inert=true;
-    exit.hidden=actor.hidden=false;
-    const sofa=mode==='sofa';
-    $('span',exit).textContent=sofa?'放下手机':'离开餐桌';
-    phone.hidden=!sofa||!!scene?.rest;table.hidden=sofa;
+    exit.hidden=false;
+    const sofa=mode==='sofa',couch=mode==='couch';
+    actor.hidden=couch;couchView.hidden=!couch;
+    $('span',exit).textContent=couch?'站起来':sofa?'放下手机':'离开餐桌';
+    phone.hidden=!sofa||!!scene?.rest;table.hidden=sofa||couch;
+    if(couch){hugStart=0;catPose('sleep');say('抱着白兔玩偶，躺在沙发上看电视，小呼趴在脚边。');tvOn(true);}
     if(sofa&&!scene?.rest){
       phoneTime();
       browse(0);
-    }else if(!sofa)menu();
+    }else if(!sofa&&!couch)menu();
     frameView();paint();
     exit.focus({preventScroll:true});
     paintTimer=setInterval(()=>{
@@ -63,13 +71,70 @@ const Leisure=(()=>{
     clearInterval(paintTimer);clearTimeout(chewing);chewing=0;resetSip();
     if(mode==='meal')drink='coconut';
     mode='';tapUntil=0;scene=null;
-    exit.hidden=actor.hidden=phone.hidden=table.hidden=true;
+    exit.hidden=actor.hidden=phone.hidden=table.hidden=couchView.hidden=true;
+    say('');
+    if(tvPlaying)tvOn(false);
     delete lounge.dataset.activity;
     viewport.inert=false;
     world.style.removeProperty('transform');
   }
 
   phone.addEventListener('click',()=>{tapUntil=performance.now()+360;paint();});
+  // Hugging the rabbit: a squeeze, two hearts and a line.
+  const hugLines=['软乎乎的，还带着一点太阳的味道。','兔子的长耳朵蹭到脸上，有点痒。','抱紧一点。电视里的歌，正唱到好听的地方。','白兔窝在怀里，乖乖的。','把下巴搁在兔子头上，刚刚好。'];
+  let hugs=0,lineTimer;
+  function say(words){
+    clearTimeout(lineTimer);line.textContent=words;
+    if(words)lineTimer=setTimeout(()=>{line.textContent='';},5000);
+  }
+  // Sitting down turns the TV on with 《爱你》's video; the game's songs wait until it is off.
+  const tv=$('#couch-tv'),power=$('#tv-power');
+  let tvPlaying=false;
+  function tvOn(on){
+    tvPlaying=on;
+    power.textContent=on?'关电视':'开电视';
+    tv.classList.toggle('on',on);
+    if(!on){tv.pause();Site.music.hold(false);return;}
+    Site.music.hold(true);
+    if(!tv.getAttribute('src'))tv.src=asset('assets/story/ai-ni.mp4');
+    tv.muted=false;
+    // Opened straight from an address, before any tap: play quietly until the first tap.
+    tv.play().catch(error=>{
+      if(error.name!=='NotAllowedError'||!tvPlaying)return;
+      tv.muted=true;tv.play().catch(()=>{});
+    });
+  }
+  power.onclick=()=>tvOn(!tvPlaying);
+  couchView.addEventListener('pointerdown',()=>{if(tvPlaying&&tv.muted)tv.muted=false;});
+  function hug(){
+    hugStart=performance.now();
+    say(hugLines[hugs++%hugLines.length]);
+    paint();
+    if(reduced.matches)setTimeout(paint,950);
+  }
+  couchActor.onclick=$('#hug').onclick=hug;
+  // Xiao Hu naps at the visitor's feet: the rebuilt model's pose sheet (also used in src/home.js).
+  const couchCat=$('#couch-cat'),sheet=$('#hu-poses');
+  // The knitted blanket laid over the visitor is the same artwork, clipped in src/leisure.css.
+  $('.couch-front').src=$('.couch-stage img').getAttribute('src');
+  const cells={sleep:[0,0],awake:[1,0]};
+  const catLines=['小呼抬头看了看你，尾巴轻轻扫了两下。','小呼打了个哈欠，往你脚边又挤了挤。','小呼竖起耳朵，也盯着电视看了一会儿。'];
+  let catNaps=0,catTimer;
+  function catPose(name){
+    clearTimeout(catTimer);
+    if(!sheet.naturalWidth){sheet.addEventListener('load',()=>catPose(couchCat.dataset.pose||name),{once:true});return;}
+    const c=couchCat.getContext('2d'),[col,row]=cells[name],w=sheet.naturalWidth/2,h=sheet.naturalHeight/2;
+    c.clearRect(0,0,couchCat.width,couchCat.height);
+    c.drawImage(sheet,col*w,row*h,w,h,0,0,couchCat.width,couchCat.height);
+    couchCat.dataset.pose=name;
+  }
+  function pet(){
+    catPose('awake');
+    say(catLines[catNaps++%catLines.length]);
+    catTimer=setTimeout(()=>catPose('sleep'),3800);
+  }
+  couchCat.onclick=pet;
+  couchCat.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pet();}};
   const photos=[
     [media.forest,'绿意耳畔'],[media.portrait,'午后暖阳'],
     ...category('endorse').filter(item=>item.img).map(item=>[item.img,item.title])

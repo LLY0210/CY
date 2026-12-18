@@ -5,7 +5,8 @@ import { extname, join, posix } from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
-const previewAct=process.argv.includes('--act-one');
+const previewCat=process.argv.includes('--xiaohu');
+const previewAct=previewCat||process.argv.includes('--act-one');
 const previewLoft=process.argv.includes('--loft');
 // --game: a trial folder for friends with only the game (door, rooms, both acts, little games), no website.
 const gameOnly=process.argv.includes('--game');
@@ -156,6 +157,7 @@ output=output.replace('</body>',()=>[attribution,loader,...scripts,'</body>'].ma
   i===0 || src==='</body>' ? src : '<script>\n'+src+'\n</script>').join('\n'));
 assert(output.includes('window.offlineAsset = path =>') && output.includes('window.QIZAI = {'));
 if(previewAct) output=output.replace('<body>','<body data-preview-act>');
+if(previewCat) output=output.replace('<body data-preview-act>',"<body data-preview-act><script>if(!location.hash)history.replaceState(null,'','#bedroom');</script>");
 if(hdAwards||previewAct) mkdirSync('output',{recursive:true});
 if(previewLoft) output=output.replace('<body>','<body data-preview-loft>');
 if(gameOnly){
@@ -163,6 +165,6 @@ if(gameOnly){
   mkdirSync(gameFolder,{recursive:true});
   writeFileSync(join(gameFolder,'怎么玩.txt'),'﻿'+text('tools/game-readme.txt').replaceAll('\n','\r\n'));
 }
-const path=gameOnly ? join(gameFolder,'醒在104光年.html') : previewAct ? join('output','醒在104光年·第一幕.html') : hdAwards ? join('output',previewLoft?'104光年·3D小屋.html':'104光年·领奖高清版.html') : '104光年.html';
+const path=gameOnly ? join(gameFolder,'醒在104光年.html') : previewAct ? join('output',previewCat?'小呼·本地试玩.html':'醒在104光年·第一幕.html') : hdAwards ? join('output',previewLoft?'104光年·3D小屋.html':'104光年·领奖高清版.html') : '104光年.html';
 writeFileSync(path,output);
 console.log('Built '+path+' with '+Object.keys(payload).length+' embedded resources, '+Buffer.byteLength(output)+' bytes.');

@@ -92,7 +92,10 @@
     updateTime();
     updateMusic();
   }
+  // While the living-room TV plays (the sofa view), the songs wait and carry on afterwards.
+  let held = false, heldPlaying = false;
   function start() {
+    if (held) { heldPlaying = true; return; }
     ensureTrack();
     // A page reloaded inside the game has had no tap yet, and browsers refuse sound until one:
     // the songs then wait for the first tap (a music button handles its own tap).
@@ -101,6 +104,7 @@
       const events = ['pointerup','keydown'];
       const once = event => {
         events.forEach(type => removeEventListener(type, once, true));
+        if (held) { heldPlaying = true; return; }
         if (mode === 'game' && audio.paused && !event.target.closest?.('[data-music]')) { ensureTrack(); audio.play().catch(() => {}); }
       };
       events.forEach(type => addEventListener(type, once, true));
@@ -145,6 +149,7 @@
     const game = mode === 'game' && track !== aini;
     if (!audio.paused) { audio.pause(); updateMusic(); if (game) Site.storage.save(gameKey, false); return; }
     if (game) Site.storage.save(gameKey, true);
+    held = false;
     ensureTrack();
     try { await audio.play(); }
     catch (e) {
@@ -159,6 +164,14 @@
   updateTime();
   updateMusic();
   Site.music = {
+    // The TV on the sofa: hold(true) pauses whatever plays, hold(false) carries on if it was playing.
+    hold(on) {
+      if (on === held) return;
+      if (on) { heldPlaying = !audio.paused; audio.pause(); held = true; return; }
+      held = false;
+      if (heldPlaying) start();
+      heldPlaying = false;
+    },
     // Entering the game starts its songs where they were left (the entering tap lets the browser play
     // sound); leaving it for the website stops them and puts 《爱你》 back behind the earphone.
     game(on) {

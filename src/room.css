@@ -295,7 +295,14 @@
 }
 #bed-scene { position:absolute; inset:0; pointer-events:none; overflow:hidden }
 #bed-scene canvas { position:absolute; transform:translate(-50%,-50%); filter:drop-shadow(0 3px 2px #66312333) }
-#bed-scene #sleepy-cat { width:13.8%; z-index:1; image-rendering:auto }
+#bed-scene #sleepy-cat { width:16.5%; z-index:1; image-rendering:auto }
+@media (prefers-reduced-motion:no-preference) {
+  #bed-scene:not(.rolling) #sleepy-cat,#loft-cat {
+    animation:hu-nap 3.8s ease-in-out infinite;
+    transform-origin:50% 80%;
+  }
+  @keyframes hu-nap { 50% { scale:1 1.017 } }
+}
 #bed-scene #tumbler { width:9.4%; image-rendering:auto }
 #lounge:has(.rolling) :is(#visitor,#furniture,.room-controls),#lounge[data-activity] #to-bed { display:none }
 #lounge:has(.rolling) #room-viewport { overflow:hidden }

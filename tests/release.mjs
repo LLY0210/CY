@@ -191,6 +191,14 @@ async function gameMusic(page) {
   await page.evaluate(()=>{location.hash='games';});
   await page.evaluate(()=>{location.hash='dining';});
   assert(!await paused()&&await time()>1.2,'the song carries on through the door and the games');
+  // On the sofa the TV plays 《爱你》 and the song waits; standing up, it carries on where it was.
+  await page.evaluate(()=>{location.hash='couch';});
+  await page.waitForFunction(()=>document.querySelector('#audio').paused);
+  const waited=await time();
+  await page.evaluate(()=>{location.hash='room';});
+  await playing();
+  assert(await time()>=waited-.3,'the song carries on after the TV');
+  await page.evaluate(()=>{location.hash='dining';});
   // The website keeps 《爱你》 behind the earphone: leaving the game stops the song.
   await page.evaluate(()=>{location.hash='room';});
   await press('#leave-room');

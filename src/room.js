@@ -40,7 +40,10 @@
     ['letters','茶几信封','七仔来信',703,566,165,106,733,735],
   ];
   const living=[
-    ['sofa','黑色沙发','躺下玩手机',320,705,290,245,565,879],
+    // The black sofa has two spots: the backrest half for the phone, the blanket half for the TV
+    // (the view from the sofa, src/leisure.js).
+    ['sofa','黑色沙发','躺下玩手机',272,640,180,180,565,879],
+    ['couch','黑色沙发','躺下看电视',442,735,160,130,565,879],
     ['bedroom','卧室过道','去卧室 →',872,218,156,187,1065,492],
     ['dining','过道','去餐厅 →',1140,310,204,165,1152,390],
   ];
@@ -302,7 +305,7 @@
       note(place.id==='coconut'?'椰汁拿好啦，去餐桌吃饭吧！':story.active?'用外卖买的咖啡豆冲了一杯。冲好啦，去餐桌吃饭吧！':'咖啡冲好啦，去餐桌吃饭吧！');
       return;
     }
-    if(story.active){story.visit(place.id);return;}
+    if(story.active){story.visit(place.id==='couch'?'sofa':place.id);return;}
     // The trial copy has no website pages behind the stars; their memories wait in the story.
     if(gameOnly&&!place.daily){note('这里藏着一段回忆。回到门口点「我是房主」，在情景模式里找回它吧。');return;}
     if(!place.daily){
@@ -425,7 +428,7 @@
   // still open the original page immediately, including after a refresh.
   function navigate(id,replace=false){
     if(location.hash!=='#'+id){
-      const state=id==='sofa'||id==='meal'?{fromRoom:area}:null;
+      const state=id==='sofa'||id==='couch'||id==='meal'?{fromRoom:area}:null;
       history[replace?'replaceState':'pushState'](state,'','#'+id);
     }
     display();
@@ -486,10 +489,10 @@
     const id=['games','dabao','mole','warm','bath'].includes(route)||Cinema.has(route)?'welcome':route;
     const owner=id==='story'||id==='story-dining'||id==='story-bedroom';
     const currentArea=id==='dining'||id==='meal'||id==='story-dining'?'dining':
-      id==='bedroom'||id==='story-bedroom'?'bedroom':id==='room'||id==='sofa'||id==='story'?'room':'';
+      id==='bedroom'||id==='story-bedroom'?'bedroom':id==='room'||id==='sofa'||id==='couch'||id==='story'?'room':'';
     if(loft.active)loft.show('');
     if(currentArea!=='dining'){Leisure.clearDessert();Leisure.setDrink('coconut');}
-    const activity=id==='sofa'||id==='meal';
+    const activity=id==='sofa'||id==='couch'||id==='meal';
     const inRoom=!!currentArea;
     // The trial copy only has the game: any website address opens the door instead.
     if(gameOnly&&id&&!inRoom&&id!=='welcome'){history.replaceState(null,'','#welcome');display();return;}

@@ -315,3 +315,34 @@ img[data-frame="portrait"] { aspect-ratio:25/36; object-fit:cover; object-positi
   @keyframes tv-off { 70% { transform:scaleY(.015); filter:brightness(3) } to { transform:scale(0) } }
   @keyframes darken-tv { to { background:#100e18 } }
 }
+
+/* Xiao Hu waits on the mat, framed by the line of light under the door. */
+#hu-entry,#dream[data-effect=hubu] #souvenir { display:none }
+#dream[data-effect=hubu] #hu-entry {
+  display:block; position:absolute; inset:0; overflow:hidden;
+  border:.9cqw solid #613a2d; border-radius:4cqw;
+  background:linear-gradient(115deg,#512c3e55,transparent 58%),
+    linear-gradient(#eca878 0 59%,#9d573a 59% 61%,#623928 61% 64%,transparent 64%),
+    repeating-linear-gradient(#edb782 0 5cqw,#cf885d 5.2cqw 5.5cqw);
+  box-shadow:0 6px 0 #361e2b55,inset 0 0 2cqw #70322c55;
+}
+#hu-entry div {
+  position:absolute; width:64%; right:6%; bottom:36%; height:80%;
+  border-inline:2cqw solid #653524;
+  background:linear-gradient(90deg,transparent 49%,#58281e 49% 51%,transparent 51%),
+    repeating-linear-gradient(90deg,#85412f,#a15a38 12%,#87442d 32%);
+  box-shadow:0 2px 0 #fffbd4,0 1.4cqw 4cqw #ffe99e,0 2cqw 12cqw #ffebaa;
+}
+#hu-entry div::before,#hu-entry div::after {
+  content:''; position:absolute; bottom:10%; width:36%; height:53%;
+  left:7%; border:.8cqw solid #683127; box-shadow:inset 0 0 0 .6cqw #c8814d,0 .5cqw #c8814d;
+}
+#hu-entry div::after { left:57% }
+#hu-entry::after {
+  content:''; position:absolute; bottom:7%; left:4%; right:8%; height:22%;
+  border-radius:50%; background:radial-gradient(ellipse,#75371f77 10%,#a557281c 68%,transparent 72%);
+}
+#hu-entry canvas {
+  position:absolute; z-index:1; bottom:2%; left:6%; width:83%;
+  filter:drop-shadow(0 .8cqw .65cqw #592a1f66);
+}

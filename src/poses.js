@@ -251,5 +251,45 @@ const Poses=(()=>{
     if(finished||reach>10||lift>.7)heart(65,24-sway,'#ef4e64');
     if(finished)heart(30,18+sway,'#ff864e');
   }
-  return {recline,seated,thumbnail,drinkIcon};
+  // Lying on the black sofa to watch TV, seen from behind: feet to the left, head on the armrest
+  // to the right, hugging the white rabbit, whose head and ears peek up over the visitor's side.
+  // A squeeze (0–1) pulls it closer.
+  function cuddle(canvas,id,t,squeeze=0){
+    const {c,heart}=pen(canvas,96,56,5);
+    const {body,arm}=mascot(c,id);
+    const breath=Math.sin(t/900)*.45, s=Math.sin(Math.min(1,squeeze)*Math.PI);
+    const fur='#fffaf2',seam='#9a7466',inner='#f7b9b4';
+    function blob(x,y,rx,ry,angle,fill,line=seam,width=.9){
+      c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+      c.fillStyle=fill;c.fill();if(line){c.strokeStyle=line;c.lineWidth=width;c.stroke();}
+    }
+    // Shadow on the knitted blanket.
+    blob(50,51,30,4.5,0,'#5b31402e',null);
+    // The rabbit held at the chest, facing us: long ears first, then its round head.
+    const rx=61-s, ry=27+s*.8;
+    for(const [d,tilt] of [[-1,-.42],[1,-.12]]){
+      const wiggle=tilt+Math.sin(t/430+d)*.05*(1+s*3);
+      c.save();c.translate(rx+d*3.4,ry-5);c.rotate(wiggle);
+      blob(0,-8.5,3.1,9,0,fur);blob(0,-9,1.4,6.6,0,inner,null);
+      c.restore();
+    }
+    blob(rx,ry,8.2,7,0,fur);
+    for(const d of [-1,1]){
+      blob(rx+d*3,ry,.95,1.25,0,'#4d2c35',null);
+      blob(rx+d*4.8,ry+2.3,1.6,.9,0,'#f6a9a6aa',null);
+    }
+    blob(rx,ry+1.6,.9,.65,0,'#e48c8f',null);
+    // The visitor's back, stretched along the seat; feet tucked up at the far end.
+    for(const [x,y,a] of [[27,44,-.5],[31,48,-.2]])body(x,y,4.4,2.7,a);
+    body(51,41-breath*.4+s*.4,21+s,11.5-s*.6,-.08);
+    // One arm round the rabbit, its paw resting on the rabbit's cheek.
+    arm(60,39,54,34,55+s,29);
+    body(55+s,29,2.7,2.8);
+    // The back of the head on the armrest, tipped toward the TV; it nuzzles in on a squeeze.
+    Visitor.draw(face,id,'up',0,false,'sit');
+    c.save();c.translate(76-s*2.5,29+breath+s);c.rotate(-.4+.12*s);
+    c.drawImage(face,-18,-17,36,32);c.restore();
+    if(s>.2){heart(55,7-Math.round(s*3),'#f94f72');heart(73,10-Math.round(s*2),'#ff864e');}
+  }
+  return {recline,seated,cuddle,thumbnail,drinkIcon};
 })();

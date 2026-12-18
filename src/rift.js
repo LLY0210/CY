@@ -937,15 +937,6 @@ const riftProps={
     box(10,18,84,38,'#bfe6f566');for(let i=0;i<8;i++)box(14+i*10,20+i*4,8,1,'#ffffff55');
     edge(46,54,12,10,sun);box(50,57,4,3,'#7a5530');
   },
-  hubu({box,oval,edge,brown,ink,light}){
-    edge(64,2,34,68,brown);box(68,6,26,60,'#a8653f');oval(90,38,2,2,'#e8c48a');
-    oval(36,52,24,10,'#dfdcd9');oval(36,51,22,8,'#fffaf1');
-    for(let i=0;i<4;i++)box(24+i*7,45,2,5,'#aaa5a4');
-    oval(60,50,10,8,'#fffaf1');box(53,40,4,6,'#dfdcd9');box(63,40,4,6,'#dfdcd9');
-    box(56,49,3,1,ink);box(62,49,3,1,ink);box(59,52,2,1,'#cb817f');
-    box(54,58,6,3,light);box(62,58,6,3,light);
-    for(let i=0;i<10;i++)box(4+i*1,50+Math.round(Math.sin(i/2)*2),3,3,'#aaa5a4');
-  },
   den({box,edge,oval,sun}){
     box(0,0,104,72,'#5b3a37');box(0,50,104,22,'#7a4c3a');
     edge(66,8,28,22,'#ffd9a0','#3a2420');box(79,8,2,22,'#3a2420');box(66,18,28,2,'#3a2420');

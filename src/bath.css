@@ -47,20 +47,16 @@
 #bath-gift figure::before {content:'';position:absolute;top:-4%;left:33%;width:35%;height:10%;background:repeating-linear-gradient(45deg,#ffcfa1dd 0 6px,#ffebc1dd 6px 12px);transform:rotate(9deg)}
 #bath-sound {z-index:1}
 
-.hu-eye {display:var(--eye,inline);transform-box:fill-box;transform-origin:center;animation:hu-blink 4.7s linear infinite}
-.hu-grin {display:var(--grin,none)}
-.hu-wink {display:var(--wink,none)}
 #hu-clean {display:none}
-#bath-board.rubbing #hu-face,#bath-round[data-step="3"] #hu-face {--eye:none;--wink:inline}
-#bath-round[data-step="3"] #hu-face {--grin:inline}
 #bath-round[data-step="3"] #hu-clean {display:inline}
-#hu-tail {transform-origin:247px 231px;animation:hu-tail 2.4s ease-in-out infinite alternate}
 .hu-float,#hu-clean {animation:hu-float 2.9s ease-in-out infinite alternate}
-#hu-duck {animation:hu-float 1.8s ease-in-out infinite alternate}
-#hu-face {transition:transform .12s}
-@keyframes hu-tail {from {transform:rotate(-5deg)}to {transform:rotate(7deg)}}
+#hu-duck {animation:hu-duck 1.8s ease-in-out infinite alternate}
+.hu-body {transition:transform .12s}
+/* Xiao Hu (the rebuilt model) breathes slowly in the warm water. */
+.hu-body>svg {transform-box:view-box;transform-origin:150px 238px;animation:hu-breathe 3.6s ease-in-out infinite}
 @keyframes hu-float {to {transform:translateY(-6px)}}
-@keyframes hu-blink {0%,93%,99%,100% {transform:scaleY(1)}96% {transform:scaleY(.08)}}
+@keyframes hu-duck {from {transform:translate(196px,6px)}to {transform:translate(196px,0)}}
+@keyframes hu-breathe {50% {transform:scale(1,1.012)}}
 @keyframes hu-photo {from {transform:translateY(60%) rotate(9deg);opacity:0}}
 @media(prefers-reduced-motion:reduce) {
   #bath-round * {animation:none!important;transition:none!important}

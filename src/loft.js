@@ -13,7 +13,7 @@ function createLoft({actor,tap,go}){
     room:{
       depth:[[0,0],[340,400],[410,441],[700,623],[1024,1024]],
       stops:{about:[558,373],works:[1142,380],stage:[1040,360],calendar:[800,381],
-        letters:[740,731],brands:[217,764],sofa:[362,716],bedroom:[339,851],dining:[1166,819]},
+        letters:[740,731],brands:[217,764],sofa:[362,716],couch:[362,716],bedroom:[339,851],dining:[1166,819]},
       free(x,y){
         if(y<340||(x<914&&y<359)||(x>1150&&y<776))return false;
         if((x<427&&y<448)||(x<490&&y<696)||(x<301&&y<755))return false;
@@ -95,7 +95,7 @@ function createLoft({actor,tap,go}){
     if(!W||!H)return;
     const person=actor(),x=person.x,y=depth(person.y),source=person.sprite;
     const fit=min(W/1536,H/1024);
-    const normal=roof?fit:min(H/1024,W/705);
+    const normal=roof?fit:min(H/1024,W/(area==='bedroom'?852:705));
     zoom=max(zoom,fit/normal);
     const scale=normal*zoom,w=1536*scale,h=1024*scale;
     // Keep the avatar in the safe area while walking. Free panning is
@@ -105,6 +105,8 @@ function createLoft({actor,tap,go}){
         const at=pos+offset;
         return offset+clamp(at,margin,size-margin)-at;
       };
+      // On a portrait screen frame the bed and its occupant beside the visitor.
+      if(area==='bedroom'&&!roof&&!last&&zoom===1)panX=(768-1010)*scale;
       panX=follow(W/2+(x-768)*scale,panX,W,W*.23);
       panY=follow(H/2+(y-512)*scale,panY,H,H*.23);
     }

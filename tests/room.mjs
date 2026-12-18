@@ -165,7 +165,13 @@ async function activities(page){
   assert(await get('#home-tv').evaluate(v=>v.muted&&!v.paused));
   await tap('#to-bed');
   await page.waitForURL('**#bedroom');
-  await get('#sleepy-cat').waitFor();
+  await get('#sleepy-cat[data-pose="sleep"]').waitFor();
+  // file:// treats a sibling WebP as a different origin. Read pixels only in the embedded build.
+  assert.equal(await get('#hu-poses').evaluate(img=>img.naturalWidth),1536);
+  if(await page.evaluate(()=>!!window.offlineAsset))assert(await get('#sleepy-cat').evaluate(el=>{
+    const c=el.getContext('2d');
+    return c.getImageData(360,250,1,1).data[3]>200&&c.getImageData(0,0,1,1).data[3]===0;
+  }),'小呼睡姿应有实体和透明边缘');
   const catBox=await get('#sleepy-cat').boundingBox();
   assert(catBox.x>=0&&catBox.x+catBox.width<=page.viewportSize().width,'小呼应完整出现在手机首屏');
   assert(await get('#home-tv').evaluate(v=>v.paused));
@@ -178,7 +184,7 @@ async function activities(page){
   await tap('#switch-room');
   await page.waitForURL('**#room');
   await tap('#room-guide');
-  await get('#guide-daily button').filter({hasText:'躺下'}).tap();
+  await get('#guide-daily button').filter({hasText:'躺下玩手机'}).tap();
   await page.waitForURL('**#sofa');
   // The phone opens on the album (the pairs game was removed); 「小游戏」 sits beside it.
   assert(await get('#album-photo').isVisible());
@@ -194,6 +200,38 @@ async function activities(page){
   await count('#game-list button',4);
   await tap('#arcade [data-close]');
   await tap('#stand-up');
+  await page.waitForURL('**#room');
+  // 「躺下看电视」 on the black sofa's blanket end: lie down and watch, hugging the white rabbit.
+  assert.equal(await get('[data-place=couch] .place-label').textContent(),'躺下看电视');
+  await get('[data-place=couch]').evaluate(button=>button.click());
+  await page.waitForURL('**#couch',{timeout:15000});
+  assert(await get('#couch').isVisible()&&!await get('#pocket').isVisible());
+  await text('#couch-line','白兔玩偶');
+  // Xiao Hu naps at the visitor's feet (the rebuilt model) and looks up when tapped.
+  await get('#couch-cat[data-pose=sleep]').waitFor();
+  // A file:// page cannot read canvas pixels; the single file can.
+  if(await page.evaluate(()=>!!window.offlineAsset))assert(await get('#couch-cat').evaluate(c=>c.getContext('2d').getImageData(c.width/2,c.height/2,1,1).data[3]>0));
+  assert(await get('.couch-front').evaluate(img=>img.complete&&img.naturalWidth===1672));
+  await tap('#couch-cat');
+  await get('#couch-cat[data-pose=awake]').waitFor();
+  await text('#couch-line','小呼抬头');
+  // Lying down turns the TV on with 《爱你》; 「关电视」 and 「开电视」 switch it.
+  const tvPlaying=()=>page.waitForFunction(()=>{const v=document.querySelector('#couch-tv');return !v.paused&&v.currentTime>.1;},null,{timeout:15000});
+  await tvPlaying();
+  assert(await get('#audio').evaluate(a=>a.paused));
+  await tap('#tv-power');
+  assert(await get('#couch-tv').evaluate(v=>v.paused));
+  await text('#tv-power','开电视');
+  await tap('#tv-power');
+  await tvPlaying();
+  await tap('#hug');await text('#couch-line','软乎乎');
+  // Tap the rabbit in the visitor's arms; the legs lie under the blanket, beside Xiao Hu.
+  const actorBox=await get('#couch-actor').boundingBox();
+  await get('#couch-actor').tap({position:{x:actorBox.width*.64,y:actorBox.height*.45}});await text('#couch-line','长耳朵');
+  await audit(page);await shot('couch');
+  await tap('#stand-up');
+  await page.waitForURL('**#room');
+  assert(!await get('#couch').isVisible());
   await tap('#switch-room');
   await page.waitForURL('**#dining');
   await audit(page);

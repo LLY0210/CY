@@ -310,6 +310,21 @@
   "concat": false
  },
  {
+  "zh": "躺在黑色沙发上，看向电视和茶几",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "电视里在放《爱你》MV",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "小呼趴在脚边",
+  "file": "index.html",
+  "concat": false
+ },
+ {
   "zh": "小七仔的手机",
   "file": "index.html",
   "concat": false
@@ -841,6 +856,16 @@
  },
  {
   "zh": "浏览网站",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "关电视",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "抱紧兔子",
   "file": "index.html",
   "concat": false
  },
@@ -3195,12 +3220,67 @@
   "concat": false
  },
  {
+  "zh": "站起来",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
   "zh": "放下手机",
   "file": "src/leisure.js",
   "concat": false
  },
  {
   "zh": "离开餐桌",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "抱着白兔玩偶，躺在沙发上看电视，小呼趴在脚边。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "软乎乎的，还带着一点太阳的味道。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "兔子的长耳朵蹭到脸上，有点痒。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "抱紧一点。电视里的歌，正唱到好听的地方。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "白兔窝在怀里，乖乖的。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "把下巴搁在兔子头上，刚刚好。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "开电视",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "小呼抬头看了看你，尾巴轻轻扫了两下。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "小呼打了个哈欠，往你脚边又挤了挤。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "小呼竖起耳朵，也盯着电视看了一会儿。",
   "file": "src/leisure.js",
   "concat": false
  },
@@ -5236,6 +5316,11 @@
  },
  {
   "zh": "躺下玩手机",
+  "file": "src/room.js",
+  "concat": false
+ },
+ {
+  "zh": "躺下看电视",
   "file": "src/room.js",
   "concat": false
  },

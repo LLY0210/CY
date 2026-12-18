@@ -249,7 +249,7 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
       $('span',frame).textContent=image.dataset.caption;
     }
     $('#prop-frame').hidden=!prop||!albumPage.hidden;
-    if(!$('#prop-frame').hidden)paintMemento(art,prop);
+    if(!$('#prop-frame').hidden&&prop!=='hubu')paintMemento(art,prop);
     propEffect(prop,view.effect);
     if(view.animate)stopEffect=view.animate(art,caption);
     riftBox.hidden=!view.puzzle;riftBox.replaceChildren();

@@ -174,6 +174,7 @@ export async function checkRift(browser,file,mobile=false){
     // 插曲 · 小呼
     await press('[data-place=door]');
     await text('#dream-text','一直盯着门');
+    await get('#hu-entry canvas[data-pose=wait]').waitFor();
     await until('我们是来做客的');
     await text('#dream-actions','摸摸小呼');
     await next();await next();

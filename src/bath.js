@@ -7,9 +7,14 @@ const Bath=(()=>{
   const steps=$$('#bath-steps button'),progress=$('#bath-progress'),hint=$('#bath-hint');
   const use=(id,x=0,y=0,s=1)=>`<use href="#hu-${id}" transform="translate(${x} ${y}) scale(${s})"/>`;
   const mirror=draw=>[1,-1].map(s=>`<g transform="scale(${s} 1)">${draw(s)}</g>`).join('');
-  // All positions use the same bath coordinates as the pointer and the foam.
-  const tufts=[[123,197],[153,209],[182,198],[218,205],[246,195],[138,229],
-    [174,233],[209,228],[239,232],[126,110],[180,83],[231,109]];
+  // All positions use the same bath coordinates as the pointer and the foam:
+  // two on Xiao Hu's head, one on the cheek, eight along the back, one on the paws.
+  const tufts=[[80,118],[122,112],[148,170],[184,146],[226,140],[270,144],
+    [312,163],[176,200],[219,196],[262,198],[304,212],[62,240]];
+  // Xiao Hu is the rebuilt model: the "awake" cell (top right) of the shared 2 × 2 pose sheet,
+  // lying in the tub at half size, its forepaws drawn again on top of the rim.
+  const sheet=$('#hu-poses').getAttribute('src');
+  const cell=(x,y,w,h,vx,vy,vw,vh)=>`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${vx} ${vy} ${vw} ${vh}"><use href="#hu-sheet"/></svg>`;
   art.innerHTML=`
   <defs>
     <linearGradient id="hu-tile" x2="0" y2="100%"><stop stop-color="#b9ece1"/><stop offset="1" stop-color="#89cdc8"/></linearGradient>
@@ -17,10 +22,7 @@ const Bath=(()=>{
       <rect width="46" height="46" fill="#ecfff5"/><rect x="1" y="1" width="44" height="44" rx="4" fill="url(#hu-tile)"/>
       <path d="M5 10Q5 5 10 5H21" fill="none" stroke="#fff" opacity=".55" stroke-width="2"/>
     </pattern>
-    <radialGradient id="hu-fur" cx=".49" cy=".7" r=".7">
-      <stop stop-color="#fffdf5"/><stop offset=".62" stop-color="#fff9ed"/><stop offset=".9" stop-color="#dad8d4"/><stop offset="1" stop-color="#c1c1c0"/>
-    </radialGradient>
-    <linearGradient id="hu-iris" x2="0" y2="1"><stop stop-color="#49566d"/><stop offset="1" stop-color="#92d7ea"/></linearGradient>
+    <image id="hu-sheet" href="${sheet}" width="1536" height="1024"/>
     <linearGradient id="hu-pink" x2="0" y2="1"><stop stop-color="#ff988b"/><stop offset="1" stop-color="#ffcbaf"/></linearGradient>
     <radialGradient id="hu-glass" cx=".4" cy=".32" r=".7"><stop stop-color="#eeffff" stop-opacity=".15"/><stop offset=".75" stop-color="#dbfcff" stop-opacity=".5"/><stop offset=".92" stop-color="#ffe4fa"/><stop offset="1" stop-color="#a4e5ef"/></radialGradient>
     <g id="hu-bubble"><circle r="12" fill="url(#hu-glass)" stroke="#fff" stroke-width="1.4"/><path d="M-8 -2Q-8 -7 -3 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="6" cy="5" r="2" fill="#fff"/></g>
@@ -49,30 +51,8 @@ const Bath=(()=>{
       <path d="M-24 6H24M-24 11H24" stroke="white" stroke-width="2.5"/>
       ${use('heart',0,-7,.75)}
     </g>
-    <g id="hu-head" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M-66 -23Q-83 -83 -66 -77Q-44 -74 -26 -56Q1 -65 30 -55Q54 -77 69 -77Q80 -72 67 -24Q84 -6 80 13L86 16L78 21L83 24Q65 62 0 61Q-65 62 -83 24L-78 20L-86 15L-80 11Q-84 -4 -66 -23Z" fill="url(#hu-fur)" stroke="#604e4a" stroke-width="3.5"/>
-      ${mirror(()=>`
-        <path d="M40 -49Q59 -66 66 -66L61 -34Q52 -45 40 -49" fill="#f6aca5" stroke="#9e8179" stroke-width="2"/>
-        <path d="M50 -47L61 -52L58 -45L66 -42L60 -39" fill="#fff6e8"/>
-        <path d="M70 -16L54 -13Q68 -8 74 -11M77 2L58 5L76 9" fill="#bab7b3"/>
-        <path d="M20 -51L15 -30Q28 -37 32 -48" fill="#b9b6b5"/>
-        <path d="M28 -23Q37 -27 42 -23" stroke="#a3938b" fill="none" stroke-width="3"/>
-        <ellipse cx="52" cy="22" rx="15" ry="7" fill="#ffb8ad" opacity=".65"/>
-        <path d="M52 17L91 12M54 23L95 26M52 29L84 41" fill="none" stroke="#8a7365" stroke-width="1.8"/>`)}
-      <path d="M-8 -55L0 -29L9 -55M-19 -58L-12 -68L-3 -61L7 -68L13 -59" fill="#b7b7b6"/>
-      <ellipse cx="0" cy="28" rx="35" ry="24" fill="#fffdf9"/>
-      <path d="M-12 25Q-8 39 0 49Q8 44 12 25" fill="#f98895" stroke="#604242" stroke-width="2.4" class="hu-grin"/>
-      <path d="M-15 24Q-8 34 0 23Q8 34 15 24M0 23V19" fill="#fffdf9" stroke="#62413e" stroke-width="3"/>
-      <path d="M-7 15Q0 12 7 15Q6 20 0 21Q-6 20 -7 15Z" fill="#ed8985" stroke="#794e49" stroke-width="2.3"/>
-      ${[-34,34].map(x=>`<g transform="translate(${x},2)">
-        <g class="hu-eye">
-          <circle r="19.4" fill="url(#hu-iris)" stroke="#46393c" stroke-width="3.2"/>
-          <g class="hu-pupil"><circle cy="-2" r="15.7" fill="#332d35"/><circle cx="-5.5" cy="-9" r="5.6" fill="white"/><circle cx="8" cy="4" r="2.9" fill="white"/></g>
-          <path d="M-7 14L-5 12M0 15V13M7 14L5 12" stroke="white" stroke-width="1.7"/>
-        </g><path class="hu-wink" d="M-15 4Q0 -10 15 4" fill="none" stroke="#473332" stroke-width="4.5"/>
-      </g>`).join('')}
-    </g>
-    <g id="hu-portrait">${use('head',180,138,.93)}${use('foam',176,81,1.1)}${use('bubble',238,176,.85)}</g>
+    <!-- The game-list icon: the rebuilt model's face, crowned with foam. -->
+    <g id="hu-portrait">${cell(90,36,180,180,858,66,214,214)}${use('foam',176,64,1.1)}${use('bubble',238,176,.85)}</g>
   </defs>
   <rect width="360" height="330" fill="url(#hu-wall)"/>
   <rect y="257" width="360" height="73" fill="#fbe4bc"/>
@@ -99,40 +79,27 @@ const Bath=(()=>{
   ${mirrorBathFeet()}
   <ellipse cx="180" cy="239" rx="154" ry="27" fill="#fff9df" stroke="#8d513e" stroke-width="3"/>
   <ellipse cx="180" cy="238" rx="145" ry="20" fill="#78d3e2" stroke="#609baa" stroke-width="2"/>
-  <g id="hu-tail" fill="none" stroke-linecap="round">
-    <path d="M237 233Q318 229 302 173Q294 151 312 153" stroke="#67544a" stroke-width="35"/>
-    <path d="M237 233Q318 229 302 173Q294 151 312 153" stroke="#f6f1e7" stroke-width="29"/>
-    <path d="M274 211L285 233M287 196L312 205M288 172L314 168" stroke="#b6b5b4" stroke-width="11" stroke-linecap="butt"/>
-  </g>
-  <g id="hu-cat">
-    <path d="M99 243Q84 191 134 165H226Q276 193 261 243Z" stroke="#604e4a" stroke-width="3.5" fill="url(#hu-fur)"/>
-    <path d="M127 182Q180 212 233 182L222 218L214 215L210 229L200 224L180 244L157 222L149 229L140 214L135 219Z" fill="#fffcf3"/>
-    <g id="hu-face">${use('head',180,132)}</g>
-  </g>
-  <g id="hu-spots">${tufts.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${use('foam',0,0,i===10?1.23:.86)}${use('drop',0,2,.8)}</g>`).join('')}</g>
+  <g id="hu-cat" class="hu-body">${cell(-2,60,384,256,768,0,768,512)}</g>
+  <g id="hu-spots">${tufts.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${use('foam',0,0,i===1?1.23:.86)}${use('drop',0,2,.8)}</g>`).join('')}</g>
   <g stroke="#854734" stroke-width="3">
     <path d="M35 249Q41 300 88 303Q180 317 272 303Q319 300 325 249Z" fill="url(#hu-pink)"/>
     <path d="M53 264Q61 287 79 290" stroke="#ffe0bf" stroke-linecap="round" fill="none" stroke-width="6"/>
     <path d="M35 231Q180 255 325 231C344 228 345 248 327 252Q180 280 33 252C15 249 16 228 35 231Z" fill="#fff9ec"/>
     ${use('heart',180,286,1.3)}
   </g>
-  ${[121,239].map(x=>`<g transform="translate(${x} 241)" stroke="#71584e" stroke-linecap="round">
-    <path d="M-21 1C-21 -31 21 -31 21 1Q20 14 0 11Q-19 14 -21 1Z" stroke-width="3" fill="#fffaf0"/>
-    <path d="M-7 10V3M7 10V3" stroke-width="2.4"/>
-  </g>`).join('')}
-  <g id="hu-duck" stroke="#a75b2b" stroke-linejoin="round" stroke-width="2.6">
+  <clipPath id="hu-paw-clip"><ellipse cx="72" cy="246" rx="57" ry="18"/></clipPath>
+  <g class="hu-body" clip-path="url(#hu-paw-clip)">${cell(-2,60,384,256,768,0,768,512)}</g>
+  <g id="hu-duck" transform="translate(196 6)" stroke="#a75b2b" stroke-linejoin="round" stroke-width="2.6">
     <path d="M76 220C95 195 56 184 51 208Q49 220 36 210Q32 239 62 239Q89 241 76 220" fill="#ffdd4f"/>
     <path d="M77 208Q97 208 81 216L75 214" fill="#ff8f3b"/>
     <circle cx="70" cy="205" r="2" fill="#49333a"/><path d="M46 221Q46 232 58 229" fill="#ffae30" stroke-width="2"/>
   </g>
-  ${use('foam',89,239,.58)}${use('foam',276,243,.74)}
-  <g class="hu-float">${use('bubble',60,150,1.12)}${use('bubble',80,122,.53)}${use('bubble',311,129,.67)}${use('bubble',41,175,.42)}</g>
-  ${use('glint',111,31,.85)}${use('glint',276,148,.65)}${use('glint',157,41,.52)}
+  ${use('foam',152,244,.58)}${use('foam',318,243,.74)}
+  <g class="hu-float">${use('bubble',174,100,1.12)}${use('bubble',203,74,.53)}${use('bubble',311,129,.67)}${use('bubble',22,192,.42)}</g>
+  ${use('glint',111,31,.85)}${use('glint',342,186,.65)}${use('glint',157,41,.52)}
   <g id="hu-clean">
     ${use('heart',138,42,.9)}${use('heart',196,25,1.24)}${use('heart',226,42,.7)}
-    ${use('glint',74,119,1.3)}${use('glint',284,188,1.3)}
-    <path d="M92 166Q99 218 182 218Q264 219 268 165Q252 192 179 196Q113 193 92 166" fill="#f88996" stroke="#a44955" stroke-width="2"/>
-    <circle cx="180" cy="211" r="13" fill="#ffda59" stroke="#a45733" stroke-width="2.5"/><path d="M173 211H187M180 211V222" stroke="#a45733" stroke-width="3"/>
+    ${use('glint',26,140,1.3)}${use('glint',236,112,1.3)}
   </g>
   <g id="hu-tool">${use('sponge')}${use('shower',15,-28)}${use('towel')}</g>
   <g id="hu-fx"></g>`;
@@ -195,7 +162,7 @@ const Bath=(()=>{
     drag=null;
     board.classList.remove('rubbing');
     tool.setAttribute('transform','translate(293 278) rotate(-8)');
-    $('#hu-face').removeAttribute('transform');
+    for(const part of $$('.hu-body',art))part.removeAttribute('transform');
   }
   function showPhoto(on){
     clearTimeout(openGift);openGift=null;
@@ -247,7 +214,8 @@ const Bath=(()=>{
     board.classList.add('rubbing');
     if(!reduced.matches){
       tool.setAttribute('transform',`translate(${x} ${y}) rotate(${(x-180)/9})`);
-      $('#hu-face').setAttribute('transform',`rotate(${(x-180)/21} 180 176)`);
+      // Xiao Hu leans a little toward the sponge, pivoting where it sits in the water.
+      for(const part of $$('.hu-body',art))part.setAttribute('transform',`rotate(${(x-180)/80} 150 238)`);
     }
     // Count distance in scene units, independently of refresh rate and screen size.
     if(drag.last)drag.travel+=Math.hypot(x-drag.last.x,y-drag.last.y);

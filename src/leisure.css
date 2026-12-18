@@ -85,6 +85,41 @@
 [data-activity=sofa] #activity-actor { width:15.8854%; left:17.2%; top:67.4%; transform:translate(-50%,-50%) scaleX(-1); height:18.812% }
 [data-activity=meal] #activity-actor { width:21.875%; left:50.5%; top:42%; height:25.97656% }
 #stand-up { position:absolute; left:var(--side); top:var(--top); z-index:3 }
+/* Lying on the black sofa: the room seen from the seat, toward the TV. */
+#lounge[data-story] .place[data-place=couch] { display:none }
+#couch { position:absolute; inset:0; z-index:1; overflow:hidden; overflow:clip; background:#3b2530; container-type:size; --focus:.42;
+  --sw:max(100cqw,100cqh * 1672 / 941) }
+/* The picture covers the screen like object-fit:cover, anchored to the bottom so the blanket and the
+   armrest in the foreground always show. The cast layer on top shares its geometry, so everything in it
+   is placed in percent of the 1672 × 941 artwork. */
+.couch-stage,.couch-cast { position:absolute; bottom:0; aspect-ratio:1672/941; width:var(--sw); left:calc((100cqw - var(--sw)) * var(--focus)) }
+.couch-stage img { display:block; width:100%; height:100% }
+/* Inside the TV's bezel, measured on the artwork: x 478–1341, y 92–524; it stops above the photo frame standing in front of the screen (y 503). */
+#couch-tv { position:absolute; left:28.83%; top:10.2%; width:51.14%; height:43.25%; object-fit:contain; background:#050506; transition:opacity .5s }
+#couch-tv:not(.on) { opacity:0 }
+.couch-cast { pointer-events:none }
+/* The visitor lies along the seat, head on the black armrest (artwork x ≈ 1450, y ≈ 800), legs under the knitted blanket. */
+#couch-actor { position:absolute; left:59.45%; top:66.5%; width:34.45%; pointer-events:auto; cursor:pointer; touch-action:manipulation; filter:drop-shadow(0 3px 2px #3b1d2a40) }
+/* The blanket from the artwork itself, cut along its top edge and laid back over the visitor. */
+.couch-front { position:absolute; inset:0; width:100%; height:100%;
+  clip-path:polygon(29.6% 100%,30.8% 98.6%,33.5% 97.3%,37.1% 96.2%,41.9% 95%,47.8% 94%,53.8% 93.3%,59.8% 92.9%,65.8% 92.6%,71.8% 92.3%,77.8% 92.6%,81.9% 93.1%,83.7% 93.9%,84.8% 100%) }
+/* Xiao Hu naps on the blanket at the visitor's feet. */
+#couch-cat { position:absolute; left:50.1%; top:81.5%; width:19.3%; pointer-events:auto; cursor:pointer; touch-action:manipulation; filter:drop-shadow(0 4px 3px #3b1d2a55); transform-origin:50% 85% }
+#couch-cat:focus-visible { outline:3px solid #ffd06a; outline-offset:-6px; border-radius:20px }
+@media (prefers-reduced-motion:no-preference) {
+  #couch-cat[data-pose=sleep] { animation:couch-nap 3.8s ease-in-out infinite }
+  @keyframes couch-nap { 50% { scale:1 1.017 } }
+}
+#couch-line { position:absolute; left:50%; bottom:36%; transform:translateX(-50%); max-width:min(86vw,440px); padding:9px 16px; border-radius:14px; background:#fff8ecf0; color:#5b2c3c; border:2px solid #9a5a63; font-weight:700; text-align:center; box-shadow:0 4px 0 #9a5a6355 }
+#couch-line:empty { display:none }
+.couch-tools { position:absolute; right:var(--side); top:calc(var(--top) + 56px); z-index:2; display:flex; flex-direction:column; align-items:flex-end; gap:10px }
+@media (max-aspect-ratio:1/1) {
+  /* Only artwork x ≈ 643–1078 shows on a phone: lie across it, head toward the armrest off to the right. */
+  #couch { --focus:.52 }
+  #couch-actor { left:39.5%; top:76.6%; width:25.6% }
+  #couch-cat { left:37.7%; top:84%; width:16.1% }
+  #couch-line { bottom:26% }
+}
 #lounge #stand-up:focus-visible { outline-offset:3px }
 #lounge #stand-up:focus:not(:focus-visible) { outline:none }
 #pocket {
