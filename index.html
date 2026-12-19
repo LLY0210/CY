@@ -15,7 +15,7 @@
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
   <link rel="stylesheet" href="src/room.css?v=8">
-  <link rel="stylesheet" href="src/leisure.css?v=23">
+  <link rel="stylesheet" href="src/leisure.css?v=24">
   <link rel="stylesheet" href="src/recipes.css?v=2">
   <link rel="stylesheet" href="src/door.css?v=2">
   <link rel="stylesheet" href="src/arcade.css?v=7">
@@ -41,7 +41,7 @@
   <script defer src="src/search.js?v=2"></script>
   <script defer src="src/visitor.js?v=4"></script>
   <script defer src="src/poses.js?v=13"></script>
-  <script defer src="src/leisure.js?v=21"></script>
+  <script defer src="src/leisure.js?v=22"></script>
   <script defer src="src/mementos.js?v=4"></script>
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=9"></script>
@@ -501,9 +501,11 @@
     <div id="couch" hidden>
       <div class="couch-stage">
         <img src="assets/room/couch-tv.webp" alt="躺在黑色沙发上，看向电视和茶几">
+        <i class="couch-set" aria-hidden="true"></i>
         <video id="couch-tv" playsinline loop preload="none" aria-label="电视里在放《爱你》MV"></video>
       </div>
       <div class="couch-cast">
+        <img class="couch-rest" alt="">
         <canvas id="couch-actor" aria-hidden="true"></canvas>
         <img class="couch-front" alt="">
         <canvas id="couch-milk" aria-hidden="true"></canvas>

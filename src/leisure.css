@@ -94,6 +94,12 @@
    is placed in percent of the 1672 × 941 artwork. */
 .couch-stage,.couch-cast { position:absolute; bottom:0; aspect-ratio:1672/941; width:var(--sw); left:calc((100cqw - var(--sw)) * var(--focus)) }
 .couch-stage img { display:block; width:100%; height:100% }
+/* In a wide, low window the top of the picture is cut off. Lower the room just enough to keep the whole TV in view;
+   the cast, the blanket and the armrest (a second copy, behind the visitor) stay where they are. */
+.couch-stage { bottom:calc(-1 * max(0px,var(--sw) * .5125 - 100cqh + 6px)) }
+.couch-rest { position:absolute; inset:0; width:100%; height:100%;
+  clip-path:polygon(84% 94.4%,86.1% 91.6%,89.7% 87.7%,92.1% 85.7%,95.7% 85%,100% 85%,100% 100%,84% 100%) }
+.couch-set { display:none }
 /* Inside the TV's bezel, measured on the artwork: x 478–1341, y 92–524; it stops above the photo frame standing in front of the screen (y 503). */
 #couch-tv { position:absolute; left:28.83%; top:10.2%; width:51.14%; height:43.25%; object-fit:contain; background:#050506; transition:opacity .5s }
 #couch-tv:not(.on) { opacity:0 }
@@ -137,7 +143,26 @@
   /* The armrest is off screen here: the glass stands on the blanket just past the head. */
   #couch-milk { left:61.6%; top:89.6%; width:2.3% }
   #couch-cat { left:37.7%; top:84%; width:16.1% }
-  #couch-line { bottom:26% }
+  #couch-line { bottom:21%; width:max-content }
+  /* The buttons line up in front of the TV cabinet, clear of the screen. */
+  .couch-tools { left:var(--side); top:60%; flex-flow:row wrap; justify-content:center; gap:8px 6px }
+  .couch-tools .room-pill { height:38px; padding:0 8px; font-size:12px }
+}
+@media (max-width:340px) {
+  .couch-tools { gap:8px 4px }
+  .couch-tools .room-pill { padding:0 6px }
+}
+@media (max-height:500px) and (min-aspect-ratio:1/1) {
+  #couch-line { bottom:20% }
+}
+/* An upright screen is narrower than the TV in the artwork. Paint the wall over that one and hang a set
+   that fits the screen, frame and all. */
+@media (max-aspect-ratio:1/1) {
+  .couch-set,#couch-tv { --edge:calc((var(--sw) - 100cqw) * var(--focus)); --tv-top:calc(var(--top) + 54px); --tv-high:calc(55.5cqh - var(--tv-top)) }
+  .couch-set { display:block; position:absolute; inset:4.05% 0 40.8%; background:linear-gradient(#c49e91,#cfa99c 3%,#d8b4a7 7%,#dab5a7 16%,#cfada2 32%,#cfaba0 88%,#c8a89b) }
+  .couch-set::before { content:""; position:absolute; left:calc(var(--edge) + 27cqw); width:46cqw; bottom:0; height:calc(3.7cqh + 1px); background:linear-gradient(#251c1b 55%,#38302f 55%,#1a0f09); clip-path:polygon(30% 0,70% 0,70% 62%,98% 62%,100% 100%,0 100%,2% 62%,30% 62%) }
+  .couch-set::after { content:""; position:absolute; left:calc(var(--edge) + 3cqw); width:94cqw; top:calc(var(--tv-top) - 4.05cqh); height:var(--tv-high); box-sizing:border-box; border:5px solid #2b2829; border-bottom-width:9px; border-radius:5px; background:#0c0c0c; box-shadow:0 5px 12px #5b2c3c66 }
+  #couch-tv { left:calc(var(--edge) + 3cqw + 5px); width:calc(94cqw - 10px); top:var(--tv-top); margin-top:5px; height:calc(var(--tv-high) - 14px) }
 }
 #lounge #stand-up:focus-visible { outline-offset:3px }
 #lounge #stand-up:focus:not(:focus-visible) { outline:none }

@@ -231,7 +231,7 @@ const Leisure=(()=>{
   // Xiao Hu naps at the visitor's feet: the rebuilt model's pose sheet (also used in src/home.js).
   const couchCat=$('#couch-cat'),sheet=$('#hu-poses');
   // The knitted blanket laid over the visitor is the same artwork, clipped in src/leisure.css.
-  $('.couch-front').src=$('.couch-stage img').getAttribute('src');
+  $('.couch-front').src=$('.couch-rest').src=$('.couch-stage img').getAttribute('src');
   const cells={sleep:[0,0],awake:[1,0]};
   const catLines=['小呼抬头看了看你，尾巴轻轻扫了两下。','小呼打了个哈欠，往你脚边又挤了挤。','小呼竖起耳朵，也盯着电视看了一会儿。'];
   let catNaps=0,catTimer,catSniffed=false;
