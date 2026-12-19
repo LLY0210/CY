@@ -219,7 +219,13 @@
   "登记成功！你的找回码是": "Registered! Your recovery code is",
   "，换手机时用它找回「": ". Use it on a new phone to get back “",
   "你的上榜名：": "Your leaderboard name:",
-  "找回成功，欢迎回来，": "Welcome back,"
+  "找回成功，欢迎回来，": "Welcome back,",
+  "东阿阿胶直播": "Dong-E E-Jiao livestream",
+  "新剧武训": "New drama action training",
+  "聊斋·剧宣直播": "Liaozhai promo livestream",
+  "聊斋·素秋 第7-8集": "Liaozhai: Su Qiu Ep. 7-8",
+  "聊斋·素秋 第9-10集": "Liaozhai: Su Qiu Ep. 9-10",
+  "聊斋·素秋 第11集": "Liaozhai: Su Qiu Ep. 11"
  },
  "patterns": [
   ["^(初舞台|一公|二公|三公团秀|三公帮唱|四公|五公团秀|五公双人|总决赛双人|总决赛)，已放《(.+)》，点一下听这一段$", "$1: “$2”. Tap to listen"],

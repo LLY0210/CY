@@ -496,7 +496,7 @@ function createRift(kit){
     const pages=el('div','rift-year-pages');
     pages.tabIndex=0;pages.setAttribute('aria-label','2026 瑶七日历，可以滚动翻看');
     for(const m of months){
-      const img=el('img');img.src=Site.asset(m.image);img.alt='2026 年 '+m.month+' 月瑶七日历';
+      const img=el('img');img.loading='lazy';img.src=Site.asset(m.image);img.alt='2026 年 '+m.month+' 月瑶七日历';
       img.decoding='async';
       pages.append(img);
     }

@@ -45,7 +45,7 @@
       const posts=Object.entries(totals).map(([k,n])=>'<span>'+platforms[k]+' <b>'+n+'</b> '+unit(n)+'</span>').join('');
       return '<div class="account"><strong>'+accounts[i]+'</strong><div>'+posts+'</div></div>';
     }).join('');
-    return lists || '<p class="quiet">'+(month===12?'12 月的平台动态还未收录。':'当天暂无更新记录。')+'</p>';
+    return lists || '<p class="quiet">当天暂无更新记录。</p>';
   }
   function renderDay() {
     const d=months[month-1].days[day-1];

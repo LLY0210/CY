@@ -17,7 +17,7 @@ export async function fullYear(page) {
       const all=sel=>[...document.querySelectorAll(sel)];
       const result=[];
       const sheet=$('#month-image');
-      if(sheet.naturalWidth!==1350 || sheet.naturalHeight!==1800) throw Error('Calendar resolution');
+      if(sheet.naturalWidth!==2400 || sheet.naturalHeight!==3200) throw Error('Calendar resolution');
       sheet.scrollIntoView({block:'center'});
       for (const button of all('#dates button')) {
         const {x,y,width,height}=button.getBoundingClientRect();
@@ -66,15 +66,15 @@ export async function fullYear(page) {
         if(counts.size) updates.push([accounts[j],[...counts].map(([key,n])=>key+' '+n+' 条')]);
       }
       assert.deepEqual(record.posts,updates,label);
-      if(!updates.length) assert.equal(record.empty,mo.month===12?'12 月的平台动态还未收录。':'当天暂无更新记录。');
+      if(!updates.length) assert.equal(record.empty,'当天暂无更新记录。');
       entries++;
       events+=record.events.length;
     }
   }
   assert.equal(entries,365);
-  assert.equal(events,324);
-  assert.deepEqual(posts,[467,443,26]);
-  console.log('Verified 12 full-resolution calendar sheets and both views, all 365 dates, 324 events, and every account count.');
+  assert.equal(events,332);
+  assert.deepEqual(posts,[499,490,29]);
+  console.log('Verified 12 full-resolution calendar sheets and both views, all 365 dates, 332 events, and every account count.');
 }
 
 // Browser is in Europe/Berlin. The calendar follows midnight in Shanghai.

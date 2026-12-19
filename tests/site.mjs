@@ -271,7 +271,7 @@ export async function runDesktop(page) {
   await decode('#viewer img');
   await click('#viewer img');
   const box=get('#viewer .view-content');
-  assert.equal((await get('#viewer img').boundingBox()).width,1350);
+  assert.equal((await get('#viewer img').boundingBox()).width,2400);
   const view=await box.boundingBox();
   const top=await box.evaluate(el=>el.scrollTop);
   await page.mouse.move(view.x+view.width/2,view.y+view.height/2);
@@ -287,7 +287,7 @@ export async function runDesktop(page) {
   await click('[data-month="12"]');
   await click('[data-date="31"]');
   assert(await get('#next-day').isDisabled());
-  await text('#updates','未收录');
+  await text('#updates','暂无更新');
   await click('[data-day="10-31"]');
   await text('#events','微博视界大会');
   await click('#search-button');

@@ -227,7 +227,11 @@ export async function checkRift(browser,file,mobile=false){
     // The whole 2026 瑶七日历 comes back, twelve pages to scroll through.
     await until('整本 2026 都回来了');
     assert.equal(await get('.rift-year-pages img').count(),12);
-    await page.waitForFunction(()=>[...document.querySelectorAll('.rift-year-pages img')].every(i=>i.complete&&i.naturalWidth));
+    // The sheets load as they are scrolled to.
+    for(let i=0;i<12;i++){
+      await get('.rift-year-pages img').nth(i).scrollIntoViewIfNeeded();
+      await page.waitForFunction(i=>{const img=document.querySelectorAll('.rift-year-pages img')[i];return img.complete&&img.naturalWidth===2400;},i);
+    }
     await page.evaluate(()=>Promise.all([...document.querySelectorAll('.rift-year-pages img')].map(i=>i.decode().catch(()=>{}))));
     await get('.rift-year-pages').evaluate(n=>{n.scrollTop=n.scrollHeight*0.75;});
     await page.waitForFunction(()=>{const n=document.querySelector('.rift-year-pages');return n.scrollTop>0;});
