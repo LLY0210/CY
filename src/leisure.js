@@ -87,6 +87,7 @@ const Leisure=(()=>{
     mode='';tapUntil=0;scene=null;
     exit.hidden=actor.hidden=phone.hidden=table.hidden=couchView.hidden=true;
     say('');
+    tvChoose(false);
     if(tvPlaying)tvOn(false);
     delete lounge.dataset.activity;
     viewport.inert=false;
@@ -101,7 +102,17 @@ const Leisure=(()=>{
     clearTimeout(lineTimer);line.textContent=words;
     if(words)lineTimer=setTimeout(()=>{line.textContent='';},5000);
   }
-  // Sitting down turns the TV on with 《爱你》's video; the game's songs wait until it is off.
+  // What the TV can play: [id, title, video, picture]. To add one, put its files in assets/tv and add a line.
+  // The offline single file leaves assets/tv out, so it keeps only what it carries.
+  const programmes=[
+    ['stage','爱你（舞台）','assets/story/ai-ni.mp4','assets/tv/stage.jpg'],
+    ...[
+      ['ai-ni','爱你（竖屏）'],['shuo-ai-ni','说爱你'],['man-man-xi-huan-ni','慢慢喜欢你'],['ci-bu-da-yi','词不达意'],
+      ['da-mian','大眠'],['na-xie-hua-er','那些花儿'],['yang-wang','仰望'],['ni-ya-ni-ya','你啊你啊'],
+      ['qi-miao-neng-li-ge','奇妙能力歌'],['bu-xiang-dong-de','不想懂得'],['zhe-tiao-xiao-yu','这条小鱼在乎']
+    ].map(([id,title])=>[id,title,'assets/tv/'+id+'.mp4','assets/tv/'+id+'.jpg'])
+  ].filter(([,,video])=>!window.offlineAsset||window.offlineAsset.has(video));
+  // Sitting down turns the TV on with the last choice (《爱你》 at first); the game's songs wait until it is off.
   const tv=$('#couch-tv'),power=$('#tv-power');
   let tvPlaying=false;
   function tvOn(on){
@@ -110,7 +121,7 @@ const Leisure=(()=>{
     tv.classList.toggle('on',on);
     if(!on){tv.pause();Site.music.hold(false);return;}
     Site.music.hold(true);
-    if(!tv.getAttribute('src'))tv.src=asset('assets/story/ai-ni.mp4');
+    if(!tv.getAttribute('src'))tune(Site.storage.read('tv.v1',''));
     tv.muted=false;
     // Opened straight from an address, before any tap: play quietly until the first tap.
     tv.play().catch(error=>{
@@ -119,6 +130,44 @@ const Leisure=(()=>{
     });
   }
   power.onclick=()=>tvOn(!tvPlaying);
+  const tvMenu=$('#tv-menu'),tvList=$('#tv-list'),pick=$('#tv-pick');
+  function tune(id){
+    const [chosen,title,video]=programmes.find(item=>item[0]===id)||programmes[0];
+    tv.src=asset(video);
+    tv.setAttribute('aria-label','电视里在放《'+title+'》');
+    for(const button of tvList.children)button.setAttribute('aria-pressed',button.dataset.id===chosen);
+  }
+  function tvChoose(open){
+    if(open===!tvMenu.hidden)return;
+    tvMenu.hidden=!open;
+    pick.setAttribute('aria-expanded',open);
+    if(open){
+      // Pictures load the first time the list opens.
+      for(const img of tvList.querySelectorAll('img:not([src])'))img.src=asset(img.dataset.picture);
+      (tvList.querySelector('[aria-pressed=true]')||tvList.firstElementChild).focus();
+    }else if(mode==='couch')pick.focus({preventScroll:true});
+  }
+  for(const [id,title,,picture] of programmes){
+    const button=document.createElement('button'),img=document.createElement('img'),name=document.createElement('span');
+    button.dataset.id=id;img.alt='';img.dataset.picture=picture;name.textContent=title;
+    button.append(img,name);tvList.append(button);
+    button.onclick=()=>{
+      Site.storage.save('tv.v1',id);
+      tune(id);tvOn(true);tvChoose(false);
+      say('拿起遥控器，换了一个节目。');
+    };
+  }
+  // With a single programme there is nothing to choose.
+  pick.hidden=programmes.length<2;
+  pick.onclick=()=>tvChoose(tvMenu.hidden);
+  tv.onclick=()=>{if(!pick.hidden)tvChoose(true);};
+  $('#tv-menu-close').onclick=()=>tvChoose(false);
+  tvMenu.addEventListener('keydown',e=>{
+    // Keep the room's own shortcuts out of the list.
+    e.stopPropagation();
+    if(e.key==='Escape'){e.preventDefault();tvChoose(false);}
+  });
+  tv.onerror=()=>{if(tvPlaying&&tv.hasAttribute('src'))say('这个节目没有信号，换一个看看吧。');};
   couchView.addEventListener('pointerdown',()=>{if(tvPlaying&&tv.muted)tv.muted=false;});
   function hug(){
     if(sipUntil>performance.now())return;

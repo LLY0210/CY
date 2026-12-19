@@ -885,6 +885,11 @@
   "concat": false
  },
  {
+  "zh": "选节目",
+  "file": "index.html",
+  "concat": false
+ },
+ {
   "zh": "关电视",
   "file": "index.html",
   "concat": false
@@ -901,6 +906,16 @@
  },
  {
   "zh": "喝牛奶",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "想看哪一个？",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "收起",
   "file": "index.html",
   "concat": false
  },
@@ -3435,7 +3450,72 @@
   "concat": false
  },
  {
+  "zh": "爱你（舞台）",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "爱你（竖屏）",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "说爱你",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "慢慢喜欢你",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "那些花儿",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "仰望",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "你啊你啊",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "奇妙能力歌",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "不想懂得",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "这条小鱼在乎",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
   "zh": "开电视",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "电视里在放《",
+  "file": "src/leisure.js",
+  "concat": true
+ },
+ {
+  "zh": "拿起遥控器，换了一个节目。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "这个节目没有信号，换一个看看吧。",
   "file": "src/leisure.js",
   "concat": false
  },

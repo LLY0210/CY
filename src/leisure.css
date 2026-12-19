@@ -97,6 +97,20 @@
 /* Inside the TV's bezel, measured on the artwork: x 478–1341, y 92–524; it stops above the photo frame standing in front of the screen (y 503). */
 #couch-tv { position:absolute; left:28.83%; top:10.2%; width:51.14%; height:43.25%; object-fit:contain; background:#050506; transition:opacity .5s }
 #couch-tv:not(.on) { opacity:0 }
+#couch-tv { cursor:pointer }
+/* The list of programmes, opened from 「选节目」 or by tapping the TV. */
+#tv-menu { position:absolute; z-index:4; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; flex-direction:column;
+  width:min(92cqw,680px); max-height:min(84cqh,640px); border:3px solid #9a5a63; border-radius:20px; background:#fff8ec; color:#5b2c3c; box-shadow:0 6px 0 #9a5a6388,0 22px 46px #3b1d2a66 }
+#tv-menu[hidden] { display:none }
+#tv-menu header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px 10px }
+#tv-menu h2 { margin:0; font:800 18px/1.4 var(--sans) }
+#tv-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(92px,1fr)); gap:10px; padding:4px 16px 18px; overflow-y:auto; overscroll-behavior:contain }
+#tv-list button { display:flex; flex-direction:column; padding:5px 5px 8px; border:2px solid #d9a9a6; border-radius:13px; background:#fff; color:inherit; font:700 14px/1.35 var(--sans); text-align:center; cursor:pointer }
+#tv-list img { display:block; width:100%; aspect-ratio:1; object-fit:cover; border-radius:8px; background:#f1dcd8; margin-bottom:6px }
+#tv-list span { margin:auto }
+#tv-list button:hover { border-color:#af3159 }
+#tv-list button[aria-pressed=true] { border-color:#af3159; background:#ffe3ec; box-shadow:0 0 0 2px #af3159 }
+#tv-list button:focus-visible { outline:3px solid #5b2c3c; outline-offset:2px }
 .couch-cast { pointer-events:none }
 /* The visitor lies along the seat, head on the black armrest (artwork x ≈ 1450, y ≈ 800), legs under the knitted blanket. */
 #couch-actor { position:absolute; left:59.45%; top:66.5%; width:34.45%; pointer-events:auto; cursor:pointer; touch-action:manipulation; filter:drop-shadow(0 3px 2px #3b1d2a40) }

@@ -226,6 +226,25 @@ async function activities(page){
   await text('#tv-power','开电视');
   await tap('#tv-power');
   await tvPlaying();
+  // 「选节目」 lists what the TV can play; the choice plays at once and is remembered. The single file carries one, so no list.
+  if(await page.evaluate(()=>!!window.offlineAsset))assert(!await get('#tv-pick').isVisible());
+  else{
+    await tap('#tv-pick');
+    await count('#tv-list button',12);
+    await page.waitForFunction(()=>[...document.querySelectorAll('#tv-list img')].every(i=>i.complete&&i.naturalWidth));
+    await audit(page);await shot('tv-menu');
+    await page.keyboard.press('Escape');
+    assert(!await get('#tv-menu').isVisible()&&await get('#couch').isVisible());
+    for(const id of await get('#tv-list button').evaluateAll(list=>list.map(b=>b.dataset.id))){
+      await tap('#tv-pick');
+      await tap('#tv-list [data-id='+id+']');
+      assert(!await get('#tv-menu').isVisible());
+      await tvPlaying();
+      assert((await get('#couch-tv').getAttribute('src')).endsWith(id==='stage'?'story/ai-ni.mp4':'tv/'+id+'.mp4'));
+      assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('qizai.tv.v1'))),id);
+    }
+    await shot('tv-programme');
+  }
   await tap('#hug');await text('#couch-line','软乎乎');
   // Tap the rabbit in the visitor's arms; the legs lie under the blanket, beside Xiao Hu.
   const actorBox=await get('#couch-actor').boundingBox();

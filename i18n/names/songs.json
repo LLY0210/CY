@@ -138,5 +138,23 @@
   "official": null,
   "source": "Sony's album is officially 'Longing for ...', but its label metadata on Qobuz gives the title track in pinyin, 'Yang Wang' (https://www.qobuz.com/us-en/album/longing-for-rainie-yang/0886443137073). 'Longing For' for the song itself is borderline.",
   "confidence": "medium"
+ },
+ {
+  "zh": "奇妙能力歌",
+  "official": null,
+  "source": "Shown on the sofa TV. Kept in Chinese; no official English title has been looked up.",
+  "confidence": "low"
+ },
+ {
+  "zh": "不想懂得",
+  "official": null,
+  "source": "Shown on the sofa TV. Kept in Chinese; no official English title has been looked up.",
+  "confidence": "low"
+ },
+ {
+  "zh": "这条小鱼在乎",
+  "official": null,
+  "source": "Shown on the sofa TV. Kept in Chinese; no official English title has been looked up.",
+  "confidence": "low"
  }
 ]

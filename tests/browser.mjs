@@ -36,7 +36,7 @@ export async function inspect(browser, file, profile, check) {
     // Chromium cancels the previous local byte range when seeking or
     // closing a video, including the living-room TV. Room and story checks also verify decoding and playback.
     if(req.resourceType()==='media'&&req.failure()?.errorText==='net::ERR_ABORTED'&&
-       req.headers().range&&(/^file:.*\/assets\/(?:(?:story|stage|awards)\/[^/]+\.mp4|audio\/[^/]+\.(?:m4a|mp3))$/.test(req.url())||
+       req.headers().range&&(/^file:.*\/assets\/(?:(?:story|stage|awards|tv)\/[^/]+\.mp4|audio\/[^/]+\.(?:m4a|mp3))$/.test(req.url())||
        (!file.endsWith('index.html')&&req.url().startsWith('blob:null/'))))return;
     errors.push('failed: '+req.url().slice(0,120)+' '+req.failure()?.errorText);
   });
