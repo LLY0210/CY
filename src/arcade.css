@@ -60,6 +60,37 @@
 #arcade #game-start {
   background:#ae3458; box-shadow:inset 0 3px #ec849e,inset 0 -4px #812143,0 3px #43261c;
 }
+/* Leaderboard (src/board.js) */
+#arcade #board-open[hidden] { display:none }
+#arcade #board-open { justify-content:center; gap:8px; padding:9px 12px; font-size:17px; background:#fff1c9 }
+#board-open .icon:first-child { width:20px; margin:0; color:#c4573c }
+#board-open .icon:last-child { margin-left:0 }
+#board { margin-top:14px; text-align:left }
+#board-tabs { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+#board-tabs button { padding:8px 4px; border:2px solid #8e5734; border-radius:11px; background:#fffcdf; color:#704431; font-size:15px; box-shadow:0 3px #653526 }
+#board-tabs [aria-selected=true] { background:#2d6547; border-color:#1e462f; color:#fffae3 }
+#board-caption { margin:12px 0 6px; font-size:13px; color:#7a4b37; text-align:center }
+#board-list { list-style:none; margin:0; padding:0; display:grid; gap:5px; counter-reset:rank }
+#board-list li { display:flex; align-items:center; gap:10px; padding:7px 12px; border-radius:10px; background:#fff8e2; border:1.5px solid #e2b98d; font-size:15px }
+#board-list li::before { content:attr(data-rank); min-width:1.6em; font-weight:800; color:#a0563d; text-align:center }
+#board-list li:nth-child(1)::before { content:'🥇' }
+#board-list li:nth-child(2)::before { content:'🥈' }
+#board-list li:nth-child(3)::before { content:'🥉' }
+#board-list span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700 }
+#board-list b { font-variant-numeric:tabular-nums; color:#9f372f }
+#board-list li.mine { background:#e2f4d0; border-color:#55805e }
+#board-me { margin:12px 0 0; font-size:14px; line-height:1.55; text-align:center; font-weight:600 }
+#board-recover { margin-top:12px; font-size:13px; text-align:center }
+#board-recover summary { cursor:pointer; color:#704431; text-decoration:underline; text-underline-offset:3px }
+#board-recover form { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:9px }
+#board-recover p { flex-basis:100%; margin:0; min-height:1.4em }
+#arcade :is(#board-recover,#board-join) input { width:9.5em; padding:7px 9px; border:2px solid #b07a52; border-radius:9px; background:#fffdf3; font:inherit; font-size:14px; color:#502a21 }
+#board-result { margin-top:10px; padding:10px 12px; border-radius:12px; background:#fff6d8; border:2px solid #e2b98d; font-size:14px; line-height:1.55 }
+#board-status { margin:0; white-space:pre-line; font-weight:600 }
+#board-join { display:flex; flex-wrap:wrap; gap:7px; justify-content:center; margin-top:8px }
+#board-join[hidden] { display:none }
+#board-more { margin-top:6px; background:none; border:0; color:#2d6547; text-decoration:underline; text-underline-offset:3px; font-size:13px }
+#name-note { margin:6px 0 0; font-size:13px; line-height:1.5; color:#a3263b; font-weight:700 }
 @media (max-width:420px) {
   #arcade { padding:15px 14px 18px }
   #game-list button { gap:9px; font-size:17px; padding:10px 7px }

@@ -38,8 +38,12 @@ const Leisure=(()=>{
     const t=reduced.matches?0:performance.now();
     if(mode==='sofa')Poses.recline(actor,avatar,t,!reduced.matches&&t<tapUntil,scene?.sleeping);
     else if(mode==='couch'){
-      const since=performance.now()-hugStart;
-      Poses.cuddle(couchActor,avatar,t,hugStart&&since<900?(reduced.matches ? .5 : since/900):0);
+      const now=performance.now(),since=now-hugStart;
+      const sip=sipUntil>now?(reduced.matches ? .5 : 1-(sipUntil-now)/sipTime):0;
+      Poses.cuddle(couchActor,avatar,t,hugStart&&since<900?(reduced.matches ? .5 : since/900):0,
+        {mask:masked,sip,milk:milk/3});
+      // While it is in the hand, the glass is gone from beside it.
+      Poses.milk($('#couch-milk'),sip?null:milk/3,masked);
     }
     else Poses.seated(actor,avatar,t,dish?.id,left,chewing?Math.min(1,(t-biteStart)/650):0,drink,!!scene,$('#napoleon'),held,sipping?(reduced.matches ? .5 : Math.min(1,(t-sipStart)/1000)):0);
   }
@@ -52,7 +56,12 @@ const Leisure=(()=>{
     actor.hidden=couch;couchView.hidden=!couch;
     $('span',exit).textContent=couch?'站起来':sofa?'放下手机':'离开餐桌';
     phone.hidden=!sofa||!!scene?.rest;table.hidden=sofa||couch;
-    if(couch){hugStart=0;catPose('sleep');say('抱着白兔玩偶，躺在沙发上看电视，小呼趴在脚边。');tvOn(true);}
+    if(couch){
+      hugStart=0;catPose('sleep');tvOn(true);
+      // A glass of warm milk by the hand. Finished last time? Standing up was the trip to the kitchen for more.
+      if(!milk)milk=3;sipUntil=0;masked=false;catNoticed=catSniffed=false;clearTimeout(maskTimer);tools();
+      say('抱着白兔玩偶，躺在沙发上看电视，小呼趴在脚边。'+(milk===3?'手边放着一杯温牛奶。':milk===2?'手边那杯牛奶，还剩大半杯。':'手边那杯牛奶，还剩一点。'));
+    }
     if(sofa&&!scene?.rest){
       phoneTime();
       browse(0);
@@ -69,6 +78,11 @@ const Leisure=(()=>{
     if(!mode)return;
     memory.hidden=true;
     clearInterval(paintTimer);clearTimeout(chewing);chewing=0;resetSip();
+    // Standing up takes the mask off too.
+    if(masked){masked=false;maskDone(true);}
+    // A sip already on its way still counts.
+    if(sipUntil){milk=Math.max(0,milk-1);sipUntil=0;}
+    clearTimeout(maskTimer);clearTimeout(milkTimer);
     if(mode==='meal')drink='coconut';
     mode='';tapUntil=0;scene=null;
     exit.hidden=actor.hidden=phone.hidden=table.hidden=couchView.hidden=true;
@@ -107,19 +121,71 @@ const Leisure=(()=>{
   power.onclick=()=>tvOn(!tvPlaying);
   couchView.addEventListener('pointerdown',()=>{if(tvPlaying&&tv.muted)tv.muted=false;});
   function hug(){
+    if(sipUntil>performance.now())return;
     hugStart=performance.now();
-    say(hugLines[hugs++%hugLines.length]);
+    // A wet sheet mask and a furry rabbit do not mix: hold it, but keep its ears off the face.
+    say(masked?maskHugLines[hugs++%maskHugLines.length]:hugLines[hugs++%hugLines.length]);
     paint();
     if(reduced.matches)setTimeout(paint,950);
   }
   couchActor.onclick=$('#hug').onclick=hug;
+
+  // A sheet mask: about fifteen minutes in real life, half a minute here. One per day is enough.
+  const maskHugLines=['敷着面膜呢，兔子抱远一点，别让耳朵蹭到脸。','轻轻搂着兔子，脸可不能乱蹭。'];
+  const maskButton=$('#face-mask'),milkButton=$('#drink-milk');
+  const maskTime=30000,sipTime=1100;
+  let masked=false,maskSince=0,maskTimer;
+  // Remembered for the day, across visits.
+  const today=()=>new Date().toDateString();
+  function maskDone(set){
+    if(set)Site.storage.save('mask.v1',today());
+    return Site.storage.read('mask.v1','')===today();
+  }
+  let milk=3,sipUntil=0,milkTimer,catNoticed=false;
+  function tools(){
+    maskButton.textContent=masked?'揭面膜':maskDone()?'今天敷过啦':'敷面膜';
+    maskButton.disabled=maskDone()&&!masked;
+    milkButton.textContent=milk?'喝牛奶':'牛奶喝完了';
+    milkButton.disabled=!milk;
+  }
+  maskButton.onclick=()=>{
+    if(maskDone()&&!masked)return;
+    clearTimeout(maskTimer);
+    if(!masked){
+      masked=true;maskSince=performance.now();
+      say('撕开一片面膜敷在脸上，凉凉的。敷着的时候，可别乱蹭。');
+      maskTimer=setTimeout(()=>{if(masked&&mode==='couch')say('面膜敷够时间了，可以揭下来啦。');},maskTime);
+    }else{
+      masked=false;maskDone(true);
+      say(performance.now()-maskSince<maskTime?'还没敷够时间呢……先揭下来吧，剩下的精华拍一拍。':'揭下面膜，把剩下的精华拍一拍。脸摸起来滑滑的。');
+    }
+    tools();paint();
+  };
+  milkButton.onclick=()=>{
+    const now=performance.now();
+    if(!milk||sipUntil>now)return;
+    hugStart=0;sipUntil=now+sipTime;milkButton.disabled=true;
+    clearTimeout(milkTimer);
+    milkTimer=setTimeout(()=>{
+      milk=Math.max(0,milk-1);sipUntil=0;tools();paint();
+      if(!milk)say('一杯温牛奶喝完了，肚子暖暖的。想再喝，得起来去厨房倒。');
+    },sipTime);
+    if(masked)say('敷着面膜不好张嘴，插根吸管，小口小口地喝。');
+    else if(milk===3)say('撑起一点身子，喝了一口温牛奶。甜甜的。');
+    else if(catNoticed)say('再喝一口，暖暖的。');
+    else{
+      // The smell wakes Xiao Hu; milk is not for cats.
+      catNoticed=true;pet();say('小呼闻到牛奶的味道，抬起头看你。……这个，小猫咪可不能喝哦。');
+    }
+    paint();
+  };
   // Xiao Hu naps at the visitor's feet: the rebuilt model's pose sheet (also used in src/home.js).
   const couchCat=$('#couch-cat'),sheet=$('#hu-poses');
   // The knitted blanket laid over the visitor is the same artwork, clipped in src/leisure.css.
   $('.couch-front').src=$('.couch-stage img').getAttribute('src');
   const cells={sleep:[0,0],awake:[1,0]};
   const catLines=['小呼抬头看了看你，尾巴轻轻扫了两下。','小呼打了个哈欠，往你脚边又挤了挤。','小呼竖起耳朵，也盯着电视看了一会儿。'];
-  let catNaps=0,catTimer;
+  let catNaps=0,catTimer,catSniffed=false;
   function catPose(name){
     clearTimeout(catTimer);
     if(!sheet.naturalWidth){sheet.addEventListener('load',()=>catPose(couchCat.dataset.pose||name),{once:true});return;}
@@ -130,7 +196,7 @@ const Leisure=(()=>{
   }
   function pet(){
     catPose('awake');
-    say(catLines[catNaps++%catLines.length]);
+    say(masked&&!catSniffed?(catSniffed=true,'小呼凑过来闻了闻你脸上的面膜，打了个小喷嚏。'):catLines[catNaps++%catLines.length]);
     catTimer=setTimeout(()=>catPose('sleep'),3800);
   }
   couchCat.onclick=pet;

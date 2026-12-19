@@ -72,9 +72,10 @@ function createLoft({actor,tap,go}){
   function free(x,y){
     return x>=60&&x<=1488&&y<=981&&rooms[area].free(x,y);
   }
+  // Spots the wide view doesn't draw (the free-play postcards) have no stop: null.
   function stopPoint(key){
-    const [x,y]=rooms[area].stops[key];
-    return {x,y};
+    const stop=rooms[area].stops[key];
+    return stop?{x:stop[0],y:stop[1]}:null;
   }
   function depth(y,inverse=false){
     if(roof)return y;

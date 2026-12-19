@@ -716,6 +716,11 @@
     if(index>=0)playAward(index);
     return index>=0;
   };
+  // The second act's record box plays the sound of the same stage clip.
+  Site.stageClip=it=>{
+    const index=stages.indexOf(it);
+    return index<0?'':stageSource(index);
+  };
   Site.openRecord=it=>{
     switch (it.sec) {
       case 'quote': showQuote(quotes.indexOf(it)); location.hash='about'; break;

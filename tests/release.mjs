@@ -35,7 +35,7 @@ for(const name of readdirSync('assets/roles').filter(name=>name.endsWith('.webp'
 }
 const cover='assets/photos/forest-hd.webp';
 manifest[cover]=createHash('sha256').update(readFileSync(cover)).digest('hex');
-// The single file stays under GitHub's 100 MB a file: no game songs (assets/audio), and smaller copies
+// The single file is built locally and not committed. It has no game songs (assets/audio), and smaller copies
 // from assets/offline for the stage strip and some story clips.
 manifest['assets/photos/stage.jpg']=createHash('sha256').update(readFileSync('assets/offline/stage.jpg')).digest('hex');
 for(const dir of ['assets/story','assets/room','assets/stage','assets/awards']){
@@ -258,7 +258,6 @@ await checkRift(browser,single,true);
     await get('#room-music').tap();
     await page.waitForFunction(()=>{const a=document.querySelector('#audio');return !a.paused&&a.currentTime>.05;});
   });
-  assert(statSync(single).size<100*1024*1024,'GitHub refuses files over 100 MB');
   for(const [name,size,deviceScaleFactor] of [['desktop',desktop,1.25],['mobile',phone,2]]) {
     await inspect(browser,single,{name:'audit-'+name,...size,deviceScaleFactor},page=>previews(page,name));
   }

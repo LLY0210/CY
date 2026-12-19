@@ -5,3 +5,5 @@
 /.playwright-cli/
 node_modules/
 *.log
+# The offline single file (node tools/build.mjs) stays on this computer; it is not uploaded.
+/104光年.html

@@ -14,44 +14,47 @@
   <link rel="stylesheet" href="src/archive.css?v=13">
   <link rel="stylesheet" href="src/calendar.css">
   <link rel="stylesheet" href="src/letters.css">
-  <link rel="stylesheet" href="src/room.css?v=7">
-  <link rel="stylesheet" href="src/leisure.css?v=20">
+  <link rel="stylesheet" href="src/room.css?v=8">
+  <link rel="stylesheet" href="src/leisure.css?v=22">
   <link rel="stylesheet" href="src/recipes.css?v=2">
   <link rel="stylesheet" href="src/door.css?v=2">
-  <link rel="stylesheet" href="src/arcade.css?v=6">
+  <link rel="stylesheet" href="src/arcade.css?v=7">
   <link rel="stylesheet" href="src/bath.css?v=2">
   <link rel="stylesheet" href="src/warm.css?v=1">
-  <link rel="stylesheet" href="src/story.css?v=12">
-<link rel="stylesheet" href="src/rift.css?v=5">
+  <link rel="stylesheet" href="src/story.css?v=13">
+<link rel="stylesheet" href="src/rift.css?v=9">
+<link rel="stylesheet" href="src/postcards.css?v=4">
   <link rel="stylesheet" href="src/cinema.css?v=4">
   <link rel="stylesheet" href="src/loft.css?v=4">
 <link rel="stylesheet" href="src/polish.css?v=10">
-  <script defer src="src/lang-en.js?v=12"></script>
+  <script defer src="src/lang-en.js?v=27"></script>
   <script defer src="src/i18n.js?v=9"></script>
   <script defer src="data/archive.js"></script>
   <script defer src="src/common.js?v=6"></script>
   <script defer src="src/cover.js?v=10"></script>
   <script defer src="src/dew.js"></script>
   <script defer src="src/panorama.js?v=2"></script>
-  <script defer src="src/archive.js?v=16"></script>
+  <script defer src="src/archive.js?v=17"></script>
+<script defer src="src/postcards.js?v=4"></script>
   <script defer src="src/calendar.js?v=3"></script>
   <script defer src="src/letters.js?v=2"></script>
   <script defer src="src/search.js?v=2"></script>
   <script defer src="src/visitor.js?v=4"></script>
-  <script defer src="src/poses.js?v=11"></script>
-  <script defer src="src/leisure.js?v=15"></script>
+  <script defer src="src/poses.js?v=13"></script>
+  <script defer src="src/leisure.js?v=20"></script>
   <script defer src="src/mementos.js?v=4"></script>
   <script defer src="src/cheer.js"></script>
   <script defer src="src/cinema.js?v=9"></script>
-  <script defer src="src/rift.js?v=8"></script>
-<script defer src="src/story.js?v=22"></script>
+  <script defer src="src/rift.js?v=16"></script>
+<script defer src="src/story.js?v=25"></script>
   <script defer src="src/recipes.js?v=1"></script>
   <script defer src="src/home.js?v=4"></script>
-  <script defer src="src/loft.js?v=4"></script>
-  <script defer src="src/room.js?v=26"></script>
+  <script defer src="src/loft.js?v=5"></script>
+  <script defer src="src/room.js?v=30"></script>
   <script defer src="src/warm.js?v=1"></script>
   <script defer src="src/bath.js?v=4"></script>
-  <script defer src="src/arcade.js?v=7"></script>
+  <script defer src="src/board.js?v=1"></script>
+  <script defer src="src/arcade.js?v=8"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="icons" aria-hidden="true">
@@ -447,6 +450,7 @@
         <input id="visitor-name" maxlength="12" placeholder="小七仔" autocomplete="off" enterkeyhint="done">
         <button id="roll-name" type="button" aria-label="随机取名" title="随机取名"><svg viewBox="0 0 22 22" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M5 5h3v3H5zm9 0h3v3h-3zm-4.5 4.5h3v3h-3zM5 14h3v3H5zm9 0h3v3h-3z"/></svg></button>
       </div>
+      <p id="name-note" role="alert" hidden></p>
       <div id="roles" role="group" aria-label="选择进入方式">
         <button id="start-story" type="button"><b><svg class="icon"><use href="#room-star"/></svg>我是房主</b><small>情景模式 · 醒来</small></button>
         <button id="start-room" type="submit"><b><svg class="icon"><use href="#house"/></svg>我是访客</b><small>自由模式 · 敲门</small></button>
@@ -502,12 +506,15 @@
       <div class="couch-cast">
         <canvas id="couch-actor" aria-hidden="true"></canvas>
         <img class="couch-front" alt="">
+        <canvas id="couch-milk" aria-hidden="true"></canvas>
         <canvas id="couch-cat" width="768" height="512" role="button" tabindex="0" aria-label="小呼趴在脚边"></canvas>
       </div>
       <p id="couch-line" role="status"></p>
       <div class="couch-tools">
         <button id="tv-power" class="room-pill">关电视</button>
         <button id="hug" class="room-pill">抱紧兔子</button>
+        <button id="face-mask" class="room-pill">敷面膜</button>
+        <button id="drink-milk" class="room-pill">喝牛奶</button>
       </div>
     </div>
     <button id="stand-up" class="room-pill" hidden><svg class="icon"><use href="#back"/></svg><span></span></button>
@@ -548,6 +555,7 @@
       <button id="memory-book" class="room-pill" hidden></button>
       <button id="next-clue" class="room-pill" hidden></button>
       <button id="room-guide" class="room-pill" aria-haspopup="dialog"><svg class="icon"><use href="#room-star"/></svg>探索手册 <span></span></button>
+      <button id="to-story" class="room-pill">情景模式</button>
       <button id="guest-recipes" class="room-pill recipe-shortcut" aria-haspopup="dialog" aria-controls="recipe-book" hidden>丫之菜谱</button>
       <button id="to-bed" class="room-pill" hidden>去卧室</button>
       <button id="switch-room" class="room-pill"></button>
@@ -836,7 +844,26 @@
         <span>暖你一整天<small>两个瑶瑶，轮流摸摸头</small></span><svg class="icon"><use href="#next"/></svg>
       </button>
       <button data-game="bath"><svg viewBox="90 36 180 180" aria-hidden="true"><use href="#hu-portrait"/></svg><span>给小呼洗澡<small>跟瑶瑶一起，把小呼洗香香</small></span><svg class="icon"><use href="#next"/></svg></button>
+      <button data-game="board" id="board-open" hidden><svg class="icon" aria-hidden="true"><use href="#room-star"/></svg>排行榜<svg class="icon"><use href="#next"/></svg></button>
     </div>
+    <section id="board" hidden>
+      <div id="board-tabs" role="group" aria-label="选择游戏">
+        <button type="button" data-board="dabao" aria-selected="true">合成幸福大王</button>
+        <button type="button" data-board="mole" aria-selected="false">捏捏大宝</button>
+      </div>
+      <p id="board-caption">前 20 名 · 每人只记最高分</p>
+      <ol id="board-list"></ol>
+      <p id="board-me" role="status"></p>
+      <details id="board-recover">
+        <summary>换了手机？找回我的名字</summary>
+        <form>
+          <input name="name" maxlength="12" placeholder="昵称" autocomplete="off" aria-label="昵称">
+          <input name="code" maxlength="12" placeholder="找回码" autocomplete="off" autocapitalize="characters" aria-label="找回码">
+          <button class="room-pill">找回</button>
+          <p role="status"></p>
+        </form>
+      </details>
+    </section>
     <div id="bath-round" hidden>
       <div id="bath-scene">
         <button id="bath-board" aria-describedby="bath-hint">
@@ -907,6 +934,14 @@
       </div>
       <canvas id="dabao-order" width="720" height="112" role="img" hidden></canvas>
       <p id="game-help"></p>
+      <div id="board-result" hidden>
+        <p id="board-status" role="status"></p>
+        <form id="board-join" hidden>
+          <input id="board-name" maxlength="12" placeholder="取个名字" autocomplete="off" aria-label="排行榜上的名字">
+          <button class="room-pill">登上排行榜</button>
+        </form>
+        <button id="board-more" type="button">看排行榜</button>
+      </div>
     </div>
   </dialog>
   <audio id="audio" preload="none" loop></audio>

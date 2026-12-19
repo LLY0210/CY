@@ -59,6 +59,8 @@
     ['coconut','冰箱下层','拿椰汁',476,502,147,99,460,805],
     ['coffee','手冲咖啡壶','冲杯咖啡',151,462,180,141,327,869],
     ['recipes','桌边的书','丫之菜谱',639,454,119,99,550,829],
+    // Free play only: in the story the pile is on the dining table.
+    ['postcards','咖啡壶旁的明信片','翻翻明信片',284,452,92,72,410,730],
   ];
   function makePlace([id,item,label,x,y,w,h,footX,footY],section,daily){
     const button=document.createElement('button');
@@ -88,10 +90,12 @@
     ['door','玄关','玄关',1440,900,150,96,1385,900],
   ];
   const stars=chapters.map(spec=>makePlace(spec,'room',false));
-  const all=[...stars,...living.map(spec=>makePlace(spec,'room',true)),...kitchen.map(spec=>makePlace(spec,'dining',true)),...bedroom.map(spec=>makePlace(spec,'bedroom',true)),
+    const all=[...stars,...living.map(spec=>makePlace(spec,'room',true)),...kitchen.map(spec=>makePlace(spec,'dining',true)),...bedroom.map(spec=>makePlace(spec,'bedroom',true)),
     ...rift.map(spec=>Object.assign(makePlace(spec,'room',true),{rift:true}))];
+  // A small pile of postcards drawn on the sideboard next to the coffee.
+  all.find(p=>p.id==='postcards').button.append(Object.assign(document.createElement('span'),{className:'postcard-pile'}));
   let places=[],riftOpen=false;
-  const shown=p=>p.section===area&&(!p.rift||riftOpen);
+  const shown=p=>p.section===area&&(!p.rift||riftOpen)&&(p.id!=='postcards'||!/^#story/.test(location.hash));
   function showPlaces(){
     places=all.filter(shown);
     for(const p of all)p.button.hidden=p.row.hidden=!shown(p);
@@ -262,7 +266,8 @@
   function placePlayer() {
     position(player,here);
     loft.request();
-    const closest=places.reduce((a,b)=>distance(foot(a),here)<distance(foot(b),here)?a:b);
+    const reachable=places.filter(p=>foot(p));
+    const closest=reachable.reduce((a,b)=>distance(foot(a),here)<distance(foot(b),here)?a:b);
     const next=distance(foot(closest),here)<93?closest:null;
     if(nearby!==next) {
       nearby?.button.classList.remove('near');
@@ -282,6 +287,7 @@
   function enter(place){
     stop();
     if(place.id==='recipes'){RecipeBook.show();return;}
+    if(place.id==='postcards'){Postcards.browse();return;}
     if(place.id==='bed'){
       const over=loft.active;
       if(over){
@@ -317,6 +323,8 @@
   function walkTo(point,place=null) {
     stop();
     if(place)point=foot(place);
+    // In the wide view a spot without a stop (the postcards) just opens.
+    if(place&&!point){enter(place);return;}
     path.push(...route(point));
     goal=place;
     if(!path.length){if(place)enter(place);return;}
@@ -543,9 +551,18 @@
     homeButton.querySelector('span').textContent=label;
     homeButton.setAttribute('aria-label',label);
   }
-  form.onsubmit=e=>{
+  // A nickname registered on the leaderboard by someone else cannot be used (src/board.js).
+  let checking=false;
+  async function nameFree(){
+    if(checking)return false;
+    checking=true;
+    try{return await Board.door(nickname());}
+    finally{checking=false;}
+  }
+  form.onsubmit=async e=>{
     e.preventDefault();
     if(lounge.classList.contains('knocking')||lounge.dataset.view!=='welcome')return;
+    if(!await nameFree())return;
     save();
     const enterRoom=()=>{navigate('room');story.greet();};
     knockSound();
@@ -555,7 +572,9 @@
     lounge.classList.add('knocking');
     knockTimer=setTimeout(enterRoom,1190);
   };
-  $('#start-story').onclick=()=>{save();story.start();};
+  $('#start-story').onclick=async()=>{if(!await nameFree())return;save();story.start();};
+  // Free play has its own way into the story: the same as 「我是房主」 at the door.
+  $('#to-story').onclick=()=>{stop();story.start();};
   $('#open-cinema').onclick=()=>{save();navigate('screenings');};
   $('#knock-door').onclick=()=>form.requestSubmit();
   edit.onclick=()=>navigate('welcome');

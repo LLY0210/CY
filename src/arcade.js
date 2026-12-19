@@ -417,8 +417,10 @@
     last=now;
     const result=game.update(kind==='dabao'?Math.min(dt,.1):dt);
     game.draw();
-    if(result)overlay('finished',result,kind==='mole'?'收到了 '+score+' 颗爱心，最高 '+best+' 颗':'本局 '+score+' 分，最高 '+best+' 分','再玩一局');
-    else frame=requestAnimationFrame(tick);
+    if(result){
+      overlay('finished',result,kind==='mole'?'收到了 '+score+' 颗爱心，最高 '+best+' 颗':'本局 '+score+' 分，最高 '+best+' 分','再玩一局');
+      Board.finish(kind,score);
+    }else frame=requestAnimationFrame(tick);
   }
   function reset(){
     game=kind==='dabao'?dabao():pinchGame();score=0;
@@ -427,7 +429,16 @@
     points(0);game.draw();
   }
   function select(id){
+    // Leaving a finished round for the leaderboard: stop it first.
+    if(id==='board'){
+      cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
+      $('#game-round').hidden=true;Board.hideResult();
+    }
     kind=id;list.hidden=true;back.hidden=false;
+    if(id==='board'){
+      title.textContent='排行榜';Board.show(board.dataset.last);
+      return;
+    }
     if(id==='bath'){
       title.textContent='给小呼洗澡';Bath.enter();
       return;
@@ -436,7 +447,7 @@
       title.textContent='暖你一整天';Warm.enter();
       return;
     }
-    $('#game-round').hidden=false;
+    $('#game-round').hidden=false;board.dataset.last=id;
     const photo=id==='dabao';
     order.hidden=!photo;
     board.classList.toggle('pinching',!photo);
@@ -453,6 +464,7 @@
     cancelAnimationFrame(frame);state='menu';pointer=null;game=null;
     if(kind==='warm')Warm.leave();
     if(kind==='bath')Bath.leave();
+    Board.leave();
     title.textContent=intro;
     back.hidden=$('#game-round').hidden=true;
     list.hidden=false;
@@ -465,6 +477,7 @@
   }
   play.onclick=()=>{
     if(state==='finished')reset();
+    Board.hideResult();
     state='playing';last=performance.now();
     cover.hidden=true;pause.disabled=false;board.tabIndex=0;
     board.focus({preventScroll:true});

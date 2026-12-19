@@ -25,7 +25,8 @@
     0 26px 40px #44232a55,inset 0 0 0 4px #ffdfa0,inset 0 0 0 6px #e7ae6f;
 }
 #rift-box button { font:700 15px/1.3 var(--sans); color:inherit; cursor:pointer; min-height:44px; border-radius:10px; transition:transform .12s,filter .12s }
-#rift-box button:not(:disabled):hover { filter:brightness(1.08); transform:translateY(-1px) }
+/* Only a real mouse lifts a button: on touch screens hover sticks after a tap. */
+@media (hover:hover) { #rift-box button:not(:disabled):hover { filter:brightness(1.08); transform:translateY(-1px) } }
 #rift-box button:disabled { cursor:default }
 #rift-box h3 { display:flex; align-items:center; gap:8px; margin:16px 0 8px; font-size:14px; letter-spacing:.08em; color:#7a3f2c }
 #rift-box h3::after { content:""; flex:1; border-top:2px dashed #d9b07a }
@@ -57,7 +58,7 @@
 .rift-slots { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px 8px; counter-reset:slot }
 .rift-slots li { counter-increment:slot; display:grid; gap:5px; justify-items:center; align-content:start }
 .rift-slots small { font:700 11px/1.2 var(--sans); color:#7a3f2c; text-align:center }
-.rift-slots li::before { content:counter(slot); font:700 12px/1 var(--sans); color:#fff; background:#a24b3c; border-radius:9px; padding:3px 7px }
+.rift-round { font:700 12px/1.15 var(--sans); color:#fff; background:#a24b3c; border-radius:9px; padding:3px 7px; text-align:center; max-width:100% }
 #rift-box .rift-slots button {
   width:100%; aspect-ratio:1; min-height:0; padding:6px; font-size:11px; line-height:1.2;
   border:2px dashed #c99a69; background:#fff8ea; color:#9b7a5c; border-radius:8px;
@@ -73,6 +74,10 @@
   box-shadow:0 0 0 2px #1c1820,inset 0 0 0 1px #fff6;
   -webkit-mask:radial-gradient(circle,#0000 0 6%,#000 7%); mask:radial-gradient(circle,#0000 0 6%,#000 7%);
 }
+/* The record that is playing turns, with a warm ring around it. */
+#rift-box .rift-slots button.filled.spinning { box-shadow:0 3px 0 #00000033,0 0 0 3px #ffd36b,0 0 14px 3px #ffc24d }
+.rift-slots .spinning .rift-label { animation:rift-spin 3.2s linear infinite }
+@keyframes rift-spin { to { rotate:360deg } }
 .rift-tray { display:flex; flex-wrap:wrap; align-content:flex-start; min-height:98px; gap:10px; margin-top:16px; padding-top:14px; justify-content:center; border-top:2px dashed #d9b07a }
 #rift-box .rift-disc {
   padding:6px 14px 6px 38px; border:2px solid #1c1820; color:#fff4d6; border-radius:999px;
@@ -115,6 +120,27 @@
 .rift-poster img { display:block; width:100%; aspect-ratio:2160/3750; object-fit:cover; object-position:top; border-radius:2px }
 #rift-box.rift-poster.wide { width:min(86vw,64dvh,480px) }
 .rift-poster.wide img { aspect-ratio:1437/950; object-position:center }
+
+/* The jujubes on the little round table, and the endorsement album beside them. */
+#rift-box.rift-jujube { width:min(78vw,340px); padding:14px }
+.rift-jujube svg { display:block; width:100% }
+#rift-box:is(.rift-album,.rift-year) { width:min(90vw,460px); padding:12px 12px 14px }
+.rift-album-note { margin:0 0 9px; text-align:center; font:700 13px/1.4 var(--sans); color:#7a3f2c }
+.rift-album-pages,.rift-year-pages {
+  max-height:min(52dvh,470px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+  border-radius:10px; outline-offset:2px;
+}
+.rift-album-pages { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px 8px; padding:10px; background:#f3e2c4; box-shadow:inset 0 0 0 2px #e2c08e }
+#rift-box .rift-album-pages :is(button,figure) {
+  display:grid; gap:5px; margin:0; padding:5px 5px 6px; min-height:0; border:0; border-radius:3px;
+  background:#fffdf7; box-shadow:0 2px 0 #d4b07c,0 4px 8px #6b3a2222; text-align:center;
+}
+#rift-box .rift-album-pages button:nth-child(3n+1) { rotate:-1.2deg }
+#rift-box .rift-album-pages button:nth-child(3n) { rotate:1deg }
+.rift-album-pages img { display:block; width:100%; aspect-ratio:3/4; object-fit:cover; object-position:top; border-radius:2px; background:#eadbc4 }
+.rift-album-pages small { font:700 10.5px/1.25 var(--sans); color:#6b3a22; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.rift-year-pages { display:grid; gap:12px; scroll-snap-type:y proximity }
+.rift-year-pages img { display:block; width:100%; aspect-ratio:1350/1800; border-radius:8px; scroll-snap-align:start; background:#f6e5cf; box-shadow:0 2px 0 #d9b07a }
 
 /* The October page: a paper calendar with a red header. */
 #rift-box.rift-month { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px; align-items:start }
@@ -189,6 +215,7 @@
   .rift-slots { gap:8px 5px }
   #rift-box .rift-slots button { font-size:10px; padding:4px }
   .rift-slots small { font-size:10px }
+  .rift-round { font-size:10px; padding:3px 4px }
   .rift-wheel input { width:48px; height:58px; font-size:30px }
   #rift-box .rift-turn { width:48px }
 }
@@ -197,6 +224,6 @@
   #rift-box .rift-turn { min-height:30px }
 }
 @media (prefers-reduced-motion:reduce) {
-  #lounge[data-rift] .place.rift-snow::before,#home-tv.snow,.rift-wrong,#dream[data-effect=crack] #prop-frame::after { animation:none }
+  #lounge[data-rift] .place.rift-snow::before,#home-tv.snow,.rift-wrong,#dream[data-effect=crack] #prop-frame::after,.rift-slots .spinning .rift-label { animation:none }
   #rift-box button { transition:none }
 }

@@ -101,15 +101,30 @@ export async function checkRift(browser,file,mobile=false){
     await text('#dream-text','一盒黑胶唱片');
     await until('盒子里还夹着票根');
     await next();
-    await text('#dream-letter','总决赛双人　《想见你想见你想见你》');
+    // Stubs carry the running number only; the slots are named after the rounds.
+    await text('#dream-letter','第 10 场　《想见你想见你想见你》');
+    assert(!(await get('#dream-letter').textContent()).includes('总决赛'));
     await choose('按顺序放回唱片');
     await get('.rift-tray button').first().click();
     await get('.rift-slots button[data-slot="2"]').click();
     await text('#dream-text','好像不对');
+    // A record that goes back in its place plays its stage clip; tapping a placed record plays it again.
+    await page.evaluate(()=>{
+      window.playedClips=[];
+      const play=HTMLMediaElement.prototype.play;
+      HTMLMediaElement.prototype.play=function(){
+        if(/assets\/stage\/|^data:video|^blob:/.test(this.src)){playedClips.push(this.src.slice(0,60));return Promise.resolve();}
+        return play.call(this);
+      };
+    });
     await place(3);
+    assert.equal(await page.evaluate(()=>playedClips.length),3,'each placed record plays');
+    await get('.rift-slots button[data-slot="1"]').click();
+    assert.equal(await page.evaluate(()=>playedClips.length),4,'a placed record plays again');
+    assert.equal(await get('.rift-slots button[data-slot="1"]').getAttribute('aria-label').then(s=>s.includes('点一下听')),true);
     assert.equal(await get('.rift-slots button.filled').count(),5);
     assert.equal(await get('.rift-slots button.filled .rift-label').count(),5);
-    await text('.rift-slots','初舞台');
+    assert.deepEqual(await get('.rift-slots .rift-round').allTextContents(),['初舞台','一公','二公','三公团秀','三公帮唱','四公','五公团秀','五公双人','总决赛','总决赛双人']);
     await shot('records');
     await page.reload();
     await get('#dream[open]').waitFor({state:'hidden'});
@@ -161,9 +176,27 @@ export async function checkRift(browser,file,mobile=false){
       if(order.filter((t,i)=>t!==i).length<=2)break;
     }
     await text('#dream-text','最后一块拼上');
-    // The finished jigsaw is the birthday photo, before the posters start to cycle.
+    // The finished jigsaw is her birthday photo shoot; it stays up while they talk about it.
     await page.waitForFunction(()=>document.querySelector('.rift-poster.wide img')?.complete);
     await shot('photo-frame');
+    await next();await text('#dream-text','生日写真');
+    assert.equal(await get('.rift-poster:not(.wide)').count(),0,'no poster after the photo');
+    assert(!(await get('#dream-text').textContent()).includes('冬天'));
+    // Jujubes on the little round table, then the endorsement album under the bag.
+    await until('红红的大枣');
+    await get('.rift-jujube svg').waitFor();
+    await text('#dream-actions','尝一颗');
+    await shot('jujube');
+    await next();
+    await text('#dream-text','真好吃');
+    await until('都是她拍过的代言照片');
+    const posterCount=await page.evaluate(()=>QIZAI.items.filter(it=>it.sec==='endorse').length);
+    assert.equal(await get('.rift-album-pages img').count(),posterCount);
+    const albumScroll=await get('.rift-album-pages').evaluate(n=>[n.scrollHeight,n.clientHeight]);
+    assert(albumScroll[0]>albumScroll[1]+50,'the album scrolls: '+albumScroll);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.rift-album-pages img')].every(i=>i.complete&&i.naturalWidth));
+    await page.evaluate(()=>Promise.all([...document.querySelectorAll('.rift-album-pages img')].map(i=>i.decode().catch(()=>{}))));
+    await shot('album');
     await until('一张一张慢慢换');
     await next();
     await text('#dream-heading','紊乱点 4 / 6');
@@ -191,6 +224,16 @@ export async function checkRift(browser,file,mobile=false){
     await shot('calendar');
     await get('.rift-pad button').filter({hasText:'写上'}).click();
     await text('#dream-text','写下「31」');
+    // The whole 2026 瑶七日历 comes back, twelve pages to scroll through.
+    await until('整本 2026 都回来了');
+    assert.equal(await get('.rift-year-pages img').count(),12);
+    await page.waitForFunction(()=>[...document.querySelectorAll('.rift-year-pages img')].every(i=>i.complete&&i.naturalWidth));
+    await page.evaluate(()=>Promise.all([...document.querySelectorAll('.rift-year-pages img')].map(i=>i.decode().catch(()=>{}))));
+    await get('.rift-year-pages').evaluate(n=>{n.scrollTop=n.scrollHeight*0.75;});
+    await page.waitForFunction(()=>{const n=document.querySelector('.rift-year-pages');return n.scrollTop>0;});
+    await shot('year');
+    await until('真的好忙啊');
+    await until('好好休息');
     await until('门口，小呼的耳朵竖了起来');
     await until('最高的那扇门');
     await next();
@@ -275,6 +318,34 @@ export async function checkRift(browser,file,mobile=false){
     assert.equal(await get('.rift-stub').count(),3);
     await text('#rift-box','见面会');
     await choose('盖上琴凳');
+
+    // Replaying only the second act: its pieces scramble again, act one stays finished.
+    const finishedSave=await saved();
+    await press('#story-menu');
+    await choose('重玩第二幕');
+    await text('#dream-text','第一幕的进度');
+    await choose('先不了');
+    await text('#dream-actions','重温第一幕');
+    await choose('重玩第二幕');
+    await choose('重新开始第二幕');
+    await text('#dream-heading','不是梦');
+    await text('#dream-text','往回走了十秒');
+    const replayed=await saved();
+    assert.equal(replayed.finished,undefined);assert.deepEqual(replayed.points,{});
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('qizai.dream.v1')).finished),true,'act one stays finished');
+    await until('都浮起一层细细的雪花');
+    await press('#dream-exit');
+    await choose('先自由玩');
+    await page.evaluate(()=>{location.hash='story';});
+    await page.waitForURL('**#story');
+    await text('#memory-book','0 / 6');
+    assert(await get('.place.rift-snow').count()>=5,'the pieces flicker again');
+    // Put the finished save back for the start-over check below.
+    await page.evaluate(s=>localStorage.setItem('qizai.rift.v1',JSON.stringify(s)),finishedSave);
+    await page.reload();
+    await get('#dream[open]').waitFor({state:'hidden'}).catch(()=>{});
+    await page.evaluate(()=>{location.hash='story';});
+    await text('#memory-book','已完成');
 
     // Starting over clears both acts after a confirmation; the nickname stays.
     await press('#story-menu');

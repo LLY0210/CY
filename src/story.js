@@ -538,8 +538,34 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
     toast:['刚出炉的吐司，边边烤得金黄金黄的。','小勺子往下一挖，里面软得像布丁。','还想再来一口……咦，已经见底啦？'],
     chicken:['第一筷子，辣椒。','第二筷子，还是辣椒。鸡呢？','找到了！这块最大的，还是我来吃吧。']
   };
+  // What goes through my head at each postcard, before I know who 七仔 is.
+  const postcardThoughts=[
+    'To：七仔。……七仔是谁？',
+    '这是谁写给谁的呀？写信的人没留名字，角落里只盖了一个小圆章：「瑶光」。',
+    '……嘴角好像真的翘起来了。',
+    '说到火锅，肚子咕噜叫了一声。',
+    '写信的人说自己不会讲漂亮话。可这一句，就很好听呀。',
+    '「不要心疼我」……写信的人，自己也很辛苦吧。',
+    '香油、大蒜、葱花、小米辣……这是什么好吃的？先记下来。',
+    '短短一行，字写得大大的。',
+    '肉肉是谁呀？听起来软乎乎的。',
+    '新学的歌……会是什么歌呢？',
+    '离大厨更近一步。我还是先学会煮面吧。',
+    '青海。听起来真远，我也想去看看。',
+    '收到这么多明信片的人，才更应该说谢谢吧。',
+    '「你们的小情话」……「七仔」原来不止一个人？',
+    '冲鸭！连字都写得往前冲。',
+    '好好好，这就吃。',
+    '「快把自己裹起来」……我下意识拢了拢衣领。',
+    '一句一句，都在让人放心。',
+    '肉肉又在狂奔。写信的人，好像总是笑着的。',
+    '天灵灵，地灵灵。我也偷偷跟着念了一遍。',
+    '我今年的小目标是什么来着？……想不起来了。',
+    '最后一张。这么多张，写的全是同一个名字：七仔。'
+  ];
   function dinner(){
     const chapter='插曲 · 多出来的一双筷子';
+    Postcards.preload();
     const lastBite={
       cake:'叉起最后一块拿破仑',toast:'舀起最后一勺吐司',noodles:'挑起最后一筷子面',
       chicken:'从辣椒里夹出最大的一块鸡肉',tofu:'夹起最后一块豆腐',fish:'挑净鱼刺，夹起一块鱼肚'
@@ -567,7 +593,19 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
         options:[[bite===1?'继续吃饭':bite===2?'再来一口':'看看对面',afterBite]]});
     }
     const order=()=>{close();Leisure.open('meal',avatar(),{onBite});};
-    const reply=()=>tell(chapter,'meal',[['我','这人怎么连我打算干什么都知道。']],order,'坐下点菜');
+    // A pile of postcards, all to the same 七仔. Who that is only makes sense in chapter five.
+    function postcard(i){
+      const last=i===Postcards.count-1;
+      show({title:chapter,who:'明信片　'+(i+1)+' / '+Postcards.count,words:postcardThoughts[i],puzzle:node=>Postcards.card(node,i),
+        options:[!last&&['再翻一张  ›',()=>postcard(i+1)],[last?'收好明信片':'先吃饭',()=>tell(chapter,null,[
+          ['我','七仔……到底是谁呢？写信的人，又是谁呀？'],
+          ['餐桌旁','你把明信片按编号理好，压回餐桌一角。']
+        ],order,'坐下点菜')]]});
+    }
+    const reply=()=>tell(chapter,'meal',[
+      ['我','这人怎么连我打算干什么都知道。'],
+      ['餐桌旁','拉开椅子的时候，手肘碰到了什么。餐桌一角压着厚厚一摞明信片，用一根红皮筋捆着。',null,null,{prop:null}]
+    ],()=>postcard(0),'拿起来看看');
     show({title:chapter,prop:'meal',who:'冰箱上的便签',message:'note',words:wish+'\n'+care,
       options:[['下一句  ›',reply]]});
   }
@@ -602,7 +640,10 @@ function createStory({navigate,stop,nickname,knockSound,pianoNote,places,avatar,
   function answer(){
     tell('记忆碎片　5 / 5 · 自己','memory',[
       ['我',nickname()+'……'],
-      ['我','想起来了。我叫'+nickname()+'，是陈瑶的粉丝。大家叫我们七仔。']
+      ['我','想起来了。我叫'+nickname()+'，是陈瑶的粉丝。大家叫我们七仔。'],
+      ['我','七仔……等一下！'],
+      ['我','餐桌上那摞明信片，每一张都写着「To：七仔」。',null,null,{prop:null,puzzle:node=>Postcards.card(node,1)}],
+      ['我','原来不是谁寄错了地方。那些明信片，是写给我们的，也是写给我的呀。',null,null,{prop:null,puzzle:node=>{Postcards.card(node,1).classList.add('still');}}]
     ],()=>tell('第六章 · 我想起来了','phone',[
       ['以前的留言','现在，你还喜欢她吗？','回答以前的我'],
       ['我','喜欢啊。'],

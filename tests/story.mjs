@@ -46,6 +46,7 @@ export async function checkStory(browser,file){
       const issues=await page.evaluate(async ()=>(await window.axe.run()).violations.map(v=>[v.id,v.nodes.map(n=>n.target)]));
       assert.deepEqual(issues,[]);
     }
+    if(!mobile)assert.equal(await get('.postcard-scatter img').count(),22);
     const name='星星<b>七仔';
     const faces=await get('#faces canvas').evaluateAll(nodes=>nodes.map(c=>c.toDataURL()));
     assert.equal(new Set(faces).size,4);
@@ -294,6 +295,22 @@ export async function checkStory(browser,file){
     await next();await text('#dream-text','这人怎么连我打算干什么都知道');
     assert.equal(await msg.count(),0);
     await page.waitForFunction(()=>!document.querySelector('#audio').paused);
+    // 一打明信片 before dinner: flip through the pile, then eat.
+    await next();await text('#dream-text','一摞明信片');
+    await next();await text('#dream-voice','明信片　1 / 22');await text('#dream-text','七仔是谁');
+    const ink=get('#rift-box .postcard-ink');
+    for(const img of ['.postcard-paper','.postcard-ink'])
+      assert(await get('#rift-box '+img).evaluate(async img=>{await img.decode();return img.naturalWidth>600;}),img);
+    await page.waitForTimeout(450);
+    assert.match(await ink.getAttribute('alt'),/偷偷地看着/);
+    await text('#rift-box .postcard-page','01 / 22');
+    await shot('postcard');await audit();
+    await next();await text('#dream-voice','2 / 22');await text('#dream-text','小圆章');
+    for(let n=2;n<22;n++)await next();
+    await text('#dream-voice','22 / 22');await text('#dream-text','写的全是同一个名字');
+    assert.equal(await get('#dream-actions button').count(),1);
+    await text('#dream-actions','收好明信片');
+    await next();await text('#dream-text','到底是谁');await next();await text('#dream-actions','坐下点菜');
     await next();
     await press('#table-recipes');
     await get('#recipe-book[open]').waitFor();
@@ -360,12 +377,16 @@ export async function checkStory(browser,file){
         await text('#dream-voice','以前的留言');
         assert(!await page.evaluate(()=>window.speechSynthesis?.speaking));
       }
+      if((await get('#dream-text').textContent()).includes('每一张都写着')){
+        assert(await get('#rift-box .postcard').isVisible());await shot('postcards-mine');
+      }
       lines.push(await get('#dream-text').textContent());
       await next();
     }
     assert(lines.includes('现在，你还喜欢她吗？'));
     assert(lines.some(l=>l.includes('一直喜欢陈瑶')));
     assert(lines.some(l=>l.includes('隔世楼')));
+    assert(lines.some(l=>l.includes('也是写给我的')));
     assert(!await get('#cinema video').count());
     for(const cue of ['秒针往回','下面的名字','敲门来应了','自己往回退了十秒'])
       assert(lines.some(line=>line.includes(cue)),cue);

@@ -460,6 +460,21 @@
   "concat": false
  },
  {
+  "zh": "选择游戏",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "昵称",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "找回码",
+  "file": "index.html",
+  "concat": true
+ },
+ {
   "zh": "洗澡时睁大眼睛的小呼",
   "file": "index.html",
   "concat": false
@@ -481,6 +496,16 @@
  },
  {
   "zh": "猪猪瑶瑶嘟嘟嘴，带着坏心情跑掉了",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "取个名字",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "排行榜上的名字",
   "file": "index.html",
   "concat": false
  },
@@ -870,6 +895,16 @@
   "concat": false
  },
  {
+  "zh": "敷面膜",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "喝牛奶",
+  "file": "index.html",
+  "concat": false
+ },
+ {
   "zh": "相册",
   "file": "index.html",
   "concat": false
@@ -908,6 +943,11 @@
   "zh": "探索手册",
   "file": "index.html",
   "concat": true
+ },
+ {
+  "zh": "情景模式",
+  "file": "index.html",
+  "concat": false
  },
  {
   "zh": "丫之菜谱",
@@ -1685,6 +1725,26 @@
   "concat": false
  },
  {
+  "zh": "排行榜",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "前 20 名 · 每人只记最高分",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "换了手机？找回我的名字",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "找回",
+  "file": "index.html",
+  "concat": false
+ },
+ {
   "zh": "原声",
   "file": "index.html",
   "concat": false
@@ -1756,6 +1816,16 @@
  },
  {
   "zh": "开始",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "登上排行榜",
+  "file": "index.html",
+  "concat": false
+ },
+ {
+  "zh": "看排行榜",
   "file": "index.html",
   "concat": false
  },
@@ -2595,6 +2665,91 @@
   "concat": false
  },
  {
+  "zh": "排行榜暂时连不上，稍后再试。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "」已经有七仔登记了，换一个吧。",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "「小七仔」是大家的默认昵称，取一个自己的名字再上榜吧。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "这个名字留给瑶瑶和官方，换一个吧。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "名字要 1–12 个字。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "已上榜：第",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "名，最高",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "正在连接排行榜…",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "把这局的成绩登上排行榜吗？名字登记后，别的七仔就不能用了。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "登记成功！你的找回码是",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "，换手机时用它找回「",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "还没有人上榜，快来当第一名！",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "你的上榜名：",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "玩一局，结束时就能用你的昵称上榜。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "找回成功，欢迎回来，",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
+  "zh": "名字或找回码不对。",
+  "file": "src/board.js",
+  "concat": false
+ },
+ {
+  "zh": "」已经有七仔登记了。换一个吧；如果是你自己的，进屋后在小游戏排行榜里用找回码找回。",
+  "file": "src/board.js",
+  "concat": true
+ },
+ {
   "zh": "日一二三四五六",
   "file": "src/calendar.js",
   "concat": false
@@ -3237,6 +3392,21 @@
  {
   "zh": "抱着白兔玩偶，躺在沙发上看电视，小呼趴在脚边。",
   "file": "src/leisure.js",
+  "concat": true
+ },
+ {
+  "zh": "手边放着一杯温牛奶。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "手边那杯牛奶，还剩大半杯。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "手边那杯牛奶，还剩一点。",
+  "file": "src/leisure.js",
   "concat": false
  },
  {
@@ -3270,6 +3440,76 @@
   "concat": false
  },
  {
+  "zh": "敷着面膜呢，兔子抱远一点，别让耳朵蹭到脸。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "轻轻搂着兔子，脸可不能乱蹭。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "揭面膜",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "今天敷过啦",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "牛奶喝完了",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "撕开一片面膜敷在脸上，凉凉的。敷着的时候，可别乱蹭。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "面膜敷够时间了，可以揭下来啦。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "还没敷够时间呢……先揭下来吧，剩下的精华拍一拍。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "揭下面膜，把剩下的精华拍一拍。脸摸起来滑滑的。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "一杯温牛奶喝完了，肚子暖暖的。想再喝，得起来去厨房倒。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "敷着面膜不好张嘴，插根吸管，小口小口地喝。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "撑起一点身子，喝了一口温牛奶。甜甜的。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "再喝一口，暖暖的。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "小呼闻到牛奶的味道，抬起头看你。……这个，小猫咪可不能喝哦。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
   "zh": "小呼抬头看了看你，尾巴轻轻扫了两下。",
   "file": "src/leisure.js",
   "concat": false
@@ -3281,6 +3521,11 @@
  },
  {
   "zh": "小呼竖起耳朵，也盯着电视看了一会儿。",
+  "file": "src/leisure.js",
+  "concat": false
+ },
+ {
+  "zh": "小呼凑过来闻了闻你脸上的面膜，打了个小喷嚏。",
   "file": "src/leisure.js",
   "concat": false
  },
@@ -3437,6 +3682,141 @@
  {
   "zh": "向右看",
   "file": "src/panorama.js",
+  "concat": true
+ },
+ {
+  "zh": "我一直在偷偷地看着你们八卦。不得不说，你们的漫画好可爱，我真的很喜欢。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "我可爱的七仔宝宝，每天都要开心哦。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "希望你看到这张卡片时，和我一样是嘴角上扬的。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "饿了吗？去吃火锅吧，再来一份花生冰沙，完美～",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "太漂亮的话我可能不大会讲，但要相信我的心意，希望你每天都开心。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "不要心疼我，我没什么的，我真的很好的。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "没有什么是大不了的。……香油、大蒜、葱花，再来一勺小米辣就好啦。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "要天天开心哦！",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "我今天抱着肉肉玩了好久了。午后的阳光暖暖的。我和肉肉都懒懒的。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "最近我新学了一首歌，下次唱给你听。:)",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "最近新学会了几道菜，越来越觉得离大厨更近一步了。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "去过青海吗？我刚从那里回来，那儿是个很美的地方。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "我想除了“谢谢”，没有更好的词来表达我的心情。谢谢你。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "私信我都有尽力去读的，你们的小情话，我都有去听哦。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "我在努力成为更好的自己，我们一起加油吧，冲鸭。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "吃饭了没？一定要好好吃饭呀，每天都要好好吃饭。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "最近天凉了，快把自己裹起来，一起暖暖的。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "一切都会更好的，相信我，都会越来越好的。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "嘿，你知道此刻吗？哈哈哈哈～肉肉又在房间里狂奔了，真幸福呀。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "天灵灵，地灵灵，一切烦恼都不灵。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "一年又要过去了，你今年的小目标实现了吗？",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "谢谢你们来参加我的生日会，下次我为你们应援。",
+  "file": "src/postcards.js",
+  "concat": false
+ },
+ {
+  "zh": "咖啡壶旁的明信片",
+  "file": "src/postcards.js",
+  "concat": true
+ },
+ {
+  "zh": "‹ 上一张",
+  "file": "src/postcards.js",
+  "concat": true
+ },
+ {
+  "zh": "下一张 ›",
+  "file": "src/postcards.js",
+  "concat": true
+ },
+ {
+  "zh": "收好",
+  "file": "src/postcards.js",
+  "concat": true
+ },
+ {
+  "zh": "明信片",
+  "file": "src/postcards.js",
   "concat": true
  },
  {
@@ -3965,9 +4345,14 @@
   "concat": false
  },
  {
-  "zh": "每张票根上印着是哪一场，还有那一场唱的歌。",
+  "zh": "每张票根上印着第几场，还有那一场唱的歌。场次是按演出的先后排的。",
   "file": "src/rift.js",
   "concat": false
+ },
+ {
+  "zh": "场　《",
+  "file": "src/rift.js",
+  "concat": true
  },
  {
   "zh": "按顺序放回唱片",
@@ -4040,12 +4425,17 @@
   "concat": false
  },
  {
-  "zh": "号格子，已放",
+  "zh": "，已放《",
   "file": "src/rift.js",
   "concat": true
  },
  {
-  "zh": "号格子，空的",
+  "zh": "》，点一下听这一段",
+  "file": "src/rift.js",
+  "concat": true
+ },
+ {
+  "zh": "，空的",
   "file": "src/rift.js",
   "concat": true
  },
@@ -4340,6 +4730,51 @@
   "concat": false
  },
  {
+  "zh": "她的生日写真：对着蛋糕上的小蜡烛笑",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "小圆桌上散着的大枣",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "代言合集，可以滚动翻看",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "代言合集 · 2026",
+  "file": "src/rift.js",
+  "concat": true
+ },
+ {
+  "zh": "张　上下滑动翻看",
+  "file": "src/rift.js",
+  "concat": true
+ },
+ {
+  "zh": "代言合集",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "相框旁边的相册",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "一页一页，都是她拍过的代言照片。点一张可以看大图。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "合上相册",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
   "zh": "第四件 · 相框：相框里的陌生人",
   "file": "src/rift.js",
   "concat": false
@@ -4385,22 +4820,57 @@
   "concat": false
  },
  {
-  "zh": "她对着生日蛋糕笑",
+  "zh": "是她的生日写真。",
   "file": "src/rift.js",
   "concat": false
  },
  {
-  "zh": "接着照片换成一张海报，又换成下一张，再下一张。",
+  "zh": "蜡烛还亮着呢，像是刚许完愿。",
   "file": "src/rift.js",
   "concat": false
  },
  {
-  "zh": "和平精英「超体对抗」海报",
+  "zh": "不知道她许了什么愿。……希望都能实现。",
   "file": "src/rift.js",
   "concat": false
  },
  {
-  "zh": "这张是夏天拍的，那张是冬天……她拍了这么多呀。",
+  "zh": "相框旁边的小圆桌上，散着一把红红的大枣，袋子还敞着口。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "尝一颗",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "……好甜！软软糯糯的，真好吃。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "袋子上写着「阿胶枣」。这不是她代言的那个吗？",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "枣袋子底下，压着一本厚厚的相册。封面上写着：代言合集。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "翻开相册",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "一页一页，都是她拍过的代言照片。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "她拍过的那些海报，原来都被好好收在这里了。",
   "file": "src/rift.js",
   "concat": false
  },
@@ -4410,7 +4880,7 @@
   "concat": false
  },
  {
-  "zh": "那就让它们在这儿亮着。",
+  "zh": "那就让它们好好待在这儿。",
   "file": "src/rift.js",
   "concat": false
  },
@@ -4425,12 +4895,47 @@
   "concat": false
  },
  {
-  "zh": "收藏夹清空了，三段录像已经拷回你的手机。",
+  "zh": "收藏夹清空了，三段录像已经拷回你的手机。相框旁边的小圆桌上，那本代言合集可以随时翻看。",
   "file": "src/rift.js",
   "concat": false
  },
  {
-  "zh": "看看相框",
+  "zh": "翻开代言合集",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "2026 瑶七日历，可以滚动翻看",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "月瑶七日历",
+  "file": "src/rift.js",
+  "concat": true
+ },
+ {
+  "zh": "2026 瑶七日历 · 一月到十二月　上下滑动翻看",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "挂历 · 2026",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "整本挂历都回来了。一月到十二月，每一格都写得满满的。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "翻到 10 月 31 日",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "合上挂历",
   "file": "src/rift.js",
   "concat": false
  },
@@ -4520,6 +5025,31 @@
   "concat": false
  },
  {
+  "zh": "挂历不再缺页了。一月到十二月，整本 2026 都回来了。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "一月、二月、三月……每个月的格子都写得满满的。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "拍摄、彩排、上课、赶路……她的 2026，真的好忙啊。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "好多天连轴转，飞来飞去的。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "希望她以后可以好好休息。多睡一会儿，按时吃饭。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
   "zh": "门口，小呼的耳朵竖了起来。",
   "file": "src/rift.js",
   "concat": false
@@ -4535,12 +5065,12 @@
   "concat": false
  },
  {
-  "zh": "10 月 31 日回来了。挂历背面，还多了一行字。",
+  "zh": "10 月 31 日回来了，整本 2026 挂历也可以翻看了。挂历背面，还多了一行字。",
   "file": "src/rift.js",
   "concat": false
  },
  {
-  "zh": "翻到 10 月 31 日",
+  "zh": "翻看 2026 挂历",
   "file": "src/rift.js",
   "concat": false
  },
@@ -4905,6 +5435,16 @@
   "concat": false
  },
  {
+  "zh": "餐桌上那摞明信片呢？不带走吗？",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "不带。它们还没寄出去呢。总有一天，会一张一张寄到七仔手里的。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
   "zh": "你最后抱起红相册，一张纸从夹层里滑出来，飘到了地上。",
   "file": "src/rift.js",
   "concat": false
@@ -5085,7 +5625,27 @@
   "concat": false
  },
  {
+  "zh": "重玩第二幕",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
   "zh": "从头再玩一遍",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "第二幕的进度会清空，六处紊乱点和谜题重新出现，从「灯亮着」的开头再走一遍。\n第一幕的进度、你的昵称和形象都会留着。",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "重新开始第二幕",
+  "file": "src/rift.js",
+  "concat": false
+ },
+ {
+  "zh": "先不了",
   "file": "src/rift.js",
   "concat": false
  },
@@ -5096,11 +5656,6 @@
  },
  {
   "zh": "从头开始",
-  "file": "src/rift.js",
-  "concat": false
- },
- {
-  "zh": "先不了",
   "file": "src/rift.js",
   "concat": false
  },
@@ -5406,6 +5961,11 @@
  },
  {
   "zh": "桌边的书",
+  "file": "src/room.js",
+  "concat": false
+ },
+ {
+  "zh": "翻翻明信片",
   "file": "src/room.js",
   "concat": false
  },
@@ -6640,6 +7200,116 @@
   "concat": false
  },
  {
+  "zh": "To：七仔。……七仔是谁？",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "这是谁写给谁的呀？写信的人没留名字，角落里只盖了一个小圆章：「瑶光」。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "……嘴角好像真的翘起来了。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "说到火锅，肚子咕噜叫了一声。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "写信的人说自己不会讲漂亮话。可这一句，就很好听呀。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "「不要心疼我」……写信的人，自己也很辛苦吧。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "香油、大蒜、葱花、小米辣……这是什么好吃的？先记下来。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "短短一行，字写得大大的。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "肉肉是谁呀？听起来软乎乎的。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "新学的歌……会是什么歌呢？",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "离大厨更近一步。我还是先学会煮面吧。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "青海。听起来真远，我也想去看看。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "收到这么多明信片的人，才更应该说谢谢吧。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "「你们的小情话」……「七仔」原来不止一个人？",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "冲鸭！连字都写得往前冲。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "好好好，这就吃。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "「快把自己裹起来」……我下意识拢了拢衣领。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "一句一句，都在让人放心。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "肉肉又在狂奔。写信的人，好像总是笑着的。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "天灵灵，地灵灵。我也偷偷跟着念了一遍。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "我今年的小目标是什么来着？……想不起来了。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "最后一张。这么多张，写的全是同一个名字：七仔。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
   "zh": "插曲 · 多出来的一双筷子",
   "file": "src/story.js",
   "concat": false
@@ -6755,12 +7425,47 @@
   "concat": false
  },
  {
-  "zh": "这人怎么连我打算干什么都知道。",
+  "zh": "再翻一张  ›",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "收好明信片",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "先吃饭",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "七仔……到底是谁呢？写信的人，又是谁呀？",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "你把明信片按编号理好，压回餐桌一角。",
   "file": "src/story.js",
   "concat": false
  },
  {
   "zh": "坐下点菜",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "这人怎么连我打算干什么都知道。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "拉开椅子的时候，手肘碰到了什么。餐桌一角压着厚厚一摞明信片，用一根红皮筋捆着。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "拿起来看看",
   "file": "src/story.js",
   "concat": false
  },
@@ -6888,6 +7593,21 @@
   "zh": "，是陈瑶的粉丝。大家叫我们七仔。",
   "file": "src/story.js",
   "concat": true
+ },
+ {
+  "zh": "七仔……等一下！",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "餐桌上那摞明信片，每一张都写着「To：七仔」。",
+  "file": "src/story.js",
+  "concat": false
+ },
+ {
+  "zh": "原来不是谁寄错了地方。那些明信片，是写给我们的，也是写给我的呀。",
+  "file": "src/story.js",
+  "concat": false
  },
  {
   "zh": "第六章 · 我想起来了",

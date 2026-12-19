@@ -207,9 +207,33 @@ function createRift(kit){
     disc.style.backgroundImage='url("'+label(n)+'")';
     return disc;
   }
+  // A record put back in its place plays its stage: the sound of the website's stage clip.
+  let spin=null;
+  function stopRecord(){
+    if(!spin)return;
+    const {song,resume}=spin;spin=null;
+    song.onended=song.onerror=null;song.pause();song.removeAttribute('src');song.load();
+    box.querySelectorAll('.rift-slots .spinning').forEach(b=>b.classList.remove('spinning'));
+    if(resume&&active)$('#audio').play().catch(()=>{});
+  }
+  function playRecord(n){
+    const again=spin?.n===n;
+    const resume=spin?spin.resume:!$('#audio').paused;
+    stopRecord();
+    if(again)return; // Tapping the record that is playing stops it.
+    const source=Site.stageClip?.(records[n-1]);
+    if(!source)return;
+    const song=new Audio(source);
+    $('#audio').pause();
+    spin={n,song,resume};
+    song.onended=song.onerror=()=>{if(spin?.song===song)stopRecord();};
+    song.play().catch(()=>{if(spin?.song===song)stopRecord();});
+    box.querySelector('.rift-slots [data-record="'+n+'"]')?.classList.add('spinning');
+  }
   function tickets(next){
-    show({title:'第二件 · 钢琴：放不出声的唱片',who:'票根',words:'每张票根上印着是哪一场，还有那一场唱的歌。',away:explore,
-      letterText:shuffled.map(i=>rounds[i]+'　《'+records[i].title+'》').join('\n'),
+    // The stubs give only the running number; the slots are named after the rounds.
+    show({title:'第二件 · 钢琴：放不出声的唱片',who:'票根',words:'每张票根上印着第几场，还有那一场唱的歌。场次是按演出的先后排的。',away:explore,
+      letterText:shuffled.map(i=>'第 '+(i+1)+' 场　《'+records[i].title+'》').join('\n'),
       options:[[next?'按顺序放回唱片':'回到唱片盒',next||(()=>openPuzzle('piano',piano.make(piano.solved)))]]});
   }
   // The ticket stubs under the records: two concerts and the birthday fan meeting.
@@ -246,17 +270,20 @@ function createRift(kit){
           const placed=slots();
           placed.forEach((n,i)=>{
             const slot=button(n?records[n-1].title:'',()=>{
-              if(n)return;
+              if(n){playRecord(n);return;}
               if(!chosen){text().textContent='先从下面挑一张唱片。';return;}
               if(chosen===i+1){
-                placed[i]=chosen;chosen=0;save();pianoNote(392+i*44);
+                const record=chosen;
+                placed[i]=chosen;chosen=0;save();
                 if(placed.every(Boolean))solved();else openPuzzle('piano',make);
+                playRecord(record);
               }else{chosen=0;wrong('piano',slot,make);tray.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));}
-            },n?'filled':'',n?(i+1)+' 号格子，已放'+rounds[n-1]+'《'+records[n-1].title+'》':(i+1)+' 号格子，空的');
+            },n?'filled'+(spin?.n===n?' spinning':''):'',n?rounds[i]+'，已放《'+records[n-1].title+'》，点一下听这一段':rounds[i]+'，空的');
             slot.dataset.slot=i+1;
-            const cell=el('li');cell.append(slot);grid.append(cell);
-            // A placed record shows that stage's photo on its label and the round underneath.
-            if(n){slot.textContent='';slot.append(vinyl(n));slot.title=records[n-1].title;cell.append(el('small',null,rounds[n-1]));}
+            if(n)slot.dataset.record=n;
+            const cell=el('li');cell.append(el('span','rift-round',rounds[i]),slot);grid.append(cell);
+            // A placed record shows that stage's photo on its label.
+            if(n){slot.textContent='';slot.append(vinyl(n));slot.title=records[n-1].title;}
           });
           for(const n of order.filter(n=>!placed.includes(n))){
             const disc=button(records[n-1].title,()=>{
@@ -367,11 +394,49 @@ function createRift(kit){
     reader:['看看录像带',readTapes]
   };
 
-  // 电子相框. The jigsaw is a birthday photo; the poster comes after it.
-  const photo='assets/story/frame-photo.jpg',poster='assets/posters/2026-12-12.jpg';
+  // 电子相框. The jigsaw is her birthday photo shoot.
+  const photo='assets/story/frame-photo.jpg';
+  function birthday(node){
+    node.className='rift-poster wide';
+    const img=el('img');img.src=Site.asset(photo);img.alt='她的生日写真：对着蛋糕上的小蜡烛笑';
+    node.append(img);
+  }
   function tiles(){
     if(!state.progress.frame){state.progress.frame=[8,2,6,4,0,1,3,7,5];save();}
     return state.progress.frame;
+  }
+  // The jujubes on the little round table by the frame: 东阿阿胶's 阿胶枣, one of her endorsements.
+  function jujubes(node){
+    node.className='rift-jujube';
+    const fruit=[[58,62,-20],[96,48,14],[132,66,-6],[78,92,30],[118,96,-28],[158,88,10],[150,40,-34]];
+    node.innerHTML='<svg viewBox="0 0 220 140" role="img" aria-label="小圆桌上散着的大枣">'+
+      '<defs><radialGradient id="rift-zao" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#e2604a"/>'+
+      '<stop offset=".55" stop-color="#a8261f"/><stop offset="1" stop-color="#5e1210"/></radialGradient></defs>'+
+      '<ellipse cx="110" cy="84" rx="104" ry="46" fill="#e9d2a6"/><ellipse cx="110" cy="78" rx="104" ry="46" fill="#f7e6c1"/>'+
+      '<ellipse cx="110" cy="78" rx="92" ry="38" fill="none" stroke="#e1c590" stroke-width="2"/>'+
+      fruit.map(([x,y,r])=>'<g transform="translate('+x+' '+y+') rotate('+r+')">'+
+        '<ellipse rx="17" ry="11" fill="url(#rift-zao)"/>'+
+        '<path d="M-10 -3q5 3 10 0t10 1M-8 4q6-2 12 1" fill="none" stroke="#5e1210" stroke-width="1.4" opacity=".55"/>'+
+        '<ellipse cx="-6" cy="-5" rx="5" ry="2.2" fill="#fff" opacity=".35"/><circle cx="16" r="1.8" fill="#6b4a1f"/></g>').join('')+
+      '</svg>';
+  }
+  // The endorsement album under the bag: every poster, oldest first, like a photo book.
+  function album(node){
+    node.className='rift-album';
+    const posters=items.filter(it=>it.sec==='endorse').sort((a,b)=>a.date.localeCompare(b.date));
+    const pages=el('div','rift-album-pages');
+    pages.tabIndex=0;pages.setAttribute('aria-label','代言合集，可以滚动翻看');
+    for(const it of posters){
+      const card=gameOnly?el('figure'):button('',()=>Site.openRecord(it),null,it.date+'，'+it.title+'，'+it.sub);
+      const img=el('img');img.src=Site.asset(it.img);img.alt=it.title+'官宣海报';img.decoding='async';
+      card.append(img,el('small',null,it.date.slice(5).replace('.','/')+'　'+it.title));
+      pages.append(card);
+    }
+    node.append(el('p','rift-album-note','代言合集 · 2026　'+posters.length+' 张　上下滑动翻看'),pages);
+  }
+  function readAlbum(){
+    show({title:'代言合集',who:'相框旁边的相册',words:'一页一页，都是她拍过的代言照片。点一张可以看大图。',puzzle:album,away:explore,
+      options:[['合上相册',explore]]});
   }
   const frame={
     intro:next=>tell('第四件 · 相框：相框里的陌生人','shards',[
@@ -407,30 +472,41 @@ function createRift(kit){
       return make;
     },
     outro:next=>tell('第四件 · 相框：相框里的陌生人',null,[
-      ['104光年','最后一块拼上。照片里，她对着蛋糕上的小蜡烛，弯着眼睛笑。',null,null,{puzzle:node=>{
-        node.className='rift-poster wide';
-        const img=el('img');img.src=Site.asset(photo);img.alt='她对着生日蛋糕笑';
-        node.append(img);
-      }}],
-      ['104光年','接着照片换成一张海报，又换成下一张，再下一张。',null,null,{puzzle:node=>{
-        node.className='rift-poster';
-        const img=el('img');img.src=Site.asset(poster);img.alt='和平精英「超体对抗」海报';img.dataset.frame='peace';
-        node.append(img);
-      }}],
-      ['我','这张是夏天拍的，那张是冬天……她拍了这么多呀。'],
+      ['104光年','最后一块拼上。照片里，她对着蛋糕上的小蜡烛，弯着眼睛笑。',null,null,{puzzle:birthday}],
+      ['我','是她的生日写真。',null,null,{puzzle:birthday}],
+      ['来客','蜡烛还亮着呢，像是刚许完愿。',null,null,{puzzle:birthday}],
+      ['我','不知道她许了什么愿。……希望都能实现。',null,null,{puzzle:birthday}],
+      ['104光年','相框旁边的小圆桌上，散着一把红红的大枣，袋子还敞着口。','尝一颗',null,{prop:null,puzzle:jujubes}],
+      ['我','……好甜！软软糯糯的，真好吃。',null,null,{prop:null,puzzle:jujubes}],
+      ['来客','袋子上写着「阿胶枣」。这不是她代言的那个吗？',null,null,{prop:null}],
+      ['104光年','枣袋子底下，压着一本厚厚的相册。封面上写着：代言合集。','翻开相册',null,{prop:null}],
+      ['104光年','一页一页，都是她拍过的代言照片。',null,null,{prop:null,puzzle:album}],
+      ['我','她拍过的那些海报，原来都被好好收在这里了。',null,null,{prop:null,puzzle:album}],
       ['来客','幸好，一张都没少。'],
-      ['我','那就让它们在这儿亮着。'],
+      ['我','那就让它们好好待在这儿。'],
       ['我','收藏夹里那几段是我的录像，跟着我的手机一起掉进来的。我拷回手机里，相框还给她。'],
       ['104光年','收藏夹空了。相框里只剩她的照片，一张一张慢慢换。']
     ],next),
-    reward:'收藏夹清空了，三段录像已经拷回你的手机。',
-    reader:['看看相框',()=>{
-      const posters=items.filter(it=>it.sec==='endorse').sort((a,b)=>a.date.localeCompare(b.date));
-      Site.openRecord(posters[0]);
-    }]
+    reward:'收藏夹清空了，三段录像已经拷回你的手机。相框旁边的小圆桌上，那本代言合集可以随时翻看。',
+    reader:['翻开代言合集',readAlbum]
   };
 
-  // 挂历
+  // 挂历. Once 31 is back, the whole year is there: the site's twelve 瑶七日历 pages, to scroll through.
+  function year(node){
+    node.className='rift-year';
+    const pages=el('div','rift-year-pages');
+    pages.tabIndex=0;pages.setAttribute('aria-label','2026 瑶七日历，可以滚动翻看');
+    for(const m of months){
+      const img=el('img');img.src=Site.asset(m.image);img.alt='2026 年 '+m.month+' 月瑶七日历';
+      img.decoding='async';
+      pages.append(img);
+    }
+    node.append(el('p','rift-album-note','2026 瑶七日历 · 一月到十二月　上下滑动翻看'),pages);
+  }
+  function readYear(){
+    show({title:'挂历 · 2026',who:'瑶七日历',words:'整本挂历都回来了。一月到十二月，每一格都写得满满的。',puzzle:year,away:explore,
+      options:[!gameOnly&&['翻到 10 月 31 日',()=>{navigate('calendar');Site.openDate(10,31);}],['合上挂历',explore]].filter(Boolean)});
+  }
   const written=()=>state.progress.calendar??='';
   const calendar={
     intro:next=>tell('第五件 · 挂历：不见了的十月三十一日','calendar',[
@@ -472,11 +548,16 @@ function createRift(kit){
     outro:next=>tell('第五件 · 挂历：不见了的十月三十一日','calendar',[
       ['104光年','你用红笔在空白处写下「31」。纸面颤了一下，长出了一整天的格子，上面画着一颗心。',null,null,{prop:'birthday'}],
       ['我','瑶瑶，生日快乐。',null,null,{prop:'birthday'}],
+      ['104光年','挂历不再缺页了。一月到十二月，整本 2026 都回来了。',null,null,{prop:null,puzzle:year}],
+      ['我','一月、二月、三月……每个月的格子都写得满满的。',null,null,{prop:null,puzzle:year}],
+      ['我','拍摄、彩排、上课、赶路……她的 2026，真的好忙啊。',null,null,{prop:null,puzzle:year}],
+      ['来客','好多天连轴转，飞来飞去的。',null,null,{prop:null}],
+      ['我','希望她以后可以好好休息。多睡一会儿，按时吃饭。',null,null,{prop:null}],
       ['104光年',state.hubu?'门口，小呼的耳朵竖了起来。':'卧室里传来小呼跳下床的声音。',null,null,{prop:'birthday'}],
       ['104光年','挂历背面出现一行字，也是自己的笔迹：「生日那天的数字，能打开最高的那扇门。」',null,null,{prop:'birthday'}]
     ],next),
-    reward:'10 月 31 日回来了。挂历背面，还多了一行字。',
-    reader:['翻到 10 月 31 日',()=>{navigate('calendar');Site.openDate(10,31);}]
+    reward:'10 月 31 日回来了，整本 2026 挂历也可以翻看了。挂历背面，还多了一行字。',
+    reader:['翻看 2026 挂历',readYear]
   };
 
   // 书架顶层
@@ -615,6 +696,8 @@ function createRift(kit){
   function pack(){
     tell('终章 · 灯亮着',null,cast([
       ['104光年','你把自己带来的东西一样样收好：信、红相册，还有白兔。两支应援棒，一人一支。别人的东西，一样都没碰。',null,null,{prop:'album'}],
+      ['来客','餐桌上那摞明信片呢？不带走吗？'],
+      ['我','不带。它们还没寄出去呢。总有一天，会一张一张寄到七仔手里的。'],
       ['104光年','你最后抱起红相册，一张纸从夹层里滑出来，飘到了地上。',null,null,{prop:'sheet'}],
       ['来客','掉东西了。'],
       ['104光年','你捡起来。纸上的标题，是她的名字。',null,null,{prop:'sheet'}],
@@ -691,7 +774,20 @@ function createRift(kit){
     $('#act-credits small').textContent='第二幕　完';
     show({title:'醒在104光年 · 第二幕 · 完',ending:true,who:'104光年',words:'醒在104光年　完',
       options:[['回到104光年',()=>navigate('room')],['再看一遍',()=>{swap=false;stopMusic?.();remember();}],
-        ['换到来客视角',()=>{swap=true;stopMusic?.();remember();}],['从头再玩一遍',()=>startOver(ending)]]});
+        ['换到来客视角',()=>{swap=true;stopMusic?.();remember();}],['重玩第二幕',()=>replay(ending)],['从头再玩一遍',()=>startOver(ending)]]});
+  }
+  // Only the second act starts over: the six pieces scramble again, the first act stays finished.
+  function replay(back){
+    show({title:'重玩第二幕',who:'104光年',
+      words:'第二幕的进度会清空，六处紊乱点和谜题重新出现，从「灯亮着」的开头再走一遍。\n第一幕的进度、你的昵称和形象都会留着。',
+      options:[['重新开始第二幕',()=>{
+        stopMusic?.();stopRecord();swap=false;forced=null;
+        for(const id in tries)delete tries[id];
+        for(const id in opened)delete opened[id];
+        state=blank();save();
+        room.classList.remove('rift-empty','rift-calm');
+        navigate('story'); // Back to the living room, where the second act opens.
+      }],['先不了',back]]});
   }
   // Clears both acts after a confirmation. The nickname, face and saved letters stay.
   function startOver(back){
@@ -809,7 +905,7 @@ function createRift(kit){
       '◇ '+(p.id==='top'&&!firstFive()?'？？？':p.name+' · '+p.broken)).join('\n');
     show({title:'醒在104光年 · 第二幕',menu:true,resume,who:state.finished?'第二幕 · 已完成':'紊乱点 '+count()+' / 6',words:rows,
       options:[['继续故事',resume],['先自由玩',()=>navigate(kit.area())],['重温第一幕',kit.restart],
-        ...(state.finished?[['从头再玩一遍',()=>startOver(()=>pause(previous))]]:[]),
+        ...(state.finished?[['重玩第二幕',()=>replay(()=>pause(previous))],['从头再玩一遍',()=>startOver(()=>pause(previous))]]:[]),
         ['回到门口',()=>navigate('welcome')],!gameOnly&&['浏览网站',()=>navigate('home')]]});
   }
 
@@ -825,6 +921,7 @@ function createRift(kit){
   }
   function leave(){
     if(!active)return;
+    stopRecord();
     active=false;clearTimeout(hintTimer);stopMusic?.();swap=false;
     setRift(false);
     room.classList.remove('rift-pair','rift-empty','rift-calm');

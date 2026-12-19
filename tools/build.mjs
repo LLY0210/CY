@@ -67,6 +67,9 @@ for(let i=1;i<=10;i++){
 for(const name of readdirSync('assets/stage').filter(name=>/^label-\d+\.jpg$/.test(name)))
   payload['assets/stage/'+name]=pack('assets/stage/'+name);
 payload['assets/story/frame-photo.jpg']=pack('assets/story/frame-photo.jpg');
+// 一打明信片: one blank card and 22 handwriting images.
+for(const name of readdirSync('assets/postcards').filter(name=>name.endsWith('.webp')))
+  payload['assets/postcards/'+name]=pack('assets/postcards/'+name);
 for(const name of ['opening','meal-note','meal-award']){
   const path='assets/story/'+name+'.m4a';
   payload[path]=pack(path);

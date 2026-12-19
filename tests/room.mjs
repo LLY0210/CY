@@ -197,7 +197,9 @@ async function activities(page){
   assert.equal(await get('#album-photo').getAttribute('aria-label'),photo);
   await tap('#pocket .open-games');
   await audit(page);await shot('games');
-  await count('#game-list button',4);
+  // Four games; the leaderboard entry stays hidden until src/board.js has a Supabase project.
+  await count('#game-list button:not([hidden])',4);
+  assert(!await get('#board-open').isVisible());
   await tap('#arcade [data-close]');
   await tap('#stand-up');
   await page.waitForURL('**#room');
@@ -228,6 +230,24 @@ async function activities(page){
   // Tap the rabbit in the visitor's arms; the legs lie under the blanket, beside Xiao Hu.
   const actorBox=await get('#couch-actor').boundingBox();
   await get('#couch-actor').tap({position:{x:actorBox.width*.64,y:actorBox.height*.45}});await text('#couch-line','长耳朵');
+  // A sheet mask: hugging keeps the rabbit's ears off it, the milk gets a straw, once a day.
+  await page.evaluate(()=>localStorage.removeItem('qizai.mask.v1'));
+  await text('#face-mask','敷面膜');
+  await tap('#face-mask');await text('#couch-line','面膜');await text('#face-mask','揭面膜');
+  await tap('#hug');await text('#couch-line','敷着面膜');
+  // Warm milk by the hand: three sips, then the glass is empty until a trip to the kitchen.
+  const milkLeft=()=>get('#couch-milk').evaluate(c=>c.width>0);
+  assert(await milkLeft());
+  await tap('#drink-milk');await text('#couch-line','吸管');
+  assert(await get('#drink-milk').isDisabled(),'one sip at a time');
+  await page.waitForFunction(()=>!document.querySelector('#drink-milk').disabled);
+  await tap('#face-mask');await text('#couch-line','揭');
+  await text('#face-mask','今天敷过啦');assert(await get('#face-mask').isDisabled());
+  for(let i=0;i<2;i++){
+    await tap('#drink-milk');
+    await page.waitForFunction(()=>!document.querySelector('#drink-milk').disabled||document.querySelector('#drink-milk').textContent.includes('喝完'));
+  }
+  await text('#drink-milk','牛奶喝完了');await text('#couch-line','喝完了');
   await audit(page);await shot('couch');
   await tap('#stand-up');
   await page.waitForURL('**#room');
@@ -286,6 +306,14 @@ async function activities(page){
     await tap('[data-place='+id+']');
     await text('#room-note',message);
   }
+  // Free play: the postcard pile next to the coffee.
+  await tap('[data-place=postcards]');
+  await text('#postcard-viewer .postcard-count','1 / 22');
+  await tap('#postcard-viewer [data-step="1"]');await text('#postcard-viewer .postcard-count','2 / 22');
+  await tap('#postcard-viewer .postcard-done');
+  assert(!await get('#postcard-viewer').isVisible());
+  // Free play has a way into the story.
+  assert(await get('#to-story').isVisible(),'free play shows 情景模式');
   await tap('[data-place=meal]');
   await tap('#table-recipes');
   await get('#recipe-list button').last().tap();

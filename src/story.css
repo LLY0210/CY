@@ -31,6 +31,20 @@
   content:'✦'; position:absolute; color:#fffac2; top:-1.6em; left:45%; font-size:18px;
   text-shadow:0 1px 3px #bd5527,0 0 7px #ffba37; animation:shine 1.5s steps(4) infinite;
 }
+/* 第一幕: the next clue glows like the second act's scrambled furniture (src/rift.css),
+   but warm: a golden light with motes drifting up. */
+#lounge[data-story]:not([data-rift]) .place.clue::before {
+  content:""; position:absolute; inset:-8%; border-radius:50%; pointer-events:none;
+  background:
+    radial-gradient(circle,#fffbe2 0 1.5px,#fff0 2.2px) 0 0 / 19px 17px,
+    radial-gradient(circle,#ffe39a 0 1.8px,#fff0 2.6px) 8px 5px / 27px 23px,
+    radial-gradient(closest-side,#fff3c8d9,#ffd47fa6 50%,#ffd47f00);
+  -webkit-mask:radial-gradient(closest-side,#000 55%,#0000); mask:radial-gradient(closest-side,#000 55%,#0000);
+  animation:clue-rise 3.6s linear infinite,clue-breathe 2.6s ease-in-out infinite;
+}
+@keyframes clue-rise { to { background-position:5px -34px,-4px -46px,0 0 } }
+@keyframes clue-breathe { 0%,100% { opacity:.5 } 50% { opacity:.92 } }
+@media (prefers-reduced-motion:reduce) { #lounge[data-story] .place.clue::before { animation:none; opacity:.75 } }
 #lounge[data-story] [data-place=coffee] .place-label { white-space:normal; width:7em; text-align:center; text-wrap:balance }
 #lounge[data-story] #visitor .visitor-tag { background:#fff1cb }
 #lounge[data-story] #activity-actor { transition:filter .35s }

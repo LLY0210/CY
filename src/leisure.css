@@ -103,6 +103,8 @@
 /* The blanket from the artwork itself, cut along its top edge and laid back over the visitor. */
 .couch-front { position:absolute; inset:0; width:100%; height:100%;
   clip-path:polygon(29.6% 100%,30.8% 98.6%,33.5% 97.3%,37.1% 96.2%,41.9% 95%,47.8% 94%,53.8% 93.3%,59.8% 92.9%,65.8% 92.6%,71.8% 92.3%,77.8% 92.6%,81.9% 93.1%,83.7% 93.9%,84.8% 100%) }
+/* The glass of warm milk by the visitor's hand: on the black armrest beside the head. */
+#couch-milk { position:absolute; left:90.95%; top:93.4%; width:1.9%; pointer-events:none; filter:drop-shadow(0 2px 1px #3b1d2a55) }
 /* Xiao Hu naps on the blanket at the visitor's feet. */
 #couch-cat { position:absolute; left:50.1%; top:81.5%; width:19.3%; pointer-events:auto; cursor:pointer; touch-action:manipulation; filter:drop-shadow(0 4px 3px #3b1d2a55); transform-origin:50% 85% }
 #couch-cat:focus-visible { outline:3px solid #ffd06a; outline-offset:-6px; border-radius:20px }
@@ -116,7 +118,10 @@
 @media (max-aspect-ratio:1/1) {
   /* Only artwork x ≈ 643–1078 shows on a phone: lie across it, head toward the armrest off to the right. */
   #couch { --focus:.52 }
-  #couch-actor { left:39.5%; top:76.6%; width:25.6% }
+  /* Small enough that the head and the milk on the armrest stay on screen. */
+  #couch-actor { left:38.8%; top:76.4%; width:24.2% }
+  /* The armrest is off screen here: the glass stands on the blanket just past the head. */
+  #couch-milk { left:61.6%; top:89.6%; width:2.3% }
   #couch-cat { left:37.7%; top:84%; width:16.1% }
   #couch-line { bottom:26% }
 }

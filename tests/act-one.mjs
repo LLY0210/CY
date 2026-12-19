@@ -31,7 +31,8 @@ try{
       await next();await click('#edit-visitor');
       if(mobile){
         for(const [i,food] of ['豆腐','面','鱼肚','鸡肉','拿破仑','吐司'].entries()){
-          await choose('餐桌');await next();await next();
+          // Fridge note, then the postcard pile before ordering.
+          await choose('餐桌');await next();await next();await next();await next();await pick('先吃饭');await next();await next();
           if(i<4)await get('#dishes button').nth(i).click();
           else await click(i===4?'#order-cake':'#order-toast');
           for(let n=0;n<2;n++){await click('#take-bite');await next();}

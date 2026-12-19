@@ -254,10 +254,13 @@ const Poses=(()=>{
   // Lying on the black sofa to watch TV, seen from behind: feet to the left, head on the armrest
   // to the right, hugging the white rabbit, whose head and ears peek up over the visitor's side.
   // A squeeze (0–1) pulls it closer.
-  function cuddle(canvas,id,t,squeeze=0){
+  // extra: mask (a sheet mask on the face), sip (0–1, lifting the milk to drink), milk (what is left, 0–1).
+  function cuddle(canvas,id,t,squeeze=0,extra={}){
     const {c,heart}=pen(canvas,96,56,5);
     const {body,arm}=mascot(c,id);
-    const breath=Math.sin(t/900)*.45, s=Math.sin(Math.min(1,squeeze)*Math.PI);
+    const {mask=false,sip=0,milk=null}=extra||{};
+    const breath=Math.sin(t/900)*.45, s=mask?0:Math.sin(Math.min(1,squeeze)*Math.PI);
+    const lift=sip>0?Math.min(1,Math.sin(sip*Math.PI)*1.6):0;
     const fur='#fffaf2',seam='#9a7466',inner='#f7b9b4';
     function blob(x,y,rx,ry,angle,fill,line=seam,width=.9){
       c.beginPath();c.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
@@ -282,14 +285,45 @@ const Poses=(()=>{
     // The visitor's back, stretched along the seat; feet tucked up at the far end.
     for(const [x,y,a] of [[27,44,-.5],[31,48,-.2]])body(x,y,4.4,2.7,a);
     body(51,41-breath*.4+s*.4,21+s,11.5-s*.6,-.08);
-    // One arm round the rabbit, its paw resting on the rabbit's cheek.
-    arm(60,39,54,34,55+s,29);
-    body(55+s,29,2.7,2.8);
+    // One arm round the rabbit, its paw resting on the rabbit's cheek. To drink, the same arm
+    // lets go and brings the glass round to the face, which is turned toward the TV, beyond the head.
+    const hand=[55+s+(86-55)*lift,29+(24-29)*lift];
+    if(lift>0){
+      // Drawn before the head, so the head hides the hand where the glass meets the face.
+      arm(60,39,70+8*lift,40-6*lift,hand[0],hand[1]);
+      glass(hand[0]+2.5,hand[1]-3.5,-.2-1.05*lift);
+      body(hand[0],hand[1],2.7,2.8);
+    }else{
+      arm(60,39,54,34,hand[0],hand[1]);
+      body(hand[0],hand[1],2.7,2.8);
+    }
     // The back of the head on the armrest, tipped toward the TV; it nuzzles in on a squeeze.
+    // A sheet mask shows only as its wet white edge past the cheek on the TV side.
     Visitor.draw(face,id,'up',0,false,'sit');
     c.save();c.translate(76-s*2.5,29+breath+s);c.rotate(-.4+.12*s);
+    if(mask){blob(13.4,3.5,3.6,6.6,.32,'#f4fbff','#9fb8c6',.8);blob(14.6,1.6,1,2.2,.32,'#ffffffcc',null);}
     c.drawImage(face,-18,-17,36,32);c.restore();
     if(s>.2){heart(55,7-Math.round(s*3),'#f94f72');heart(73,10-Math.round(s*2),'#ff864e');}
+    function glass(x,y,angle){milkGlass(c,x,y,angle,.72,milk,mask);}
   }
-  return {recline,seated,cuddle,thumbnail,drinkIcon};
+  // A tumbler of warm milk; with the mask on, it gets a straw. Between sips it stands by the
+  // visitor's hand (#couch-milk), drawn here at a larger size.
+  function milkGlass(c,x,y,angle,size,milk,mask){
+      c.save();c.translate(x,y);c.rotate(angle);c.scale(size,size);
+      c.beginPath();c.moveTo(-3,-5);c.lineTo(3,-5);c.lineTo(2.4,5);c.lineTo(-2.4,5);c.closePath();
+      c.fillStyle='#bcd6e260';c.fill();
+      const top=5-9.4*Math.max(0,Math.min(1,milk??1));
+      if(milk!==0){
+        c.save();c.clip();c.fillStyle='#fff7e6';c.fillRect(-4,top,8,10);
+        c.fillStyle='#e9d2a6';c.fillRect(-4,top,8,.9);c.restore();
+      }
+      c.strokeStyle='#7f9aa8';c.lineWidth=.8;c.stroke();
+      if(mask){c.strokeStyle='#ff8fa8';c.lineWidth=1;c.beginPath();c.moveTo(.8,3);c.lineTo(1.6,-8.5);c.stroke();}
+      c.restore();
+  }
+  function milk(canvas,left,mask){
+    const {c}=pen(canvas,10,14,8);
+    if(left!==null)milkGlass(c,5,8.4,0,1,left,mask);
+  }
+  return {recline,seated,cuddle,milk,thumbnail,drinkIcon};
 })();
