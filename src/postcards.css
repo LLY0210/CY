@@ -28,10 +28,10 @@
    blends as a whole: white paper vanishes, only the ink darkens the page. */
 .postcard-scattered { position:relative; isolation:isolate }
 .postcard-scatter { position:absolute; z-index:-1; inset:0; overflow:hidden; pointer-events:none; mix-blend-mode:multiply }
-.postcard-scatter img { position:absolute; height:auto; translate:0 -50%; opacity:.17; user-select:none }
+.postcard-scatter img { position:absolute; height:auto; translate:0 -50%; opacity:.24; user-select:none }
 :root[data-theme=dark] .postcard-scatter { mix-blend-mode:screen }
-:root[data-theme=dark] .postcard-scatter img { filter:invert(1); opacity:.16 }
-@media (max-width:760px) { .postcard-scatter img { opacity:.13 } :root[data-theme=dark] .postcard-scatter img { opacity:.11 } }
+:root[data-theme=dark] .postcard-scatter img { filter:invert(1); opacity:.2 }
+@media (max-width:760px) { .postcard-scatter img { opacity:.19 } :root[data-theme=dark] .postcard-scatter img { opacity:.15 } }
 /* Free play: the pile on the dining-room sideboard, lying flat on its top. */
 .postcard-pile {
   position:absolute; left:16%; top:30%; width:66%; aspect-ratio:3/2; pointer-events:none; border-radius:1px;

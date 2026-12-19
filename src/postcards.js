@@ -67,15 +67,17 @@ const Postcards=(()=>{
     cards.forEach((_,i)=>{
       const k=Math.floor(i/layers.length),of=Math.min(per,Math.ceil((count-i%layers.length)/layers.length));
       const img=image(ink(i),'');img.loading='lazy';
-      // Fixed pseudo-random spots, so the page looks the same on every visit. Alternate sides,
-      // mostly in the margins beside the content.
+      // Fixed pseudo-random spots, so the page looks the same on every visit. Alternate sides, each
+      // piece anchored to its own edge so it stays inside the page, small enough to stay crisp.
       const r=n=>{const v=Math.sin((i+1)*n)*43758.5453;return v-Math.floor(v);};
-      const right=(i+k)%2===1,left=right?74+r(12.9)*14:-5+r(12.9)*12;
-      const top=((k+.5)/of)*100+(r(91.7)-.5)*(60/of);
-      img.style.cssText='left:'+left.toFixed(1)+'%;top:'+Math.min(92,Math.max(6,top)).toFixed(1)+'%;width:clamp(140px,'+(17+r(78.2)*7).toFixed(1)+'vw,360px);rotate:'+(-9+r(39.4)*18).toFixed(1)+'deg';
+      const side=(i+k)%2===1?'right':'left';
+      const top=((k+.5)/of)*100+(r(91.7)-.5)*(40/of);
+      img.style.cssText=side+':'+(1.5+r(12.9)*3).toFixed(1)+'%;top:'+Math.min(86,Math.max(14,top)).toFixed(1)+'%;'+
+        'width:clamp(104px,'+(9+r(78.2)*3.5).toFixed(1)+'vw,200px);rotate:'+(-5+r(39.4)*10).toFixed(1)+'deg';
       layers[i%layers.length].append(img);
     });
-  }  scatter();
+  }
+  scatter();
   // Fetch the blank card and the first few cards before the pile is opened.
   function preload(){for(const src of [asset('assets/postcards/card.webp'),ink(0),ink(1),ink(2)])image(src,'');}
   // Free play: the pile next to the coffee on the dining-room sideboard. Flip through it freely.
