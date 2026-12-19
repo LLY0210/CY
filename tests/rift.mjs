@@ -101,9 +101,9 @@ export async function checkRift(browser,file,mobile=false){
     await text('#dream-text','一盒黑胶唱片');
     await until('盒子里还夹着票根');
     await next();
-    // Stubs carry the running number only; the slots are named after the rounds.
-    await text('#dream-letter','第 10 场　《想见你想见你想见你》');
-    assert(!(await get('#dream-letter').textContent()).includes('总决赛'));
+    // Stubs carry the song names only, in show order.
+    assert.equal((await get('#dream-letter').textContent()).trim(),titles.map(t=>'《'+t+'》').join('\n'));
+    await shot('stubs');
     await choose('按顺序放回唱片');
     await get('.rift-tray button').first().click();
     await get('.rift-slots button[data-slot="2"]').click();

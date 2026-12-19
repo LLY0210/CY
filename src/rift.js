@@ -68,7 +68,7 @@ function createRift(kit){
   // Rabbit hints: three levels, the last one fills in the answer.
   const hints={
     drawer:['她是哪一年，被大家记住的？','白兔那里有她的介绍，看看第一部网络剧。','2015。','填入 2015'],
-    piano:['每张票根上都印着是哪一场。按比赛的先后放。','初舞台最先，然后是一公到五公，最后是总决赛。同一场里，帮唱和双人排在后面。','我帮你排好吧。','直接排好'],
+    piano:['票根是按演出的先后叠好的。照着从上到下的歌名放。','最上面那张放第一格，往下一张对一格，最下面那张放最后一格。','我帮你排好吧。','直接排好'],
     tv:['挂历上记着每天的行程。','先看看录像带背面的日期。','我帮你补全吧。','直接补全'],
     frame:['先拼四个角。','亮的那块在正中间。','我帮你拼好吧。','直接拼好'],
     calendar:['少了哪一天？','白兔那里写着她的生日。','31。','填入 31'],
@@ -196,7 +196,6 @@ function createRift(kit){
   // 钢琴琴凳. The ten stages go back in the order the show ran.
   const order=[7,3,9,5,2,8,4,6];
   const rounds=['初舞台','一公','二公','三公团秀','三公帮唱','四公','五公团秀','五公双人','总决赛','总决赛双人'];
-  const shuffled=[5,2,8,0,6,3,9,1,7,4];
   const label=n=>Site.asset('assets/stage/label-'+String(n).padStart(2,'0')+'.jpg');
   function slots(){
     state.progress.piano??=[1,0,0,0,0,0,0,0,0,10];
@@ -231,9 +230,9 @@ function createRift(kit){
     box.querySelector('.rift-slots [data-record="'+n+'"]')?.classList.add('spinning');
   }
   function tickets(next){
-    // The stubs give only the running number; the slots are named after the rounds.
-    show({title:'第二件 · 钢琴：放不出声的唱片',who:'票根',words:'每张票根上印着第几场，还有那一场唱的歌。场次是按演出的先后排的。',away:explore,
-      letterText:shuffled.map(i=>'第 '+(i+1)+' 场　《'+records[i].title+'》').join('\n'),
+    // The stubs give only the songs, stacked in the order the show ran.
+    show({title:'第二件 · 钢琴：放不出声的唱片',who:'票根',words:'每张票根上印着那天唱的歌。从上到下，是按演出的先后叠好的。',away:explore,
+      letterText:records.map(it=>'《'+it.title+'》').join('\n'),
       options:[[next?'按顺序放回唱片':'回到唱片盒',next||(()=>openPuzzle('piano',piano.make(piano.solved)))]]});
   }
   // The ticket stubs under the records: two concerts and the birthday fan meeting.
